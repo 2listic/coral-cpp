@@ -17,14 +17,5 @@ var searchData=
   ['linearalgebrapetsc_3a_3ampi_14',['MPI',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLinearAlgebraPETSc_1_1MPI.html',1,'LinearAlgebraPETSc']]],
   ['linearalgebratrilinos_15',['LinearAlgebraTrilinos',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLinearAlgebraTrilinos.html',1,'']]],
   ['linearalgebratrilinos_3a_3ampi_16',['MPI',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLinearAlgebraTrilinos_1_1MPI.html',1,'LinearAlgebraTrilinos']]],
-  ['lineminimization_17',['LineMinimization',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLineMinimization.html',1,'']]],
-  ['localintegrators_18',['LocalIntegrators',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators.html',1,'']]],
-  ['localintegrators_3a_3aadvection_19',['Advection',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1Advection.html',1,'LocalIntegrators']]],
-  ['localintegrators_3a_3adivergence_20',['Divergence',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1Divergence.html',1,'LocalIntegrators']]],
-  ['localintegrators_3a_3aelasticity_21',['Elasticity',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1Elasticity.html',1,'LocalIntegrators']]],
-  ['localintegrators_3a_3agraddiv_22',['GradDiv',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1GradDiv.html',1,'LocalIntegrators']]],
-  ['localintegrators_3a_3al2_23',['L2',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1L2.html',1,'LocalIntegrators']]],
-  ['localintegrators_3a_3alaplace_24',['Laplace',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1Laplace.html',1,'LocalIntegrators']]],
-  ['localintegrators_3a_3amaxwell_25',['Maxwell',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1Maxwell.html',1,'LocalIntegrators']]],
-  ['localintegrators_3a_3apatches_26',['Patches',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLocalIntegrators_1_1Patches.html',1,'LocalIntegrators']]]
+  ['lineminimization_17',['LineMinimization',['http://www.dealii.org/developer/doxygen/deal.II/namespaceLineMinimization.html',1,'']]]
 ];
