@@ -18,11 +18,11 @@ FROM ${DEAL_II_IMAGE}
 USER root
 COPY --from=build /opt/dealiix/coral /opt/dealiix/coral
 ARG VCS_REF=unknown
-LABEL org.opencontainers.image.source="https://github.com/2listic/coral" \
+LABEL org.opencontainers.image.source="https://github.com/2listic/coral-cpp" \
       org.opencontainers.image.revision="${VCS_REF}"
 ENV CMAKE_PREFIX_PATH=/opt/dealiix/coral/Release \
     PATH="/opt/dealiix/coral/Release/bin/Release:${PATH}"
 RUN mkdir -p /work && chmod 1777 /work
 WORKDIR /work
 USER 1000:1000
-ENTRYPOINT ["/opt/dealiix/coral/Release/bin/Release/coral"]
+ENTRYPOINT ["/opt/dealiix/coral/Release/bin/Release/coral-cpp"]

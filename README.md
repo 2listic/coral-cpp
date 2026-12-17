@@ -1,4 +1,4 @@
-# CORAL - Computational Object-oriented Representation And Library
+# coral-cpp — Computational Object-oriented Representation And Library
 
 ## Introduction
 
@@ -8,10 +8,18 @@ workflows as directed graphs where nodes represent data or operations, and
 edges represent dependencies. The library is designed with parallel
 scientific computing in mind.
 
-## Getting CORAL
+## Getting coral-cpp
+
+For the desktop editor and workflow documentation, see [Coral](https://github.com/2listic/coral) and the [Coral documentation](https://2listic.github.io/coral/).
 
 ```
-  git clone --recurse-submodules https://github.com/2listic/coral.git
+  git clone --recurse-submodules https://github.com/2listic/coral-cpp.git
+```
+
+For an existing C++ checkout, update its remote before fetching or pushing.
+
+```bash
+git remote set-url origin https://github.com/2listic/coral-cpp.git
 ```
 
 ## Design Philosophy
@@ -304,11 +312,11 @@ returned by `coral_plugin_name()`. All macros are safe no-ops if
 
 ### Dump a registry from a plugin
 
-Use `coral register` (built under `core/`) to load a plugin and write the
+Use `coral-cpp register` (built under `core/`) to load a plugin and write the
 registry JSON:
 
 ```bash
-./build/core/coral --plugin ./build/backends/dealii/libcoral_backend_dealii.(dylib|so|dll) register plugin_init.json --registry-path registry.json
+./build/core/coral-cpp --plugin ./build/backends/dealii/libcoral_backend_dealii.(dylib|so|dll) register plugin_init.json --registry-path registry.json
 ```
 
 Here in `plugin_init.json` the field `plugin`, if present, is passed as json to plugin for initialization. Coral is transparent to this initialization.
@@ -613,7 +621,7 @@ The container workflow publishes the Coral CLI and shared-core CMake SDK to
 GitHub Container Registry for Linux AMD64 and ARM64. To use the Release CLI:
 
 ```sh
-docker run --rm ghcr.io/2listic/coral:main --help
+docker run --rm ghcr.io/2listic/coral-cpp:main --help
 ```
 
 The image contains independent SDK prefixes at `/opt/dealiix/coral/Release`
@@ -623,16 +631,16 @@ Use the CLI from that same prefix and use compatible compiler and dependency
 versions for the plugin.
 
 Pushing a stable Git tag such as `v1.2.3` on `main` promotes the tested
-image for that revision, building and testing it first when needed, before publishing `ghcr.io/2listic/coral:v1.2.3`. The
+image for that revision, building and testing it first when needed, before publishing `ghcr.io/2listic/coral-cpp:v1.2.3`. The
 `latest` tag follows the highest tested stable release published to GHCR.
 
 The image includes the deal.II backend plugin in both SDK prefixes. For
 example, register the Release plugin's nodes from the installed CLI:
 
 ```sh
-docker run --rm ghcr.io/2listic/coral:main \
+docker run --rm ghcr.io/2listic/coral-cpp:main \
   --plugin /opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so register
 ```
 
-Use `/opt/dealiix/coral/Debug/bin/Debug/coral` and the plugin under
+Use `/opt/dealiix/coral/Debug/bin/Debug/coral-cpp` and the plugin under
 `/opt/dealiix/coral/Debug/lib/Debug` for a Debug run.

@@ -1,6 +1,6 @@
 # #64 — Decisions
 
-Context for implementing GitHub issue #64 (2listic/coral). Agreed in discussion;
+Context for implementing GitHub issue #64 (2listic/coral-cpp). Agreed in discussion;
 see `desiderata.md` for the goals. Plan: `plan.md`. Builds on #63 (implemented).
 
 This is **revision 2**. Revision 1 (plan steps 1–9) is implemented; revision 2
@@ -24,7 +24,7 @@ new or changed in revision 2.
   upstream binding does not update the downstream copies, which stay stale until
   `refresh_dynamic_inputs` (`coral_network_implementation.h:142`) rebinds them
   at run time.
-- **Requirement**: every graph the frontend (`2listic/dealiiX-platform`)
+- **Requirement**: every graph the frontend (`2listic/coral`)
   accepts must be accepted by the backend. The frontend validates the complete
   graph and follows pass-through edges whatever the edge order
   (`validateGraphData` → `protocolOutputTypeCandidates`,
