@@ -9,7 +9,7 @@ var searchData=
   ['layout_6',['Repository Layout',['../index.html#autotoc_md10',1,'']]],
   ['ldg_20method_20code_20gallery_20program_7',['The &apos;Distributed LDG Method&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Distributed_LDG_Method.html',1,'']]],
   ['level_20directories_8',['Top-level directories',['../index.html#autotoc_md11',1,'']]],
-  ['library_9',['CORAL - Computational Object-oriented Representation And Library',['../index.html',1,'']]],
+  ['library_9',['coral-cpp — Computational Object-oriented Representation And Library',['../index.html',1,'']]],
   ['linear_20elastic_20active_20skeletal_20muscle_20model_20code_20gallery_20program_10',['The &apos;Linear Elastic Active Skeletal Muscle Model&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Linear_Elastic_Active_Skeletal_Muscle_Model.html',1,'']]],
   ['logging_20inside_20a_20plugin_11',['Logging inside a plugin',['../index.html#autotoc_md17',1,'']]]
 ];

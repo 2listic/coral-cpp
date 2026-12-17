@@ -12,6 +12,6 @@ var searchData=
   ['registry_20from_20a_20plugin_9',['Dump a registry from a plugin',['../index.html#autotoc_md18',1,'']]],
   ['release_10',['Changes since the last release',['http://www.dealii.org/developer/doxygen/deal.II/recent_changes.html',1,'']]],
   ['repository_20layout_11',['Repository Layout',['../index.html#autotoc_md10',1,'']]],
-  ['representation_20and_20library_12',['CORAL - Computational Object-oriented Representation And Library',['../index.html',1,'']]],
+  ['representation_20and_20library_12',['coral-cpp — Computational Object-oriented Representation And Library',['../index.html',1,'']]],
   ['routing_20code_20gallery_20program_13',['The &apos;Parallel flow routing&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_parallel_flow_routing.html',1,'']]]
 ];

@@ -25,7 +25,7 @@
 var NAVTREE =
 [
   [ "Coral backend", "index.html", [
-    [ "CORAL - Computational Object-oriented Representation And Library", "index.html", "index" ]
+    [ "coral-cpp — Computational Object-oriented Representation And Library", "index.html", "index" ]
   ] ]
 ];
 

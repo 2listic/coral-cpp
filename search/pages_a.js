@@ -68,7 +68,7 @@ var searchData=
   ['and_20debug_20helpers_65',['Serialization and debug helpers',['../index.html#autotoc_md33',1,'']]],
   ['and_20helpers_66',['Construction and helpers',['../index.html#autotoc_md24',1,'']]],
   ['and_20inspection_67',['Inputs/outputs and inspection',['../index.html#autotoc_md32',1,'']]],
-  ['and_20library_68',['CORAL - Computational Object-oriented Representation And Library',['../index.html',1,'']]],
+  ['and_20library_68',['coral-cpp — Computational Object-oriented Representation And Library',['../index.html',1,'']]],
   ['and_20networks_69',['Connections and Networks',['../index.html#autotoc_md8',1,'']]],
   ['and_20outputs_70',['Wiring: inputs and outputs',['../index.html#autotoc_md26',1,'']]],
   ['and_20registries_71',['Backend Plugins and Registries',['../index.html#autotoc_md15',1,'']]],

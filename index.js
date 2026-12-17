@@ -1,7 +1,7 @@
 var index =
 [
     [ "Introduction", "index.html#autotoc_md1", null ],
-    [ "Getting CORAL", "index.html#autotoc_md2", null ],
+    [ "Getting coral-cpp", "index.html#autotoc_md2", null ],
     [ "Design Philosophy", "index.html#autotoc_md3", [
       [ "Functional approach", "index.html#autotoc_md4", null ],
       [ "Key Features", "index.html#autotoc_md5", null ]
