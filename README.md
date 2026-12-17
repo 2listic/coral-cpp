@@ -16,6 +16,12 @@ For the desktop editor and workflow documentation, see [Coral](https://github.co
   git clone --recurse-submodules https://github.com/2listic/coral-cpp.git
 ```
 
+For an existing C++ checkout, update its remote before fetching or pushing.
+
+```bash
+git remote set-url origin https://github.com/2listic/coral-cpp.git
+```
+
 ## Design Philosophy
 
 ### Functional approach
