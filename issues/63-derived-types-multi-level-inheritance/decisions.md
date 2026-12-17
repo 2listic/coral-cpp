@@ -1,6 +1,6 @@
 # #63 — Decisions
 
-Context for implementing GitHub issue #63 (2listic/coral). Agreed in discussion;
+Context for implementing GitHub issue #63 (2listic/coral-cpp). Agreed in discussion;
 see `desiderata.md` for the goals. Plan: `plan.md`.
 
 ## Problem (verified)

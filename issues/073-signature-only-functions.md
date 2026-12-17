@@ -1,9 +1,9 @@
 # Issue #73: Signature-only free functions
 
 **Status:** Published in PR #75; CI follow-up in progress
-**PR:** https://github.com/2listic/coral/pull/75
+**PR:** https://github.com/2listic/coral-cpp/pull/75
 **Branch:** `fix/signature-only-functions`
-**Issue:** https://github.com/2listic/coral/issues/73
+**Issue:** https://github.com/2listic/coral-cpp/issues/73
 **Base:** `dealiix-tutorial` at `08d0d1d`; integration into `main` belongs to Pablo
 
 ## Goal and scope

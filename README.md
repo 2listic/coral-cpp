@@ -1,4 +1,4 @@
-# CORAL - Computational Object-oriented Representation And Library
+# Coral C++ — Computational Object-oriented Representation And Library
 
 ## Introduction
 
@@ -10,8 +10,10 @@ scientific computing in mind.
 
 ## Getting CORAL
 
+For the desktop editor and workflow documentation, see [Coral](https://github.com/2listic/coral) and the [Coral documentation](https://2listic.github.io/coral/).
+
 ```
-  git clone --recurse-submodules https://github.com/2listic/coral.git
+  git clone --recurse-submodules https://github.com/2listic/coral-cpp.git
 ```
 
 ## Design Philosophy

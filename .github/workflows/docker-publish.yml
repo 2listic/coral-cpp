@@ -44,6 +44,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # Keep the published GHCR package name for existing tags and consumers.
   IMAGE: ghcr.io/2listic/coral
 
 jobs:
@@ -63,7 +64,7 @@ jobs:
       - name: Look for the tested image from this exact revision
         id: release
         run: |
-          digest=$(bash scripts/find_tested_container.sh ghcr.io/2listic/coral "$(git rev-parse HEAD)")
+          digest=$(bash scripts/find_tested_container.sh "$IMAGE" "$(git rev-parse HEAD)")
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
   build:
@@ -102,6 +103,7 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           tags: ${{ env.IMAGE }}:${{ env.TAG }}
           build-args: VCS_REF=${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=coral-sdk-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=coral-sdk-${{ matrix.arch }}
       - name: Load the installed deal.II backend in each configuration
@@ -128,19 +130,19 @@ jobs:
               ' bash "$config"
           done
       - uses: docker/login-action@v3
-        if: github.repository == '2listic/coral' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        if: github.repository_id == '817693159' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push tested architecture
-        if: github.repository == '2listic/coral' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        if: github.repository_id == '817693159' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         run: docker push "$IMAGE:$TAG"
 
   publish:
     needs: [release_source, build]
     if: >-
-      ${{ !cancelled() && github.repository == '2listic/coral' &&
+      ${{ !cancelled() && github.repository_id == '817693159' &&
       github.event_name != 'pull_request' &&
       (github.ref == 'refs/heads/main' || github.ref_type == 'tag') &&
       (needs.build.result == 'success' || needs.release_source.outputs.digest != '') }}
@@ -173,7 +175,7 @@ jobs:
   latest:
     needs: publish
     if: >-
-      ${{ !cancelled() && github.repository == '2listic/coral' &&
+      ${{ !cancelled() && github.repository_id == '817693159' &&
       ((github.ref_type == 'tag' && needs.publish.result == 'success') ||
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.update_latest && !inputs.retire_initial_v1_3_0)) }}
     runs-on: ubuntu-24.04
@@ -194,11 +196,11 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Point latest at the highest published stable release
-        run: bash scripts/publish_latest_container.sh ghcr.io/2listic/coral
+        run: bash scripts/publish_latest_container.sh "$IMAGE"
 
   retire_initial_v1_3_0:
     if: >-
-      github.repository == '2listic/coral' && github.ref == 'refs/heads/main' &&
+      github.repository_id == '817693159' && github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' && inputs.retire_initial_v1_3_0
     runs-on: ubuntu-24.04
     permissions:
@@ -209,7 +211,7 @@ jobs:
     steps:
       - name: Delete the obsolete release index after main has moved
         run: |
-          if git ls-remote --exit-code --tags https://github.com/2listic/coral.git refs/tags/v1.3.0; then
+          if git ls-remote --exit-code --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/tags/v1.3.0; then
             echo 'Remove the obsolete Git tag before retiring the image.' >&2
             exit 1
           else
