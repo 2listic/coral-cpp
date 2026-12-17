@@ -111,7 +111,7 @@ jobs:
           for config in Debug Release; do
             docker run --rm --entrypoint bash "$IMAGE:$TAG" -euc '
               prefix="/opt/dealiix/coral/$1"
-              "$prefix/bin/$1/coral" --plugin "$prefix/lib/$1/libcoral_backend_dealii.so" \
+              "$prefix/bin/$1/coral-cpp" --plugin "$prefix/lib/$1/libcoral_backend_dealii.so" \
                 register --registry-path /tmp/dealii-registry.json
               grep -Fq PoissonSolver /tmp/dealii-registry.json
             ' bash "$config"

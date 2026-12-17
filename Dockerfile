@@ -25,4 +25,4 @@ ENV CMAKE_PREFIX_PATH=/opt/dealiix/coral/Release \
 RUN mkdir -p /work && chmod 1777 /work
 WORKDIR /work
 USER 1000:1000
-ENTRYPOINT ["/opt/dealiix/coral/Release/bin/Release/coral"]
+ENTRYPOINT ["/opt/dealiix/coral/Release/bin/Release/coral-cpp"]

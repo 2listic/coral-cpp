@@ -36,9 +36,9 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 # Main CLI (loads backend plugins, dumps registries, runs graphs).
-# Main CLI (loads backend plugins, dumps registries, runs graphs).
 add_executable(coral
   source/backend_main.cc)
+set_target_properties(coral PROPERTIES OUTPUT_NAME coral-cpp)
 
 target_compile_features(coral PRIVATE cxx_std_20)
 target_link_libraries(coral PRIVATE coral_core)

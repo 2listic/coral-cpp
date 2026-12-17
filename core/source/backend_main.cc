@@ -400,7 +400,7 @@ main(int argc, char *argv[])
 
   // Parse command line arguments
 
-  CLI::App app{"coral. Load, dump, and run a backend."};
+  CLI::App app{"coral-cpp. Load, dump, and run a backend."};
 
   app.failure_message([&](const CLI::App *app, const CLI::Error &error) {
     slog_error("Error: %s", error.what());

@@ -312,11 +312,11 @@ returned by `coral_plugin_name()`. All macros are safe no-ops if
 
 ### Dump a registry from a plugin
 
-Use `coral register` (built under `core/`) to load a plugin and write the
+Use `coral-cpp register` (built under `core/`) to load a plugin and write the
 registry JSON:
 
 ```bash
-./build/core/coral --plugin ./build/backends/dealii/libcoral_backend_dealii.(dylib|so|dll) register plugin_init.json --registry-path registry.json
+./build/core/coral-cpp --plugin ./build/backends/dealii/libcoral_backend_dealii.(dylib|so|dll) register plugin_init.json --registry-path registry.json
 ```
 
 Here in `plugin_init.json` the field `plugin`, if present, is passed as json to plugin for initialization. Coral is transparent to this initialization.
@@ -642,5 +642,5 @@ docker run --rm ghcr.io/2listic/coral:main \
   --plugin /opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so register
 ```
 
-Use `/opt/dealiix/coral/Debug/bin/Debug/coral` and the plugin under
+Use `/opt/dealiix/coral/Debug/bin/Debug/coral-cpp` and the plugin under
 `/opt/dealiix/coral/Debug/lib/Debug` for a Debug run.
