@@ -1,4 +1,4 @@
-# Coral C++ — Computational Object-oriented Representation And Library
+# coral-cpp — Computational Object-oriented Representation And Library
 
 ## Introduction
 
@@ -8,7 +8,7 @@ workflows as directed graphs where nodes represent data or operations, and
 edges represent dependencies. The library is designed with parallel
 scientific computing in mind.
 
-## Getting CORAL
+## Getting coral-cpp
 
 For the desktop editor and workflow documentation, see [Coral](https://github.com/2listic/coral) and the [Coral documentation](https://2listic.github.io/coral/).
 
