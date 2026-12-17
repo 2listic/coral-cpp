@@ -31,10 +31,6 @@ on:
         description: Refresh latest from the published stable releases
         type: boolean
         default: false
-      retire_initial_v1_3_0:
-        description: Remove only the superseded v1.3.0 image without the deal.II backend
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -44,8 +40,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Keep the published GHCR package name for existing tags and consumers.
-  IMAGE: ghcr.io/2listic/coral
+  IMAGE: ghcr.io/2listic/coral-cpp
 
 jobs:
   release_source:
@@ -70,7 +65,7 @@ jobs:
   build:
     needs: release_source
     if: >-
-      ${{ !cancelled() && !inputs.update_latest && !inputs.retire_initial_v1_3_0 && (needs.release_source.result == 'skipped' ||
+      ${{ !cancelled() && !inputs.update_latest && (needs.release_source.result == 'skipped' ||
       (needs.release_source.result == 'success' && needs.release_source.outputs.digest == '')) }}
     strategy:
       fail-fast: false
@@ -177,7 +172,7 @@ jobs:
     if: >-
       ${{ !cancelled() && github.repository_id == '817693159' &&
       ((github.ref_type == 'tag' && needs.publish.result == 'success') ||
-      (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.update_latest && !inputs.retire_initial_v1_3_0)) }}
+      (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.update_latest)) }}
     runs-on: ubuntu-24.04
     concurrency:
       group: ghcr-release-latest
@@ -197,40 +192,3 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Point latest at the highest published stable release
         run: bash scripts/publish_latest_container.sh "$IMAGE"
-
-  retire_initial_v1_3_0:
-    if: >-
-      github.repository_id == '817693159' && github.ref == 'refs/heads/main' &&
-      github.event_name == 'workflow_dispatch' && inputs.retire_initial_v1_3_0
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - name: Delete the obsolete release index after main has moved
-        run: |
-          if git ls-remote --exit-code --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/tags/v1.3.0; then
-            echo 'Remove the obsolete Git tag before retiring the image.' >&2
-            exit 1
-          else
-            [[ "$?" == 2 ]]
-          fi
-          endpoint=orgs/2listic/packages/container/coral/versions
-          digest=sha256:2ae2e519fe5b46a8fa130b3f4732f416cccb13f8295a54e2a64dc5b3dc49dbcc
-          version=$(gh api --paginate "$endpoint?per_page=100" |
-            jq -cs --arg digest "$digest" '[.[][] | select(.name == $digest)]')
-          if [[ "$(jq length <<< "$version")" == 0 ]]; then
-            echo 'The obsolete image index is already absent.'
-            exit 0
-          fi
-          id=$(jq -er '
-            select(length == 1) | .[0] |
-            select(all(.metadata.container.tags[];
-              . == "v1.3.0" or . == "latest" or
-              . == "sha-c746cbe27547887e9e8e868a9334e6e43f6890ab")) |
-            .id | select(type == "number")
-          ' <<< "$version")
-          gh api --method DELETE "$endpoint/$id"
-          echo "Retired $digest."

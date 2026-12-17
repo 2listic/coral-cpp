@@ -621,7 +621,7 @@ The container workflow publishes the Coral CLI and shared-core CMake SDK to
 GitHub Container Registry for Linux AMD64 and ARM64. To use the Release CLI:
 
 ```sh
-docker run --rm ghcr.io/2listic/coral:main --help
+docker run --rm ghcr.io/2listic/coral-cpp:main --help
 ```
 
 The image contains independent SDK prefixes at `/opt/dealiix/coral/Release`
@@ -631,14 +631,14 @@ Use the CLI from that same prefix and use compatible compiler and dependency
 versions for the plugin.
 
 Pushing a stable Git tag such as `v1.2.3` on `main` promotes the tested
-image for that revision, building and testing it first when needed, before publishing `ghcr.io/2listic/coral:v1.2.3`. The
+image for that revision, building and testing it first when needed, before publishing `ghcr.io/2listic/coral-cpp:v1.2.3`. The
 `latest` tag follows the highest tested stable release published to GHCR.
 
 The image includes the deal.II backend plugin in both SDK prefixes. For
 example, register the Release plugin's nodes from the installed CLI:
 
 ```sh
-docker run --rm ghcr.io/2listic/coral:main \
+docker run --rm ghcr.io/2listic/coral-cpp:main \
   --plugin /opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so register
 ```
 
