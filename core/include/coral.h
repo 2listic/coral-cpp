@@ -116,7 +116,7 @@ namespace coral
       if (!type)
         return {};
 
-      const auto name = type.name();
+      const auto        name = type.name();
       const std::string base(name.empty() ? type.info().name() : name);
       return base;
     }
@@ -129,34 +129,31 @@ namespace coral
   {
     /** \cond INTERNAL */
     /**
-     * Provide a string that can be used as a hash for a type.
+     * Resolve T's public ID without registering storage. Looking up the
+     * reflected name of T here would mistake a shared handle for the
+     * storage registered earlier for its pointee.
      */
+    template <typename T>
+    inline std::string
+    type_key()
+    {
+      using Value = std::remove_cv_t<std::remove_reference_t<T>>;
+      const std::lock_guard<std::mutex> lock(type_aliases_mutex());
+      const auto it = type_aliases().find(typeid(Value).hash_code());
+      return it != type_aliases().end() ?
+               it->second :
+               std::string(entt::type_id<Value>().name());
+    }
+
     template <typename T>
     inline auto
     hash() -> std::string
     {
       using underlying_type = std::remove_cv_t<std::remove_reference_t<T>>;
       using stored_type     = std::shared_ptr<underlying_type>;
-
-      std::string alias;
-      {
-        const std::lock_guard<std::mutex> lock(type_aliases_mutex());
-        const auto                        it =
-          type_aliases().find(typeid(underlying_type).hash_code());
-        if (it != type_aliases().end())
-          alias = it->second;
-      }
-
-      const auto  resolved_underlying = entt::resolve<underlying_type>();
-      std::string base_identifier =
-        !alias.empty() ?
-          alias :
-          (resolved_underlying ?
-             type_identifier(resolved_underlying) :
-             std::string(entt::type_id<underlying_type>().name()));
-
-      const char *type_name_ptr = store_identifier(base_identifier);
-      const auto type_id = entt::hashed_string{type_name_ptr}.value();
+      const auto  base_identifier = type_key<T>();
+      const char *type_name_ptr   = store_identifier(base_identifier);
+      const auto  type_id         = entt::hashed_string{type_name_ptr}.value();
       entt::meta_factory<stored_type>().type(type_id, type_name_ptr);
       return base_identifier;
     }
@@ -462,22 +459,6 @@ namespace coral
   /** Optional registry metadata for a function or method operation. */
   struct RegistryMetadata
   {
-    RegistryMetadata() = default;
-
-    RegistryMetadata(std::string operation,
-                     std::string display_name = {},
-                     std::string variant_name = {},
-                     std::string description  = {},
-                     std::string class_name   = {},
-                     std::string method_name  = {})
-      : operation(std::move(operation))
-      , display_name(std::move(display_name))
-      , variant_name(std::move(variant_name))
-      , description(std::move(description))
-      , class_name(std::move(class_name))
-      , method_name(std::move(method_name))
-    {}
-
     std::string operation;
     std::string display_name;
     std::string variant_name;
@@ -486,32 +467,12 @@ namespace coral
     std::string class_name;
     /** Canonical logical method name for method-like registrations. */
     std::string method_name;
-    /** Port ID for a returned value. */
-    std::string output_name = "result";
-    /** Optional display labels keyed by the original argument or result ID.
-     * Renaming a label leaves the persisted ID and invocation order unchanged.
-     */
-    std::map<std::string, std::string> port_labels;
   };
 
-
-  /** Serialize optional operation metadata on a registry initializer. */
   inline void
   set_registry_metadata(detail::NodeObjectInitializer &initializer,
                         const RegistryMetadata        &metadata)
   {
-    for (const auto &[id, label] : metadata.port_labels)
-      {
-        bool found = false;
-        for (auto &arg : initializer.json_serializer.at("arguments"))
-          if (arg.at("port_id") == id)
-            {
-              arg["name"]    = label;
-              found          = true;
-            }
-        if (!found || id.empty() || label.empty())
-          throw std::invalid_argument("Invalid label for port '" + id + "'.");
-      }
     if (!metadata.operation.empty())
       initializer.json_serializer["operation"] = metadata.operation;
     if (!metadata.display_name.empty())
@@ -711,30 +672,12 @@ namespace coral
       -> detail::NodeObjectInitializer &;
 
     /**
-     * Register a new type in the json registry, for types that require
-     * additional arguments. This method does not add constructors.
-     */
-    template <typename T, typename... Args>
-    static auto
-    register_json_header(const std::vector<std::string> &arg_names,
-                         const std::string              &operation_id = "")
-      -> detail::NodeObjectInitializer &;
-
-    /**
      * Register a type only as a value that can be produced by an operation.
      * No constructor node is added to the registry.
      */
     template <typename T>
     static auto
     register_output_type() -> detail::NodeObjectInitializer &;
-
-    /**
-     * Register a non-trivially constructible type T with constructor arguments.
-     */
-    template <typename T, typename... Args>
-    static auto
-    register_type(const std::vector<std::string> &arg_names)
-      -> detail::NodeObjectInitializer &;
 
     /**
      * Register an elementary type. This is a type that does not require any
@@ -812,31 +755,6 @@ namespace coral
     }
 
     /**
-     * Register a trivially constructible type. This is a type that does not
-     * require any arguments to be constructed, but it is not trivially
-     * copyable. This is the case for example of dealii::Triangulation<2>.
-     */
-    template <typename T>
-    static auto
-    register_type() -> detail::NodeObjectInitializer &
-    {
-      auto &initializer                        = register_json_header<T>();
-      initializer.json_serializer["node_type"] = "empty_constructor";
-      initializer.node_type                    = NodeType::empty_constructor;
-      add_constructor_result(initializer);
-
-      // Add to the initializer the emtpy executor.
-      initializer.executor = [](const NodeObjectPtr &,
-                                const std::vector<NodeObjectPtr> &args)
-        -> std::shared_ptr<entt::meta_any> {
-        if (args.size() != 0)
-          throw std::runtime_error("Wrong number of arguments.");
-        return std::make_shared<entt::meta_any>(std::make_shared<T>());
-      };
-      return initializer;
-    }
-
-    /**
      * Register an abstract type. This is a type that will never be
      * constructed.
      */
@@ -863,11 +781,11 @@ namespace coral
      *
      * All ancestors are tracked: after register_base<A, B>() and
      * register_base<B, C>(), in any order, A is also a C. A type not yet
-     * registered is registered as abstract; a later register_type() keeps
-     * the inheritance information.
+     * registered is registered as abstract; a later register_constructor()
+     * keeps the inheritance information.
      *
      * @code
-     * NodeObject::register_type<A, unsigned int>("degree");
+     * register_constructor<A, unsigned int>().input("degree");
      * NodeObject::register_base<A, B1>();
      * NodeObject::register_base<A, B2>();
      * @endcode
@@ -879,116 +797,6 @@ namespace coral
     template <typename T, typename B>
     static void
     register_base();
-
-    /**
-     * Same as register_type(const std::vector<std::string> &), for objects
-     * that require a single argument.
-     */
-    template <typename T, typename Arg>
-    static auto
-    register_type(const std::string &arg_name)
-      -> detail::NodeObjectInitializer &
-    {
-      return register_type<T, Arg>(std::vector<std::string>{{arg_name}});
-    }
-
-    template <typename T, typename ReturnType, typename... Args>
-    using MethodPtr = ReturnType (T::*)(Args...);
-
-    template <typename T, typename ReturnType, typename... Args>
-    using ConstMethodPtr = ReturnType (T::*)(Args...) const;
-
-    /**
-     * Register a mutating member function. Supply the operation and receiver
-     * names, the result name for a non-void method, then the parameter names.
-     * The receiver is passed through. Its identity survives the call.
-     */
-    template <typename T, typename ReturnType, typename... Args>
-    static void
-    register_method(MethodPtr<T, ReturnType, Args...> ptr,
-                    std::vector<std::string>          arg_names,
-                    RegistryMetadata                  metadata = {})
-    {
-      register_member<T &, ReturnType, Args...>(ptr,
-                                                std::move(arg_names),
-                                                metadata);
-    }
-
-    /**
-     * Like register_method(), with a std::shared_ptr<T> receiver. The
-     * handle must own an object when the method runs.
-     */
-    template <typename T, typename ReturnType, typename... Args>
-    static void
-    register_shared_method(MethodPtr<T, ReturnType, Args...> ptr,
-                           std::vector<std::string>          arg_names,
-                           RegistryMetadata                  metadata = {})
-    {
-      register_member<std::shared_ptr<T> &, ReturnType, Args...>(
-        ptr, std::move(arg_names), metadata);
-    }
-
-    /** Register a const method. Its receiver is an input only. */
-    template <typename T, typename ReturnType, typename... Args>
-    static void
-    register_method(ConstMethodPtr<T, ReturnType, Args...> ptr,
-                    std::vector<std::string>               arg_names,
-                    RegistryMetadata                       metadata = {})
-    {
-      register_member<const T &, ReturnType, Args...>(ptr,
-                                                      std::move(arg_names),
-                                                      metadata);
-    }
-
-    /**
-     * Register one operation. The first name is the unique ID, followed by
-     * the input port IDs in C++ parameter order. Metadata may group overloads
-     * under a common operation and label the result independently.
-     */
-    template <typename ReturnType, typename... Args>
-    static void
-    register_function(std::function<ReturnType(Args...)> ptr,
-                      std::vector<std::string>           arg_names,
-                      RegistryMetadata                   metadata = {})
-    {
-      if (arg_names.size() != sizeof...(Args) + 1 || arg_names.front().empty())
-        throw std::invalid_argument(
-          "Expected operation ID and one ID per input.");
-      const auto key = arg_names.front();
-      arg_names.erase(arg_names.begin());
-      if constexpr (std::is_void_v<ReturnType>)
-        {
-          auto &init =
-            register_json_header<decltype(ptr), Args...>(arg_names, key);
-          set_executor<ReturnType, Args...>(
-            init, ptr, NodeType::void_function, key, metadata);
-        }
-      else
-        {
-          arg_names.insert(arg_names.begin(), metadata.output_name);
-          register_output_type<ReturnType>();
-          auto &init =
-            register_json_header<decltype(ptr), ReturnType &, Args...>(
-              arg_names, key);
-          set_output_only(init, 0);
-          set_executor<ReturnType, Args...>(
-            init, ptr, NodeType::function, key, metadata);
-        }
-    }
-
-    // Overload for raw function pointers
-    template <typename ReturnType, typename... Args>
-    static void
-    register_function(ReturnType (*ptr)(Args...),
-                      std::vector<std::string> arg_names,
-                      RegistryMetadata         metadata = {});
-
-    // Helper to deduce template arguments automatically
-    template <typename Lambda>
-    static void
-    register_function(Lambda                   func,
-                      std::vector<std::string> arg_names,
-                      RegistryMetadata         metadata = {});
 
     /**
      * Get a shared pointer of the stored object->
@@ -1206,52 +1014,13 @@ namespace coral
       const std::shared_ptr<entt::meta_any> &)>
       network_interface_builder;
 
-    // std::invoke accepts both object and shared-pointer receivers. Keep
-    // the receiver at argument zero and the method result at argument one.
-    template <typename Receiver,
-              typename Result,
-              typename... Args,
-              typename Method>
-    static void
-    register_member(Method                   ptr,
-                    std::vector<std::string> names,
-                    const RegistryMetadata  &metadata)
-    {
-      if (names.size() != sizeof...(Args) + 2 || names.front().empty())
-        throw std::runtime_error(
-          "Expected method ID, receiver ID and one ID per input.");
-      const auto name = names.front();
-      names.erase(names.begin());
-      constexpr bool read_only =
-        std::is_const_v<std::remove_reference_t<Receiver>>;
-      if constexpr (std::is_void_v<Result>)
-        {
-          auto &init =
-            register_json_header<Method, Receiver, Args...>(names, name);
-          set_executor<Result, Receiver, Args...>(
-            init,
-            ptr,
-            read_only ? NodeType::void_const_method : NodeType::void_method,
-            name,
-            metadata);
-        }
-      else
-        {
-          names.insert(names.begin() + 1, metadata.output_name);
-          register_output_type<Result>();
-          auto &init =
-            register_json_header<Method, Receiver, Result &, Args...>(names,
-                                                                      name);
-          set_output_only(init, 1);
-          set_executor<Result, Receiver, Args...>(init,
-                                                  ptr,
-                                                  read_only ?
-                                                    NodeType::const_method :
-                                                    NodeType::method,
-                                                  name,
-                                                  metadata);
-        }
-    }
+    friend class Registration;
+
+    /** Resolve parameter types before reserving an operation ID. */
+    template <typename T, typename... Args>
+    static auto
+    register_signature(const std::string &operation_id)
+      -> detail::NodeObjectInitializer &;
 
     template <typename T>
     static void
@@ -1275,14 +1044,12 @@ namespace coral
     set_executor(detail::NodeObjectInitializer &init,
                  Callable                       ptr,
                  NodeType                       kind,
-                 const std::string             &name,
-                 const RegistryMetadata        &metadata)
+                 const std::string             &name)
     {
       static_assert(!std::is_reference_v<Result>,
                     "Wrap reference returns in an explicitly owned handle.");
       init.node_type                    = kind;
       init.json_serializer["node_type"] = magic_enum::enum_name(kind);
-      set_registry_metadata(init, metadata);
       set_method_identity(init, name);
       std::string result_type;
       if constexpr (!std::is_void_v<Result>)
@@ -1421,7 +1188,7 @@ namespace coral
   {
     const auto hash_str =
       operation_id.empty() ? detail::hash<T>() : operation_id;
-    auto it       = initializers.find(hash_str);
+    auto it = initializers.find(hash_str);
     if (it != initializers.end())
       {
         if (!operation_id.empty() ||
@@ -1455,30 +1222,24 @@ namespace coral
 
   template <typename T, typename... Args>
   inline auto
-  NodeObject::register_json_header(const std::vector<std::string> &arg_names,
-                                   const std::string              &operation_id)
+  NodeObject::register_signature(const std::string &operation_id)
     -> detail::NodeObjectInitializer &
   {
-    if (arg_names.size() != sizeof...(Args) ||
-        std::find(arg_names.begin(), arg_names.end(), "") != arg_names.end())
-      throw std::invalid_argument("Each argument requires a nonempty ID.");
-    auto &initializer = register_json_header<T>(operation_id);
-
-    // Now take care of the arguments.
+    // Resolve every parameter type before reserving an operation ID.
     std::vector<NodeObjectPtr> args = {std::make_shared<NodeObject>(
       std::shared_ptr<std::remove_cv_t<std::remove_reference_t<Args>>>())...};
 
     std::vector<ConnectionType> arg_connection_types = {
       connection_type<Args>()...};
 
-
+    auto &initializer = register_json_header<T>(operation_id);
     for (unsigned int i = 0; i < args.size(); ++i)
       {
-        initializer.json_serializer["arguments"][i]["port_id"] = arg_names[i];
-        initializer.json_serializer["arguments"][i]["name"] = arg_names[i];
-        initializer.json_serializer["arguments"][i]["type"] = args[i]->hash();
-        initializer.json_serializer["arguments"][i]["connection_type"] =
-          magic_enum::enum_name(arg_connection_types[i]);
+        auto &arg              = initializer.json_serializer["arguments"][i];
+        arg["port_id"]         = "";
+        arg["name"]            = "";
+        arg["type"]            = args[i]->hash();
+        arg["connection_type"] = magic_enum::enum_name(arg_connection_types[i]);
         if ((arg_connection_types[i] & ConnectionType::input) !=
             ConnectionType::none)
           initializer.json_serializer["inputs"].push_back(i);
@@ -1589,36 +1350,6 @@ namespace coral
     NodeObjectPtr                                             &node,
     const std::vector<std::pair<NodeObjectPtr, unsigned int>> &inputs = {});
 
-  template <typename T, typename... Args>
-  inline auto
-  NodeObject::register_type(const std::vector<std::string> &arg_names)
-    -> detail::NodeObjectInitializer &
-  {
-    auto &initializer = register_json_header<T, Args...>(arg_names);
-    initializer.json_serializer["node_type"] = "constructor";
-    initializer.node_type                    = NodeType::constructor;
-    add_constructor_result(initializer);
-
-    // And the executor.
-    initializer.executor = [&initializer](const NodeObjectPtr &,
-                                          std::vector<NodeObjectPtr> args)
-      -> std::shared_ptr<entt::meta_any> {
-      if (args.size() != sizeof...(Args))
-        throw std::runtime_error("Wrong number of arguments.");
-      auto tuple = detail::cast_args<Args...>(args);
-      slog_debug("constructor: %s", initializer.type_name.c_str());
-      return std::apply(
-        [](auto &&...unpackedArgs) {
-          return std::make_shared<entt::meta_any>(
-            std::make_shared<T>(*unpackedArgs...));
-        },
-        tuple);
-    };
-    return initializer;
-  }
-
-
-
   template <typename T, typename B>
   inline void
   NodeObject::register_base()
@@ -1685,29 +1416,346 @@ namespace coral
 
 
 
-  template <typename ReturnType, typename... Args>
-  inline void
-  NodeObject::register_function(ReturnType (*ptr)(Args...),
-                                std::vector<std::string> arg_names,
-                                RegistryMetadata         metadata)
+  /**
+   * Name ports and describe an operation during single-threaded registration.
+   * The registry owns the executor. Discovery and node construction reject
+   * unnamed ports. No work is deferred to a destructor.
+   */
+  class Registration
   {
-    std::function<ReturnType(Args...)> func = ptr;
-    register_function(func, arg_names, metadata);
+  public:
+    Registration(const Registration &) = delete;
+    Registration &
+    operator=(const Registration &) = delete;
+
+    /** Label the palette entry without changing its stable key. */
+    Registration &
+    display_name(const std::string &name)
+    {
+      definition()["display_name"] = name;
+      return *this;
+    }
+
+    /** Explain the operation to users and discovery clients. */
+    Registration &
+    description(const std::string &text)
+    {
+      definition()["description"] = text;
+      return *this;
+    }
+
+    /** Select a palette section independently of the overload family. */
+    Registration &
+    category(const std::string &name)
+    {
+      if (name.empty())
+        reject("empty palette section");
+      definition()["palette_section"] = name;
+      return *this;
+    }
+
+    /** Group concrete IDs under a single palette entry. */
+    Registration &
+    overload(const std::string &group, const std::string &variant)
+    {
+      auto &entry = definition();
+      if (group.empty() || variant.empty() || entry.contains("variant_name"))
+        reject("expected one nonempty overload group and variant");
+      entry["overload_group"] = group;
+      entry["variant_name"]   = variant;
+      return *this;
+    }
+
+    /** Reuse descriptions and logical method identities in generated plugins.
+     */
+    Registration &
+    metadata(const RegistryMetadata &fields)
+    {
+      if (definition().contains("overload_group") &&
+          !fields.variant_name.empty())
+        reject("conflicting overload metadata");
+      set_registry_metadata(NodeObject::initializers.at(key), fields);
+      return *this;
+    }
+
+    /** Name the object on which a member function is invoked. */
+    Registration &
+    receiver(const std::string &id, const std::string &label = {})
+    {
+      if (!needs_receiver)
+        reject("no receiver left to name");
+      needs_receiver = false;
+      return input(id, label);
+    }
+
+    /** Name the next C++ parameter. Mutable references also publish an output.
+     */
+    Registration &
+    input(const std::string &id, const std::string &label = {})
+    {
+      if (needs_receiver)
+        reject("name the method receiver before its inputs");
+      auto       &entry  = definition();
+      const auto &inputs = entry.at("inputs");
+      if (next_input == inputs.size())
+        reject("too many input ports");
+      auto &args = entry.at("arguments");
+      for (std::size_t i = 0; i < next_input; ++i)
+        if (args.at(inputs[i].get<std::size_t>()).at("port_id") == id)
+          reject("duplicate input ID " + id);
+      name_port(args.at(inputs[next_input].get<std::size_t>()), id, label);
+      ++next_input;
+      return *this;
+    }
+
+    /** Name the constructed object or returned value. Defaults to result. */
+    Registration &
+    output(const std::string &id, const std::string &label = {})
+    {
+      if (!result_slot)
+        reject("no result left to name");
+      name_port(definition().at("arguments").at(*result_slot), id, label);
+      result_slot.reset();
+      return *this;
+    }
+
+  private:
+    Registration(std::string id, bool receiver, std::optional<std::size_t> slot)
+      : key(std::move(id))
+      , needs_receiver(receiver)
+      , result_slot(slot)
+    {}
+
+    [[noreturn]] void
+    reject(const std::string &reason)
+    {
+      const auto id   = std::exchange(key, {});
+      auto      &init = NodeObject::initializers.at(id);
+      // A type can already be referenced by derived classes or factories.
+      // Keep that type and its casts, dropping only the failed constructor.
+      if (init.node_type == NodeType::constructor ||
+          init.node_type == NodeType::empty_constructor)
+        {
+          auto &entry        = init.json_serializer;
+          init.node_type     = NodeType::output_only;
+          entry["node_type"] = "output_only";
+          for (const auto *field : {"arguments", "inputs", "outputs"})
+            entry[field] = json::array();
+          init.executor = {};
+        }
+      else
+        NodeObject::initializers.erase(id);
+      throw std::invalid_argument(id + ": " + reason);
+    }
+
+    json &
+    definition() const
+    {
+      return NodeObject::initializers.at(key).json_serializer;
+    }
+
+    void
+    name_port(json &port, const std::string &id, const std::string &label)
+    {
+      if (id.empty())
+        reject("empty port ID");
+      port["port_id"] = id;
+      port["name"]    = label.empty() ? id : label;
+    }
+
+    std::string                key;
+    std::size_t                next_input = 0;
+    bool                       needs_receiver;
+    std::optional<std::size_t> result_slot;
+
+    template <typename T, typename... Args>
+    friend Registration
+    register_constructor(const std::string &);
+
+    template <typename Callable>
+    friend Registration
+    register_function(const std::string &, Callable);
+
+    template <typename T, typename R, typename... Args>
+    friend Registration
+    register_method(const std::string &, R (T::*)(Args...));
+    template <typename T, typename R, typename... Args>
+    friend Registration
+    register_method(const std::string &, R (T::*)(Args...) const);
+    template <typename T, typename R, typename... Args>
+    friend Registration
+    register_shared_method(const std::string &, R (T::*)(Args...));
+    template <typename T, typename R, typename... Args>
+    friend Registration
+    register_shared_method(const std::string &, R (T::*)(Args...) const);
+
+    template <typename T, typename... Args>
+    static Registration
+    construct(const std::string &id)
+    {
+      const auto current = detail::type_key<T>();
+      if (id.empty() || id.starts_with("__"))
+        throw std::invalid_argument("Expected a non-reserved constructor ID.");
+      if (id != current)
+        {
+          if (NodeObject::initializers.count(current) ||
+              NodeObject::initializers.count(id))
+            throw std::invalid_argument("Cannot rebind registered type " +
+                                        current + " to " + id);
+          detail::set_type_alias<T>(id);
+        }
+      auto &init     = NodeObject::register_signature<T, Args...>("");
+      init.node_type = sizeof...(Args) == 0 ? NodeType::empty_constructor :
+                                              NodeType::constructor;
+      init.json_serializer["node_type"] = magic_enum::enum_name(init.node_type);
+      NodeObject::add_constructor_result(init);
+      init.executor = [](const NodeObjectPtr &,
+                         const std::vector<NodeObjectPtr> &args) {
+        if (args.size() != sizeof...(Args))
+          throw std::runtime_error("Wrong number of constructor arguments.");
+        return std::apply(
+          [](auto &&...values) {
+            return std::make_shared<entt::meta_any>(
+              std::make_shared<T>(*values...));
+          },
+          detail::cast_args<Args...>(args));
+      };
+      return Registration(id, false, sizeof...(Args));
+    }
+
+    template <typename R, typename... Args>
+    static Registration
+    function(const std::string &id, std::function<R(Args...)> ptr)
+    {
+      return install<R, Args...>(id,
+                                 std::move(ptr),
+                                 std::is_void_v<R> ? NodeType::void_function :
+                                                     NodeType::function);
+    }
+
+    template <typename Receiver, typename R, typename... Args, typename Method>
+    static Registration
+    method(const std::string &id, Method ptr)
+    {
+      constexpr bool read_only =
+        std::is_const_v<std::remove_reference_t<Receiver>>;
+      constexpr auto kind =
+        std::is_void_v<R> ?
+          (read_only ? NodeType::void_const_method : NodeType::void_method) :
+          (read_only ? NodeType::const_method : NodeType::method);
+      return install<R, Receiver, Args...>(id, ptr, kind);
+    }
+
+    // Method results follow the receiver. Free function results precede inputs.
+    template <typename R, typename... Args, typename Callable>
+    static Registration
+    install(const std::string &id, Callable ptr, NodeType kind)
+    {
+      if (id.empty() || id.starts_with("__") || !ptr)
+        throw std::invalid_argument(
+          "Expected a non-reserved operation ID and callable.");
+      constexpr bool member = std::is_member_function_pointer_v<Callable>;
+      if constexpr (std::is_void_v<R>)
+        {
+          auto &init = NodeObject::register_signature<Callable, Args...>(id);
+          NodeObject::set_executor<R, Args...>(init, ptr, kind, id);
+          return Registration(id, member, std::nullopt);
+        }
+      else
+        {
+          NodeObject::register_output_type<R>();
+          auto &init = result_signature<Callable, R, Args...>(id);
+          constexpr unsigned int slot = member ? 1 : 0;
+          NodeObject::set_output_only(init, slot);
+          auto &port      = init.json_serializer.at("arguments").at(slot);
+          port["port_id"] = "result";
+          port["name"]    = "result";
+          NodeObject::set_executor<R, Args...>(init, ptr, kind, id);
+          return Registration(id, member, slot);
+        }
+    }
+
+    template <typename Callable, typename R, typename... Args>
+    static auto &
+    result_signature(const std::string &id)
+    {
+      if constexpr (std::is_member_function_pointer_v<Callable>)
+        return member_signature<Callable, R, Args...>(id);
+      else
+        return NodeObject::register_signature<Callable, R &, Args...>(id);
+    }
+
+    template <typename Callable,
+              typename R,
+              typename Receiver,
+              typename... Args>
+    static auto &
+    member_signature(const std::string &id)
+    {
+      return NodeObject::register_signature<Callable, Receiver, R &, Args...>(
+        id);
+    }
+  };
+
+  /**
+   * Register the constructor for T. Its ID is also the type of the object.
+   * Set a stable ID before referring to T in any other declaration.
+   */
+  template <typename T, typename... Args>
+  inline Registration
+  register_constructor(const std::string &id)
+  {
+    return Registration::construct<T, Args...>(id);
   }
 
-
-
-  template <typename Lambda>
-  inline void
-  NodeObject::register_function(Lambda                   func,
-                                std::vector<std::string> arg_names,
-                                RegistryMetadata         metadata)
+  /** Construct a type with its existing canonical ID. */
+  template <typename T, typename... Args>
+  inline Registration
+  register_constructor()
   {
-    auto f = std::function{func};
-    register_function(f, arg_names, metadata);
+    return register_constructor<T, Args...>(detail::type_key<T>());
   }
 
+  /** Deduce a free function, non-generic lambda or std::function signature. */
+  template <typename Callable>
+  inline Registration
+  register_function(const std::string &id, Callable callable)
+  {
+    return Registration::function(id, std::function{std::move(callable)});
+  }
 
+  /** Invoke a mutating member and forward its receiver. */
+  template <typename T, typename R, typename... Args>
+  inline Registration
+  register_method(const std::string &id, R (T::*ptr)(Args...))
+  {
+    return Registration::method<T &, R, Args...>(id, ptr);
+  }
+
+  /** A const member takes a read-only receiver. */
+  template <typename T, typename R, typename... Args>
+  inline Registration
+  register_method(const std::string &id, R (T::*ptr)(Args...) const)
+  {
+    return Registration::method<const T &, R, Args...>(id, ptr);
+  }
+
+  /** Mutate an object through a registered shared handle. */
+  template <typename T, typename R, typename... Args>
+  inline Registration
+  register_shared_method(const std::string &id, R (T::*ptr)(Args...))
+  {
+    return Registration::method<std::shared_ptr<T> &, R, Args...>(id, ptr);
+  }
+
+  /** Inspect an object through a registered shared handle. */
+  template <typename T, typename R, typename... Args>
+  inline Registration
+  register_shared_method(const std::string &id, R (T::*ptr)(Args...) const)
+  {
+    return Registration::method<const std::shared_ptr<T> &, R, Args...>(id,
+                                                                        ptr);
+  }
 
   template <typename T>
   inline auto
@@ -1745,7 +1793,9 @@ namespace coral
           throw std::runtime_error(
             "Could not cast object to shared pointer of type " +
             std::string(boost::core::type_name<type>()) +
-            " from object of type " + boost::core::demangle(detail::type_identifier(object->type()).c_str()) +
+            " from object of type " +
+            boost::core::demangle(
+              detail::type_identifier(object->type()).c_str()) +
             ".");
         ptr = *cast_ptr;
       }
@@ -1811,7 +1861,9 @@ namespace coral
           throw std::runtime_error(
             "Could not cast object to shared pointer of type " +
             std::string(boost::core::type_name<type>()) +
-            " from object of type " + boost::core::demangle(detail::type_identifier(object->type()).c_str()) +
+            " from object of type " +
+            boost::core::demangle(
+              detail::type_identifier(object->type()).c_str()) +
             ".");
         ptr = *cast_ptr;
       }

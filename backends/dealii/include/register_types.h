@@ -74,9 +74,10 @@ namespace coral
 
     NodeObject::register_elementary_type<std::set<types::boundary_id>>();
 
-    NodeObject::register_type<GridOut>();
+    coral::register_constructor<GridOut>();
 
-    NodeObject::register_type<std::ofstream, std::string>("file_name");
+    coral::register_constructor<std::ofstream, std::string>().input(
+      "file_name");
     NodeObject::register_base<std::ofstream, std::ostream>();
     Network::register_node();
   }
@@ -110,105 +111,83 @@ namespace coral
           "PoissonSolver<" + dims_full + ">");
       }
 
-    NodeObject::register_type<Triangulation<dim, spacedim>>();
-    NodeObject::register_type<DoFHandler<dim, spacedim>,
-                              Triangulation<dim, spacedim>>("triangulation");
+    coral::register_constructor<Triangulation<dim, spacedim>>();
+    coral::register_constructor<DoFHandler<dim, spacedim>,
+                                Triangulation<dim, spacedim>>()
+      .input("triangulation");
 
-    NodeObject::register_function(
-      GridGenerator::generate_from_name_and_arguments<dim, spacedim>,
-      {"GridGenerator::generate_from_name_and_arguments<" +
-         Utilities::dim_string(dim, spacedim) + ">",
-       "triangulation",
-       "grid_generator_function_name",
-       "grid_generator_function_arguments"});
+    const auto dimensions = Utilities::dim_string(dim, spacedim);
+    coral::register_function(
+      "GridGenerator::generate_from_name_and_arguments<" + dimensions + ">",
+      &GridGenerator::generate_from_name_and_arguments<dim, spacedim>)
+      .input("triangulation")
+      .input("grid_generator_function_name")
+      .input("grid_generator_function_arguments");
 
-    NodeObject::register_function(read_grid<dim, spacedim>,
-                                  {"dealii::read_grid<" +
-                                     Utilities::dim_string(dim, spacedim) + ">",
-                                   "file_name",
-                                   "triangulation"});
+    coral::register_function("dealii::read_grid<" + dimensions + ">",
+                             &read_grid<dim, spacedim>)
+      .input("file_name")
+      .input("triangulation");
 
-    NodeObject::
-      register_method<Triangulation<dim, spacedim>, void, unsigned int>(
-        &Triangulation<dim, spacedim>::refine_global,
-        {"Triangulation<" + Utilities::dim_string(dim, spacedim) +
-           ">::refine_global",
-         "triangulation",
-         "n_refinements"});
+    coral::register_method("Triangulation<" + dimensions + ">::refine_global",
+                           &Triangulation<dim, spacedim>::refine_global)
+      .receiver("triangulation")
+      .input("n_refinements");
 
-    NodeObject::register_method<GridOut,
-                                void,
-                                const Triangulation<dim, spacedim> &,
-                                std::ostream &>(
-      &GridOut::write_vtk<dim, spacedim>,
-      {"GridOut::write_vtk<" + Utilities::dim_string(dim, spacedim) + ">",
-       "grid_out",
-       "triangulation",
-       "output_file"});
+    coral::register_method("GridOut::write_vtk<" + dimensions + ">",
+                           &GridOut::write_vtk<dim, spacedim>)
+      .receiver("grid_out")
+      .input("triangulation")
+      .input("output_file");
 
-    NodeObject::register_type<FE_Q<dim, spacedim>, unsigned int>("fe_degree");
+    coral::register_constructor<FE_Q<dim, spacedim>, unsigned int>().input(
+      "fe_degree");
     NodeObject::register_base<FE_Q<dim, spacedim>,
                               FiniteElement<dim, spacedim>>();
 
-    NodeObject::register_type<PoissonSolver<dim, spacedim>,
-                              const Triangulation<dim, spacedim> &,
-                              const FiniteElement<dim, spacedim> &,
-                              const std::string &,
-                              const std::string &,
-                              const std::set<types::boundary_id> &,
-                              const std::string &,
-                              const std::set<types::boundary_id> &,
-                              const std::string &>(
-      {{"triangulation",
-        "fe",
-        "output_file_name",
-        "rhs_function_expression",
-        "dirichlet_boundary_ids",
-        "dirichlet_function_expression",
-        "neumann_boundary_ids",
-        "neumann_function_expression"}});
+    coral::register_constructor<PoissonSolver<dim, spacedim>,
+                                const Triangulation<dim, spacedim> &,
+                                const FiniteElement<dim, spacedim> &,
+                                const std::string &,
+                                const std::string &,
+                                const std::set<types::boundary_id> &,
+                                const std::string &,
+                                const std::set<types::boundary_id> &,
+                                const std::string &>()
+      .input("triangulation")
+      .input("fe")
+      .input("output_file_name")
+      .input("rhs_function_expression")
+      .input("dirichlet_boundary_ids")
+      .input("dirichlet_function_expression")
+      .input("neumann_boundary_ids")
+      .input("neumann_function_expression");
 
-    NodeObject::register_method<PoissonSolver<dim, spacedim>, void>(
-      &PoissonSolver<dim, spacedim>::solve,
-      {"PoissonSolver::solve<" + Utilities::dim_string(dim, spacedim) + ">",
-       "poisson_solver"});
+    coral::register_method("PoissonSolver::solve<" + dimensions + ">",
+                           &PoissonSolver<dim, spacedim>::solve)
+      .receiver("poisson_solver");
 
-    NodeObject::register_type<LaplaceProblem<dim>>();
-    NodeObject::register_method<LaplaceProblem<dim>,
-                                void,
-                                const std::string &,
-                                const std::string &,
-                                unsigned int>(
-      &LaplaceProblem<dim>::make_grid_from_generator,
-      {"LaplaceProblem::make_grid_from_generator<" +
-         Utilities::dim_string(dim, spacedim) + ">",
-       "laplace_problem",
-       "generator_name",
-       "generator_arguments",
-       "n_refinements"});
-    NodeObject::register_method<LaplaceProblem<dim>,
-                                void,
-                                const std::string &,
-                                unsigned int>(
-      &LaplaceProblem<dim>::make_grid_from_file,
-      {"LaplaceProblem::make_grid_from_file<" +
-         Utilities::dim_string(dim, spacedim) + ">",
-       "laplace_problem",
-       "file_name",
-       "n_refinements"});
-    NodeObject::register_method<LaplaceProblem<dim>,
-                                void,
-                                unsigned int,
-                                const std::string &,
-                                const std::string &,
-                                const std::string &>(
-      &LaplaceProblem<dim>::run,
-      {"LaplaceProblem::run<" + Utilities::dim_string(dim, spacedim) + ">",
-       "laplace_problem",
-       "n_cycles",
-       "rhs",
-       "preconditioner_name",
-       "output_dir"});
+    coral::register_constructor<LaplaceProblem<dim>>();
+    coral::register_method("LaplaceProblem::make_grid_from_generator<" +
+                             dimensions + ">",
+                           &LaplaceProblem<dim>::make_grid_from_generator)
+      .receiver("laplace_problem")
+      .input("generator_name")
+      .input("generator_arguments")
+      .input("n_refinements");
+    coral::register_method("LaplaceProblem::make_grid_from_file<" + dimensions +
+                             ">",
+                           &LaplaceProblem<dim>::make_grid_from_file)
+      .receiver("laplace_problem")
+      .input("file_name")
+      .input("n_refinements");
+    coral::register_method("LaplaceProblem::run<" + dimensions + ">",
+                           &LaplaceProblem<dim>::run)
+      .receiver("laplace_problem")
+      .input("n_cycles")
+      .input("rhs")
+      .input("preconditioner_name")
+      .input("output_dir");
   }
 
 

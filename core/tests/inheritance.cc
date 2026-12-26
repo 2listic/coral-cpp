@@ -47,7 +47,7 @@ namespace single_base
 TEST(Inheritance, SingleBase)
 {
   using namespace single_base;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
 
   NodeObjectPtr obj = make_node<A>();
@@ -79,7 +79,7 @@ namespace multiple_bases
 TEST(Inheritance, MultipleBases)
 {
   using namespace multiple_bases;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B1>();
   NodeObject::register_base<A, B2>();
 
@@ -112,7 +112,7 @@ namespace chain_base_first
 TEST(Inheritance, ChainBaseFirst)
 {
   using namespace chain_base_first;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<B, C>();
   NodeObject::register_base<A, B>();
 
@@ -143,7 +143,7 @@ namespace chain_derived_first
 TEST(Inheritance, ChainDerivedFirst)
 {
   using namespace chain_derived_first;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
   NodeObject::register_base<B, C>();
 
@@ -182,7 +182,7 @@ namespace mixed_graph
 TEST(Inheritance, MixedGraph)
 {
   using namespace mixed_graph;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B1>();
   NodeObject::register_base<A, B2>();
   NodeObject::register_base<C, E>();
@@ -214,8 +214,8 @@ namespace siblings
 TEST(Inheritance, Siblings)
 {
   using namespace siblings;
-  NodeObject::register_type<T1>();
-  NodeObject::register_type<T2>();
+  coral::register_constructor<T1>();
+  coral::register_constructor<T2>();
   NodeObject::register_base<T1, B>();
   NodeObject::register_base<T2, B>();
 
@@ -243,8 +243,8 @@ TEST(Inheritance, SurvivesRegisterType)
 {
   using namespace survives_register_type;
   NodeObject::register_base<A, B>();
-  NodeObject::register_type<A>();
-  NodeObject::register_type<B>();
+  coral::register_constructor<A>();
+  coral::register_constructor<B>();
 
   NodeObjectPtr obj = make_node<A>();
   (*obj)();
@@ -285,7 +285,7 @@ namespace idempotent
 TEST(Inheritance, Idempotent)
 {
   using namespace idempotent;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
   NodeObject::register_base<A, B>();
 
@@ -316,7 +316,7 @@ namespace virtual_diamond
 TEST(Inheritance, VirtualDiamond)
 {
   using namespace virtual_diamond;
-  NodeObject::register_type<D>();
+  coral::register_constructor<D>();
   NodeObject::register_base<B1, C>();
   NodeObject::register_base<B2, C>();
   NodeObject::register_base<D, B1>();
@@ -343,7 +343,7 @@ namespace unrelated_throws
 TEST(Inheritance, UnrelatedThrows)
 {
   using namespace unrelated_throws;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
 
   NodeObjectPtr obj = make_node<A>();
@@ -371,14 +371,14 @@ TEST(Inheritance, FunctionTakesBase)
 {
   using namespace function_takes_base;
   NodeObject::register_elementary_type<int>();
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
   NodeObject::register_base<B, C>();
 
   auto set_c = [](C &c) { c.c = 42; };
   auto get_c = [](const C &c) { return c.c; };
-  NodeObject::register_function(set_c, {"inheritance_set_c", "c"});
-  NodeObject::register_function(get_c, {"inheritance_get_c", "c"});
+  coral::register_function("inheritance_set_c", set_c).input("c");
+  coral::register_function("inheritance_get_c", get_c).input("c");
 
   NodeObjectPtr obj = make_node<A>();
   (*obj)();
@@ -411,7 +411,7 @@ namespace const_get
 TEST(Inheritance, ConstGetExactType)
 {
   using namespace const_get;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
 
   NodeObjectPtr obj = make_node<A>();
@@ -423,7 +423,7 @@ TEST(Inheritance, ConstGetExactType)
 TEST(Inheritance, ConstGetBase)
 {
   using namespace const_get;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
 
   NodeObjectPtr obj = make_node<A>();
@@ -453,7 +453,7 @@ TEST(Inheritance, FunctionTakesBaseByValue)
 {
   using namespace by_value_base;
   NodeObject::register_elementary_type<int>();
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B>();
   NodeObject::register_base<B, C>();
 
@@ -462,7 +462,7 @@ TEST(Inheritance, FunctionTakesBaseByValue)
     c.c += 41;
     return c.c;
   };
-  NodeObject::register_function(add_to_c, {"inheritance_add_to_c", "c"});
+  coral::register_function("inheritance_add_to_c", add_to_c).input("c");
 
   NodeObjectPtr obj = make_node<A>();
   (*obj)();

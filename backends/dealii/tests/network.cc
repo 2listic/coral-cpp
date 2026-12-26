@@ -24,7 +24,7 @@ TEST(Network, BareMinimal)
     slog_debug("Computing sum of %g and %g", a, b);
     return a + b;
   };
-  coral::NodeObject::register_function(sum, {"sum", "input1", "input2"});
+  coral::register_function("sum", sum).input("input1").input("input2");
 
   // Output the registry for these node types
   auto          registry = coral::NodeObject::get_registry();
@@ -118,7 +118,7 @@ TEST(Network, ExplicitNodeNaming)
 {
   coral::NodeObject::register_elementary_type<double>();
   auto sum = [](const double &a, const double &b) { return a + b; };
-  coral::NodeObject::register_function(sum, {"sum", "input1", "input2"});
+  coral::register_function("sum", sum).input("input1").input("input2");
 
   coral::Network network;
   auto           id1 = network.add_node(coral::make_node(1.0));
@@ -142,10 +142,10 @@ TEST(Network, AutoNameOnConnection)
 {
   coral::NodeObject::register_elementary_type<double>();
   auto pass = [](const double &a) { return a; };
-  coral::NodeObject::register_function(pass, {"pass", "in"});
+  coral::register_function("pass", pass).input("in");
 
   coral::Network network;
-  auto           src_id = network.add_node(coral::make_node(0.0)); // unnamed
+  auto           src_id    = network.add_node(coral::make_node(0.0)); // unnamed
   auto           target_id = network.add_node(coral::make_node("pass"));
 
   // Connect unnamed source result to target input 0 (argument "in").
@@ -613,9 +613,10 @@ TEST(Network, DuplicateQualifiedIdThrows)
   network_json["workflow"]["nodes"]["0"]["value"]        = "1";
   network_json["workflow"]["nodes"]["0"]["qualified_id"] = "duplicate_id";
 
-  network_json["workflow"]["nodes"]["1"]["type"]         = "int";
-  network_json["workflow"]["nodes"]["1"]["value"]        = "2";
-  network_json["workflow"]["nodes"]["1"]["qualified_id"] = "duplicate_id"; // Duplicate!
+  network_json["workflow"]["nodes"]["1"]["type"]  = "int";
+  network_json["workflow"]["nodes"]["1"]["value"] = "2";
+  network_json["workflow"]["nodes"]["1"]["qualified_id"] =
+    "duplicate_id"; // Duplicate!
 
   // Attempting to load this network should throw
   coral::Network network;
@@ -627,7 +628,8 @@ TEST(Network, DuplicateQualifiedIdThrows)
         }
       catch (const coral::DuplicateQualifiedIdException &e)
         {
-          // Verify the duplicate ID is accessible via getter (not by parsing message)
+          // Verify the duplicate ID is accessible via getter (not by parsing
+          // message)
           EXPECT_EQ("duplicate_id", e.get_duplicate_id())
             << "Exception should provide the duplicate qualified_id via getter";
           throw; // Re-throw for ASSERT_THROW

@@ -33,7 +33,7 @@ TEST(dealiiExamples, SumSetRegistry)
   NodeObject::register_elementary_type<std::set<unsigned int>>();
 
   // Register the function
-  NodeObject::register_function(sum_set, {"sum_set", "input_set"});
+  coral::register_function("sum_set", sum_set).input("input_set");
 
   // Dump the registry to a file
   std::ofstream registry_file(output_dir.path() / "registry.json");

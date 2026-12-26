@@ -37,12 +37,19 @@ Execution checks open inputs before launching any task.
   base conversions, nested workflows, legacy output indices, duplicate
   inputs, disconnected values and failure before execution.
 - The [SDK test](../tools/contract/ports.cjs) uses Coral's public service
-  scenarios at a pinned revision and two loadable modules. The consumer
+  scenarios from `main` with two loadable modules. The consumer
   checks the numerical result in C++.
 - The [MCP test](../tools/contract/mcp.cjs) uses the companion service
   changes. It exercises discovery, named edges, a connected literal with
   a fallback, submission and terminal state over stdio.
 
-See the [migration and testing instructions](../doc/ports.md). Separate
-work remains for persistent operation keys independent of C++ signatures,
-a constructor-free CLI validator and synchronization of shared writers.
+See the [migration and testing instructions](../doc/ports.md).
+
+## Declarative registration
+
+Functions, constructors and members share one declaration API. A method
+names its receiver before the ordinary inputs. Every overload keeps a
+concrete ID and can declare a display group and a variant. The external
+plugin exercises a free function and a constructed receiver through MCP.
+The CLI validates the workflow before invoking tasks. Shared writers
+still need explicit ordering through graph edges.

@@ -114,25 +114,54 @@ may give its result a different ID. Inspect `NodeObject::descriptor()` to
 find the ports in native edge order. A mesh can stay in memory and flow
 by reference through several operations without a special mesh port.
 
+## Declare a function in a plugin
+
+For an existing `int scale(int value, int factor)`, register the parameter
+type and declare the operation inside `coral_load_plugin`.
+
+```cpp
+coral::NodeObject::register_elementary_type<int>();
+coral::register_function("math.scale", &scale)
+  .display_name("Scale a value")
+  .description("Multiply a scalar by a constant factor")
+  .input("value", "Value to scale")
+  .input("factor", "Multiplication factor")
+  .output("result", "Scaled value")
+  .category("Mathematics");
+```
+
+Coral infers types and directions from the C++ signature. Give each
+parameter an ID in declaration order. The second string labels the port
+in the editor and in MCP discovery. For a non-void function, omitting
+`.output()` keeps the default ID and label `result`. The
+[external plugin](tools/contract/plugin.cc) and its [MCP test](tools/contract/mcp.cjs)
+show how a configured Coral server discovers and runs this operation.
+
 ## Type Registration System
 
-CORAL requires types to be registered before use. Registration functions
-include:
+Choose the entry point from the C++ declaration. Each one returns a
+`coral::Registration`. Declare parameter IDs in C++ order.
 
-- **register_elementary_type**: For trivially copyable and constructible
-  types
-- **register_type**: For non-trivially copyable but trivially constructible
-  types
-- **register_abstract_type**: For interface types that can't be instantiated
-  directly
-- **register_base**: Declares that a type derives from a base class, so it
-  can be used wherever the base (or any of its ancestors) is expected
-- **register_method**: For member functions (void/non-void, const/non-const)
-- **register_function**: For free functions
+| C++ declaration | Registration | Inputs to name |
+| --- | --- | --- |
+| Function or typed lambda | `coral::register_function(id, fn)` | One `.input()` per parameter |
+| Constructor | `coral::register_constructor<T, Args...>(id)` | One `.input()` per parameter |
+| Member function | `coral::register_method(id, &T::fn)` | `.receiver()` then the parameters |
+| Member on a shared handle | `coral::register_shared_method(id, &T::fn)` | `.receiver()` for the handle then the parameters |
+
+Register the literal types first with `NodeObject::register_elementary_type<T>()`.
+Use `NodeObject::register_abstract_type<T>()` for interfaces and
+`NodeObject::register_base<Derived, Base>()` for inheritance.
+
+A constructor sets the type ID for its instances. Register it before
+using the type elsewhere. A mutable receiver or argument automatically
+forwards the same object. Use `.output()` only for a constructed object
+or a return value. The [plugin guide](doc/ports.md) covers generated
+declarations, shared ownership and runtime checks.
 
 Give each callable a stable registry key, including a distinct key for
 each overload. Use that key in native `make_node(key)` and in a workflow
-instance's `type`. A shared operation name can group related overloads.
+instance's `type`. Group variants with `.overload("Measure", "Double")`.
 Changing a label leaves the graph intact. Use `make_string(text)` for a
 literal string. An unknown registry key raises an error.
 
@@ -223,14 +252,12 @@ to keep output clean by default.
 
 ## Backend Plugins and Registries
 
-CORAL “registration” is backend-specific: a backend is responsible for calling
-`coral::NodeObject::register_*` for its own node types.
+Each backend declares its own types and operations inside `coral_load_plugin`.
 
 ### Creating a new plugin
 
 To add a new backend plugin (e.g. `my_backend`), create a new subdirectory and
-provide two pieces: (1) a normal C++ registration function that calls
-`coral::NodeObject::register_*`, and (2) a shared library that exports the CORAL
+provide two pieces: (1) a C++ function containing the declarations above, and (2) a shared library that exports the CORAL
 plugin ABI from `core/include/coral_plugin.h`.
 
 Suggested layout:
@@ -384,7 +411,7 @@ their fully qualified names for Doxygen navigation.
 coral::NodeObjectPtr a = coral::make_node(42);
 coral::NodeObjectPtr b = coral::make_string("grid.vtk");
 auto sum = [](int x, int y) { return x + y; };
-coral::NodeObject::register_function(sum, {"sum_ints", "x", "y"});
+coral::register_function("sum_ints", sum).input("x").input("y");
 coral::NodeObjectPtr f = coral::make_node("sum_ints");
 ```
 
@@ -418,7 +445,7 @@ n->parse_string("8");
 
 ```cpp
 auto add = [](int a, int b) { return a + b; };
-coral::NodeObject::register_function(add, {"add_ints", "a", "b"});
+coral::register_function("add_ints", add).input("a").input("b");
 coral::NodeObjectPtr add_node = coral::make_node("add_ints");
 coral::NodeObjectPtr a = coral::make_node(1);
 coral::NodeObjectPtr b = coral::make_node(2);
@@ -464,15 +491,16 @@ nlohmann::json registry = coral::NodeObject::get_registry();
 #### Type registration
 
 - \ref coral::NodeObject::register_elementary_type
-- \ref coral::NodeObject::register_type
+- \ref coral::register_constructor
 - \ref coral::NodeObject::register_abstract_type
 - \ref coral::NodeObject::register_base
-- \ref coral::NodeObject::register_function
-- \ref coral::NodeObject::register_method
+- \ref coral::register_function and \ref coral::Registration
+- \ref coral::register_method
+- \ref coral::register_shared_method
 
 ```cpp
 coral::NodeObject::register_elementary_type<int>();
-coral::NodeObject::register_type<dealii::Triangulation<2>>();
+coral::register_constructor<dealii::Triangulation<2>>();
 struct Base {};
 struct Derived : Base {};
 struct Example
@@ -480,12 +508,14 @@ struct Example
   void set_value(int) {}
 };
 coral::NodeObject::register_abstract_type<Base>();
-coral::NodeObject::register_type<Derived>();
+coral::register_constructor<Derived>();
 coral::NodeObject::register_base<Derived, Base>();
 auto fn = [](int x) { return x + 1; };
-coral::NodeObject::register_function(fn, {"inc_int", "in"});
-coral::NodeObject::register_method(&Example::set_value,
-                                   {"set_value", "obj", "value"});
+coral::register_function("inc_int", fn).input("in");
+coral::register_constructor<Example>();
+coral::register_method("set_value", &Example::set_value)
+  .receiver("obj")
+  .input("value");
 ```
 
 ### Network (graph API)

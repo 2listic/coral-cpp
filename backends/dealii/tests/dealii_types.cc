@@ -15,7 +15,7 @@ using namespace coral;
 TEST(dealiiTypes, Triangulation)
 {
   using type = Triangulation<2>;
-  NodeObject::register_type<type>();
+  coral::register_constructor<type>();
 
   // This builds a Triangulation<2> object
   NodeObjectPtr obj = make_node<type>();
@@ -29,8 +29,8 @@ TEST(dealiiTypes, Triangulation)
 TEST(dealiiTypes, FE_Q)
 {
   using type = FE_Q<2>;
-  NodeObject::register_type<unsigned int>();
-  NodeObject::register_type<type, unsigned int>("fe_degree");
+  coral::register_constructor<unsigned int>();
+  coral::register_constructor<type, unsigned int>().input("fe_degree");
   NodeObject::register_base<type, FiniteElement<2>>();
 
   // This builds a FE_Q<2> object
@@ -51,8 +51,8 @@ TEST(dealiiTypes, FE_Q)
 TEST(dealiiTypes, DoFHandler)
 {
   using type = DoFHandler<2>;
-  NodeObject::register_type<Triangulation<2>>();
-  NodeObject::register_type<type, Triangulation<2>>("triangulation");
+  coral::register_constructor<Triangulation<2>>();
+  coral::register_constructor<type, Triangulation<2>>().input("triangulation");
 
   // This builds a DoFHandler<2> object
   NodeObjectPtr tria = make_node<Triangulation<2>>();
@@ -115,7 +115,7 @@ TEST(dealiiTypes, TriangulationHyperCube)
 TEST(dealiiTypes, NodeObjectInputsOutputs)
 {
   using type = Triangulation<2>;
-  NodeObject::register_type<type>();
+  coral::register_constructor<type>();
 
   NodeObjectPtr obj = make_node<type>();
   obj->set_arguments({}); // No arguments for this example

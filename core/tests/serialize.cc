@@ -154,7 +154,7 @@ TEST(Serialize, StructuralValidationDoesNotConstructObjects)
     }
   };
   constructed = 0;
-  NodeObject::register_type<Heavy>();
+  coral::register_constructor<Heavy>();
   auto node = json{{"type", detail::hash<Heavy>()}}.get<NodeObjectPtr>();
   EXPECT_FALSE(node->ready());
   EXPECT_EQ(constructed, 0);
