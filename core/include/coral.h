@@ -354,6 +354,9 @@ namespace coral
      */
     struct NodeObjectInitializer
     {
+      /** Optional executor lock shared by all nodes using the same key. */
+      std::shared_ptr<std::recursive_mutex> execution_mutex;
+
       /**
        * Human-readable type name (not serialized).
        */
@@ -1428,6 +1431,16 @@ namespace coral
     Registration &
     operator=(const Registration &) = delete;
 
+    /**
+     * Serialize invocations sharing a named resource in this process.
+     * Plugins must link to the same shared core. The lock is recursive on
+     * the calling thread, spans the executor call and is released on error.
+     * Declare at most one nonempty name per operation. This runtime policy
+     * is independent of the node's ports and its serialized description.
+     */
+    Registration &
+    mutex(const std::string &name);
+
     /** Label the palette entry without changing its stable key. */
     Registration &
     display_name(const std::string &name)
@@ -1542,6 +1555,7 @@ namespace coral
           for (const auto *field : {"arguments", "inputs", "outputs"})
             entry[field] = json::array();
           init.executor = {};
+          init.execution_mutex.reset();
         }
       else
         NodeObject::initializers.erase(id);

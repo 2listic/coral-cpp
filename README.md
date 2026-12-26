@@ -137,6 +137,11 @@ in the editor and in MCP discovery. For a non-void function, omitting
 [external plugin](tools/contract/plugin.cc) and its [MCP test](tools/contract/mcp.cjs)
 show how a configured Coral server discovers and runs this operation.
 
+If several operations use the same non-thread-safe library state, add
+`.mutex("library.resource")` to each declaration. The shared core serializes
+those calls across plugins in one process. See the [plugin guide](doc/ports.md)
+for reentrancy, lifetime and ordering constraints.
+
 ## Type Registration System
 
 Choose the entry point from the C++ declaration. Each one returns a
