@@ -286,9 +286,9 @@ rebuilding connections. A label change alone requires no graph edits.
 
 ## Test the installed SDK
 
-Use a Coral checkout with the v1 conformance suite, Node 22, and a
-Python environment containing the service requirements. The CI revision
-is pinned in [tests.yml](../.github/workflows/tests.yml). The following
+Use Coral's `main` branch for both the service and its conformance suite,
+as in [CI](../.github/workflows/tests.yml). Use Node 22 and a Python
+environment containing the service requirements. The following
 commands start in the coral-cpp source directory. Use an absolute
 `CORAL_SOURCE` pointing at the platform checkout.
 

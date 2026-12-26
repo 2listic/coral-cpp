@@ -37,7 +37,7 @@ Execution checks open inputs before launching any task.
   base conversions, nested workflows, legacy output indices, duplicate
   inputs, disconnected values and failure before execution.
 - The [SDK test](../tools/contract/ports.cjs) uses Coral's public service
-  scenarios at a pinned revision and two loadable modules. The consumer
+  scenarios from `main` with two loadable modules. The consumer
   checks the numerical result in C++.
 - The [MCP test](../tools/contract/mcp.cjs) uses the companion service
   changes. It exercises discovery, named edges, a connected literal with

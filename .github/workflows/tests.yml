@@ -37,12 +37,12 @@ jobs:
           ninja -C build_linux_release run_dealii_backend_tests
           ninja -C build_linux_release run_dealii_plugin_tests
 
-      # Pin the service and its public exchange tests together. Never build
-      # the coral-cpp submodule of the reference checkout.
+      # Test this SDK with the service and conformance suite from Coral main.
+      # Leave the platform's coral-cpp submodule uninitialized.
       - uses: actions/checkout@v4
         with:
           repository: 2listic/coral
-          ref: 35bc680a8d006ca09572ea95d5667b4fcbdea719
+          ref: main
           path: contract-source
           persist-credentials: false
       - uses: actions/setup-node@v4

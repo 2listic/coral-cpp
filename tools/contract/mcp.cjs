@@ -91,6 +91,18 @@ test(
       query: 'multiply a scalar',
     })
     assert.deepEqual(matches.nodes.map((node) => node.type), [scale])
+    const category = await call('search_nodes', { scope, query: 'mathematics' })
+    assert.deepEqual(
+      category.nodes.map((node) => node.type).sort(),
+      [apply, constructor, scale, twice].sort()
+    )
+    const variant = await call('search_nodes', {
+      scope,
+      query: 'configured factor',
+    })
+    assert.deepEqual(variant.nodes.map((node) => node.type), [apply])
+    assert.equal(variant.nodes[0].overload_group, 'Measure')
+    assert.equal(variant.nodes[0].variant_name, 'Configured factor')
     const operation = await describe(scale)
     assert.equal(operation.display_name, 'Scale a value')
     assert.equal(operation.description, 'Multiply a scalar by a constant factor')
