@@ -6,10 +6,10 @@ var searchData=
   ['large_20deformation_20thermoplasticity_20code_20gallery_20program_3',['The &apos;An ALE approach for large-deformation thermoplasticity&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_ALE_Finite_Strain_Plasticity.html',1,'']]],
   ['laser_20heating_20code_20gallery_20program_4',['The &apos;Distributed moving laser heating&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Distributed_Moving_Laser_Heating.html',1,'']]],
   ['last_20release_5',['Changes since the last release',['http://www.dealii.org/developer/doxygen/deal.II/recent_changes.html',1,'']]],
-  ['layout_6',['Repository Layout',['../index.html#autotoc_md10',1,'']]],
+  ['layout_6',['Repository Layout',['../index.html#autotoc_md18',1,'']]],
   ['ldg_20method_20code_20gallery_20program_7',['The &apos;Distributed LDG Method&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Distributed_LDG_Method.html',1,'']]],
-  ['level_20directories_8',['Top-level directories',['../index.html#autotoc_md11',1,'']]],
+  ['level_20directories_8',['Top-level directories',['../index.html#autotoc_md19',1,'']]],
   ['library_9',['coral-cpp — Computational Object-oriented Representation And Library',['../index.html',1,'']]],
   ['linear_20elastic_20active_20skeletal_20muscle_20model_20code_20gallery_20program_10',['The &apos;Linear Elastic Active Skeletal Muscle Model&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Linear_Elastic_Active_Skeletal_Muscle_Model.html',1,'']]],
-  ['logging_20inside_20a_20plugin_11',['Logging inside a plugin',['../index.html#autotoc_md17',1,'']]]
+  ['logging_20inside_20a_20plugin_11',['Logging inside a plugin',['../index.html#autotoc_md25',1,'']]]
 ];

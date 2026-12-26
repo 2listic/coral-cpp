@@ -18,5 +18,6 @@ var searchData=
   ['flags_15',['Flags',['http://www.dealii.org/developer/doxygen/deal.II/classTimeStepBase__Tria.html#a0fa062dbe3e84eec6897ec334d10a98c',1,'TimeStepBase_Tria']]],
   ['forest_16',['forest',['http://www.dealii.org/developer/doxygen/deal.II/structinternal_1_1p4est_1_1types_3_013_01_4.html#ad3d455ffc4b8f548b7e9750bdb11694c',1,'internal::p4est::types&lt; 3 &gt;::forest'],['http://www.dealii.org/developer/doxygen/deal.II/structinternal_1_1p4est_1_1types_3_012_01_4.html#a97e8e4bf3ba51789d2513c228a0608c3',1,'internal::p4est::types&lt; 2 &gt;::forest']]],
   ['fourthderivativestype_17',['FourthDerivativesType',['http://www.dealii.org/developer/doxygen/deal.II/classBarycentricPolynomials.html#a470e1c396e2a729b0eee1c4af1451a8e',1,'BarycentricPolynomials']]],
-  ['function_5fptr_18',['function_ptr',['http://www.dealii.org/developer/doxygen/deal.II/classPreconditionUseMatrix.html#a32303b9134cd1128f9a0e2f6349eb3eb',1,'PreconditionUseMatrix']]]
+  ['function_5fptr_18',['function_ptr',['http://www.dealii.org/developer/doxygen/deal.II/classPreconditionUseMatrix.html#a32303b9134cd1128f9a0e2f6349eb3eb',1,'PreconditionUseMatrix']]],
+  ['functionmetadata_19',['FunctionMetadata',['../namespacecoral.html#ad94fa592ea02bf4149f89a6c4dfa3610',1,'coral']]]
 ];

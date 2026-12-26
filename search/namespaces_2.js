@@ -9,5 +9,7 @@ var searchData=
   ['colorenriched_6',['ColorEnriched',['http://www.dealii.org/developer/doxygen/deal.II/namespaceColorEnriched.html',1,'']]],
   ['colorenriched_3a_3ainternal_7',['internal',['http://www.dealii.org/developer/doxygen/deal.II/namespaceColorEnriched_1_1internal.html',1,'ColorEnriched']]],
   ['concepts_8',['concepts',['http://www.dealii.org/developer/doxygen/deal.II/namespaceconcepts.html',1,'']]],
-  ['concepts_3a_3ainternal_9',['internal',['http://www.dealii.org/developer/doxygen/deal.II/namespaceconcepts_1_1internal.html',1,'concepts']]]
+  ['concepts_3a_3ainternal_9',['internal',['http://www.dealii.org/developer/doxygen/deal.II/namespaceconcepts_1_1internal.html',1,'concepts']]],
+  ['coral_10',['coral',['../namespacecoral.html',1,'']]],
+  ['coral_3a_3adetail_11',['detail',['../namespacecoral_1_1detail.html',1,'coral']]]
 ];
