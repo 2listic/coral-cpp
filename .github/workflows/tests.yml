@@ -48,18 +48,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - name: Test the installed SDK against Coral v1
         run: |
-          python -m pip install -r contract-source/backend/requirements.txt
+          # Use the container's Python and matching OpenSSL libraries.
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3-venv
+          /usr/bin/python3 -m venv contract-venv
+          export PYTHON="$PWD/contract-venv/bin/python"
+          "$PYTHON" -m pip install -r contract-source/backend/requirements.txt
           npm install --prefix contract-deps --ignore-scripts --no-save ajv@8.18.0
           cmake --install build_linux_debug --prefix "$PWD/sdk"
           cmake -S tools/contract -B build_contract -GNinja \
             -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$PWD/sdk"
           cmake --build build_contract
-          export PYTHON="$(command -v python)"
           export NODE_PATH="$PWD/contract-deps/node_modules"
           export CORAL_SOURCE="$PWD/contract-source"
           export CORAL_CPP_BINARY="$PWD/sdk/bin/Debug/coral-cpp"
