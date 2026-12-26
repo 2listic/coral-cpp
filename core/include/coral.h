@@ -398,7 +398,8 @@ namespace coral
     pass_through = 0x003,
 
     /**
-     * Special connection to indicate that this input/output is the node itself
+     * Legacy marker for an object's own output. A port named "self" may
+     * also be the ordinary result slot of a free function.
      */
     self = 0x006,
   };
@@ -568,10 +569,14 @@ namespace coral
    */
   struct PortDescriptor
   {
+    /** Persistent key within this direction. */
     std::string id;
+    /** Human-readable label, which need not be unique. */
     std::string name;
+    /** Registered type of the value. */
     std::string type;
-    int         argument;
+    /** Address in the native argument table, or -1 for the object itself. */
+    int argument = -1;
     /** Transitive base types of the produced value. */
     std::vector<std::string> bases;
     /** Input ordinal sharing this output's storage, if any. */
@@ -583,8 +588,11 @@ namespace coral
    */
   struct NodeDescriptor
   {
-    std::string                 type;
+    /** Native registry key. */
+    std::string type;
+    /** Required parameters in incoming edge order. */
     std::vector<PortDescriptor> inputs;
+    /** Results and aliases in outgoing edge order. */
     std::vector<PortDescriptor> outputs;
   };
 
@@ -617,6 +625,10 @@ namespace coral
     std::string method_name;
     /** ID for an implicitly named function result. Empty preserves "self". */
     std::string output_name;
+    /** Optional display labels keyed by the original argument or result ID.
+     * Renaming a label leaves the persisted ID and invocation order unchanged.
+     */
+    std::map<std::string, std::string> port_labels;
   };
 
   using FunctionMetadata = RegistryMetadata;
@@ -626,6 +638,19 @@ namespace coral
   set_registry_metadata(detail::NodeObjectInitializer &initializer,
                         const RegistryMetadata        &metadata)
   {
+    for (const auto &[id, label] : metadata.port_labels)
+      {
+        bool found = false;
+        for (auto &arg : initializer.json_serializer.at("arguments"))
+          if (!arg.contains("port_id") && arg.at("name") == id)
+            {
+              arg["port_id"] = id;
+              arg["name"]    = label;
+              found          = true;
+            }
+        if (!found || id.empty() || label.empty())
+          throw std::invalid_argument("Invalid label for port '" + id + "'.");
+      }
     if (!metadata.operation.empty())
       initializer.json_serializer["operation"] = metadata.operation;
     if (!metadata.display_name.empty())
@@ -1316,9 +1341,8 @@ namespace coral
     is_passthrough_output(const unsigned int index) const;
 
     /**
-     * Return "Input <i> '<name>' of '<hash>' expects '<expected>', got
-     * '<value hash>'." if @p value cannot feed input @p index, std::nullopt
-     * otherwise. @p index must be a valid input that is not 'self'.
+     * Return a diagnostic naming the port, node and both types when
+     * @p value cannot feed input @p index. Return std::nullopt otherwise.
      */
     std::optional<std::string>
     input_type_mismatch(const unsigned int index,
@@ -1447,15 +1471,18 @@ namespace coral
       init.json_serializer["node_type"] = magic_enum::enum_name(kind);
       set_registry_metadata(init, metadata);
       set_method_identity(init, name);
-      init.executor = [ptr](const NodeObjectPtr &,
-                            std::vector<NodeObjectPtr> args) {
+      std::string result_type;
+      if constexpr (!std::is_void_v<Result>)
+        result_type = detail::hash<Result>();
+      init.executor = [ptr, result_type](const NodeObjectPtr       &node,
+                                         std::vector<NodeObjectPtr> args) {
         constexpr bool member = std::is_member_function_pointer_v<Callable>;
         constexpr unsigned int slot = member ? 1 : 0;
         NodeObjectPtr          result;
         if constexpr (!std::is_void_v<Result>)
           {
             result = args.at(slot);
-            if (!result || result->hash() != detail::hash<Result>())
+            if (!result || result == node || result->hash() != result_type)
               throw std::runtime_error("Invalid result slot.");
             args.erase(args.begin() + slot);
           }

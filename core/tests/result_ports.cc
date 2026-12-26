@@ -62,6 +62,7 @@ namespace
     const auto entry = NodeObject::get_registry().at(producer->hash());
     EXPECT_EQ(entry.at("arguments").at(0).at("bases"), port.bases);
     EXPECT_EQ(entry.at("arguments").at(1).at("min_connections"), 1);
+    EXPECT_NO_THROW(entry.get<NodeObjectPtr>());
 
     Network graph;
     auto    input  = graph.add_node(make_node(21));
@@ -146,6 +147,7 @@ namespace
     const std::function<int(int &)> change = [](int &x) { return ++x; };
     RegistryMetadata                metadata{"count", "Advance"};
     metadata.output_name = "total";
+    metadata.port_labels = {{"total", "Count"}, {"counter", "Count"}};
     NodeObject::register_function(change, {"counter"}, metadata);
     auto        node  = make_method_node("count", change);
     const auto &ports = node->descriptor();
@@ -153,6 +155,8 @@ namespace
     EXPECT_EQ(ports.outputs[0].id, "counter");
     EXPECT_EQ(ports.outputs[0].passthrough_input, 0u);
     EXPECT_EQ(ports.outputs[1].id, "total");
+    EXPECT_EQ(ports.outputs[1].name, "Count");
+    EXPECT_EQ(ports.inputs[0].name, "Count");
     EXPECT_FALSE(ports.outputs[1].passthrough_input);
     EXPECT_EQ(ports.inputs[0].argument, ports.outputs[0].argument);
     EXPECT_NE(ports.outputs[0].argument, ports.outputs[1].argument);

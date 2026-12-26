@@ -61,6 +61,30 @@ namespace coral
     entt::locator<entt::meta_ctx>::reset();
   }
 
+  namespace detail
+  {
+    /** Apply derived metadata to a copy. Old snapshots omit these fields. */
+    CORAL_IMPL_INLINE void
+    publish_ports(json &definition, const NodeDescriptor &ports)
+    {
+      // Publish the result type's conversions after registration is
+      // complete, including bases registered after the producer.
+      for (const auto &port : ports.outputs)
+        if (port.argument >= 0 && !port.bases.empty())
+          definition["arguments"][port.argument]["bases"] = port.bases;
+      for (const auto &port : ports.inputs)
+        {
+          auto &arg = definition["arguments"][port.argument];
+          // The legacy adapter shares pass-through metadata in both
+          // directions. A minimum there would require an output consumer.
+          if (arg["connection_type"] == "input" &&
+              !arg.contains("configuration_path") &&
+              !arg.contains("min_connections"))
+            arg["min_connections"] = 1;
+        }
+    }
+  } // namespace detail
+
   CORAL_IMPL_INLINE auto
   NodeObject::get_registry() -> json
   {
@@ -70,21 +94,7 @@ namespace coral
         auto &definition = registry[hash_str];
         definition       = initializer.json_serializer;
         const auto ports = describe(definition);
-        // Publish the result type's conversions after registration is
-        // complete, including bases registered after the producer.
-        for (const auto &port : ports.outputs)
-          if (port.argument >= 0 && !port.bases.empty())
-            definition["arguments"][port.argument]["bases"] = port.bases;
-        for (const auto &port : ports.inputs)
-          {
-            auto &arg = definition["arguments"][port.argument];
-            // The legacy adapter shares pass-through metadata in both
-            // directions. A minimum there would require an output consumer.
-            if (arg["connection_type"] == "input" &&
-                !arg.contains("configuration_path") &&
-                !arg.contains("min_connections"))
-              arg["min_connections"] = 1;
-          }
+        detail::publish_ports(definition, ports);
       }
     return registry;
   }
@@ -245,6 +255,10 @@ namespace coral
   CORAL_IMPL_INLINE void
   NodeObject::set_arguments(const std::vector<NodeObjectPtr> &args)
   {
+    if (initializer.node_type == NodeType::function &&
+        args.size() == arguments.size() &&
+        (!args.front() || args.front().get() == this))
+      throw std::invalid_argument("Invalid function result slot.");
     // An implicit result used to live in the function object. A caller
     // supplying only the inputs keeps the preallocated result slot.
     if (initializer.node_type == NodeType::function &&
@@ -835,6 +849,13 @@ namespace coral
         if (is_network &&
             (key == "arguments" || key == "inputs" || key == "outputs"))
           continue;
+        if (key == "arguments" && reg.at(key) != val)
+          {
+            auto published = reg;
+            detail::publish_ports(published, obj->descriptor());
+            if (published.at(key) == val)
+              continue;
+          }
         if (reg.contains(key) && reg.at(key) != val)
           throw std::runtime_error(
             "The json object field '" + key +

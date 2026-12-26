@@ -219,9 +219,8 @@ namespace coral
      * input, including a repeated edge, throw std::runtime_error.
      * Throws std::runtime_error if the graph has a cycle, naming the nodes on
      * or downstream of it; no type is checked then. Otherwise throws
-     * TypeMismatchException if any edge is incompatible, one line per bad
-     * edge: "Edge <id> (<source>[<output>] -> <target>[<input>]): Input <i>
-     * '<name>' of '<target type>' expects '<expected>', got '<actual>'."
+     * TypeMismatchException if any edge is incompatible. Each diagnostic
+     * identifies the edge, endpoints, expected type and actual type.
      */
     void
     validate() const;
