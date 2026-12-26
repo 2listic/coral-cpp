@@ -104,6 +104,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classcoral_1_1
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a90453e59b3345659328c9088f2b3ee75" id="r_a90453e59b3345659328c9088f2b3ee75"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration</a> (const Registration &amp;)=delete</td></tr>
 <tr class="memitem:aa211dafb01a8879228e2c3adafc996d5" id="r_aa211dafb01a8879228e2c3adafc996d5"><td class="memItemLeft"><a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aa211dafb01a8879228e2c3adafc996d5">operator=</a> (const <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration</a> &amp;)=delete</td></tr>
+<tr class="memitem:aabb3bdb86960ee52a6c643941ee84162" id="r_aabb3bdb86960ee52a6c643941ee84162"><td class="memItemLeft"><a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aabb3bdb86960ee52a6c643941ee84162">mutex</a> (const std::string &amp;name)</td></tr>
+<tr class="memdesc:aabb3bdb86960ee52a6c643941ee84162"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize invocations sharing a named resource in this process.  <br /></td></tr>
 <tr class="memitem:ad8185de12aba93da0be2fffe36ef110e" id="r_ad8185de12aba93da0be2fffe36ef110e"><td class="memItemLeft"><a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ad8185de12aba93da0be2fffe36ef110e">display_name</a> (const std::string &amp;name)</td></tr>
 <tr class="memdesc:ad8185de12aba93da0be2fffe36ef110e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Label the palette entry without changing its stable key.  <br /></td></tr>
 <tr class="memitem:aabfb503ecbe6fe7510def62eaf65b1fa" id="r_aabfb503ecbe6fe7510def62eaf65b1fa"><td class="memItemLeft"><a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aabfb503ecbe6fe7510def62eaf65b1fa">description</a> (const std::string &amp;text)</td></tr>
@@ -175,7 +177,7 @@ Friends</h2></td></tr>
 <div class="textblock"><p>Name ports and describe an operation during single-threaded registration. </p>
 <p>The registry owns the executor. Discovery and node construction reject unnamed ports. No work is deferred to a destructor. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01424">1424</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01427">1427</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a90453e59b3345659328c9088f2b3ee75" name="a90453e59b3345659328c9088f2b3ee75"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a90453e59b3345659328c9088f2b3ee75">&#9670;&#160;</a></span>Registration() <span class="overload">[1/2]</span></h2>
@@ -202,7 +204,7 @@ Friends</h2></td></tr>
 
 <p class="reference">References <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01594">construct()</a>, <a class="el" href="coral_8h_source.html#l01652">install()</a>, <a class="el" href="#aa211dafb01a8879228e2c3adafc996d5">operator=()</a>, and <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01608">construct()</a>, <a class="el" href="coral_8h_source.html#l01666">install()</a>, <a class="el" href="#aabb3bdb86960ee52a6c643941ee84162">mutex()</a>, <a class="el" href="#aa211dafb01a8879228e2c3adafc996d5">operator=()</a>, and <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>.</p>
 
 </div>
 </div>
@@ -238,9 +240,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01523">1523</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01536">1536</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01566">key</a>, <a class="el" href="coral_8h_source.html#l01568">needs_receiver</a>, <a class="el" href="coral_8h_source.html#l01483">receiver()</a>, and <a class="el" href="coral_8h_source.html#l01569">result_slot</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01580">key</a>, <a class="el" href="coral_8h_source.html#l01582">needs_receiver</a>, <a class="el" href="coral_8h_source.html#l01496">receiver()</a>, and <a class="el" href="coral_8h_source.html#l01583">result_slot</a>.</p>
 
 </div>
 </div>
@@ -270,9 +272,9 @@ Friends</h2></td></tr>
 
 <p>Select a palette section independently of the overload family. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01449">1449</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01462">1462</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01552">definition()</a>, and <a class="el" href="coral_8h_source.html#l01530">reject()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01566">definition()</a>, and <a class="el" href="coral_8h_source.html#l01543">reject()</a>.</p>
 
 </div>
 </div>
@@ -301,11 +303,11 @@ template&lt;typename T, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01594">1594</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01608">1608</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01093">coral::NodeObject::add_constructor_result()</a>, <a class="el" href="namespacecoral_1_1detail.html#a3b888edddd8d3466b73ebb7af6dcc6c9">coral::detail::cast_args()</a>, <a class="el" href="coral_8h_source.html#l00302">coral::constructor</a>, <a class="el" href="coral_8h_source.html#l00297">coral::empty_constructor</a>, <a class="el" href="coral_8h_source.html#l01003">coral::NodeObject::initializers</a>, <a class="el" href="coral_8h_source.html#l01225">coral::NodeObject::register_signature()</a>, and <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01096">coral::NodeObject::add_constructor_result()</a>, <a class="el" href="namespacecoral_1_1detail.html#a3b888edddd8d3466b73ebb7af6dcc6c9">coral::detail::cast_args()</a>, <a class="el" href="coral_8h_source.html#l00302">coral::constructor</a>, <a class="el" href="coral_8h_source.html#l00297">coral::empty_constructor</a>, <a class="el" href="coral_8h_source.html#l01006">coral::NodeObject::initializers</a>, <a class="el" href="coral_8h_source.html#l01228">coral::NodeObject::register_signature()</a>, and <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01706">register_constructor</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01720">register_constructor</a>.</p>
 
 </div>
 </div>
@@ -332,11 +334,11 @@ template&lt;typename T, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01552">1552</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01566">1566</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01003">coral::NodeObject::initializers</a>, and <a class="el" href="coral_8h_source.html#l01566">key</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01006">coral::NodeObject::initializers</a>, and <a class="el" href="coral_8h_source.html#l01580">key</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01449">category()</a>, <a class="el" href="coral_8h_source.html#l01441">description()</a>, <a class="el" href="coral_8h_source.html#l01433">display_name()</a>, <a class="el" href="coral_8h_source.html#l01472">metadata()</a>, and <a class="el" href="coral_8h_source.html#l01459">overload()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01462">category()</a>, <a class="el" href="coral_8h_source.html#l01454">description()</a>, <a class="el" href="coral_8h_source.html#l01446">display_name()</a>, <a class="el" href="coral_8h_source.html#l01485">metadata()</a>, and <a class="el" href="coral_8h_source.html#l01472">overload()</a>.</p>
 
 </div>
 </div>
@@ -365,9 +367,9 @@ template&lt;typename T, typename... Args&gt; </div>
 
 <p>Explain the operation to users and discovery clients. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01441">1441</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01454">1454</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01552">definition()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01566">definition()</a>.</p>
 
 </div>
 </div>
@@ -396,9 +398,9 @@ template&lt;typename T, typename... Args&gt; </div>
 
 <p>Label the palette entry without changing its stable key. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01433">1433</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01446">1446</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01552">definition()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01566">definition()</a>.</p>
 
 </div>
 </div>
@@ -431,11 +433,11 @@ template&lt;typename R, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01628">1628</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01642">1642</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00332">coral::function</a>, <a class="el" href="coral_8h_source.html#l01652">install()</a>, and <a class="el" href="coral_8h_source.html#l00327">coral::void_function</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00332">coral::function</a>, <a class="el" href="coral_8h_source.html#l01666">install()</a>, and <a class="el" href="coral_8h_source.html#l00327">coral::void_function</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01722">register_function</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01736">register_function</a>.</p>
 
 </div>
 </div>
@@ -469,7 +471,7 @@ template&lt;typename R, typename... Args&gt; </div>
 <p>Name the next C++ parameter. </p>
 <p>Mutable references also publish an output. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01494">1494</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01507">1507</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00089">coral::register_dimensional_types()</a>, and <a class="el" href="register__types_8h_source.html#l00057">coral::register_non_dimensional_types()</a>.</p>
 
@@ -509,11 +511,11 @@ template&lt;typename R, typename... Args, typename Callable&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01652">1652</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01666">1666</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01257">coral::NodeObject::register_output_type()</a>, <a class="el" href="coral_8h_source.html#l01225">coral::NodeObject::register_signature()</a>, <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>, <a class="el" href="coral_8h_source.html#l01680">result_signature()</a>, <a class="el" href="coral_8h_source.html#l01044">coral::NodeObject::set_executor()</a>, and <a class="el" href="classcoral_1_1_node_object.html#a1ab54b75de58379beac379881ffac207">coral::NodeObject::set_output_only()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01260">coral::NodeObject::register_output_type()</a>, <a class="el" href="coral_8h_source.html#l01228">coral::NodeObject::register_signature()</a>, <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>, <a class="el" href="coral_8h_source.html#l01694">result_signature()</a>, <a class="el" href="coral_8h_source.html#l01047">coral::NodeObject::set_executor()</a>, and <a class="el" href="classcoral_1_1_node_object.html#a1ab54b75de58379beac379881ffac207">coral::NodeObject::set_output_only()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01628">function()</a>, and <a class="el" href="coral_8h_source.html#l01638">method()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01642">function()</a>, and <a class="el" href="coral_8h_source.html#l01652">method()</a>.</p>
 
 </div>
 </div>
@@ -542,11 +544,11 @@ template&lt;typename Callable, typename R, typename Receiver, typename... Args&g
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01693">1693</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01707">1707</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01225">coral::NodeObject::register_signature()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01228">coral::NodeObject::register_signature()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01680">result_signature()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01694">result_signature()</a>.</p>
 
 </div>
 </div>
@@ -575,9 +577,9 @@ template&lt;typename Callable, typename R, typename Receiver, typename... Args&g
 
 <p>Reuse descriptions and logical method identities in generated plugins. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01472">1472</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01485">1485</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01552">definition()</a>, <a class="el" href="coral_8h_source.html#l01003">coral::NodeObject::initializers</a>, <a class="el" href="coral_8h_source.html#l01566">key</a>, <a class="el" href="coral_8h_source.html#l01530">reject()</a>, <a class="el" href="coral_8h_source.html#l00473">coral::set_registry_metadata()</a>, and <a class="el" href="coral_8h_source.html#l00464">coral::RegistryMetadata::variant_name</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01566">definition()</a>, <a class="el" href="coral_8h_source.html#l01006">coral::NodeObject::initializers</a>, <a class="el" href="coral_8h_source.html#l01580">key</a>, <a class="el" href="coral_8h_source.html#l01543">reject()</a>, <a class="el" href="coral_8h_source.html#l00476">coral::set_registry_metadata()</a>, and <a class="el" href="coral_8h_source.html#l00467">coral::RegistryMetadata::variant_name</a>.</p>
 
 </div>
 </div>
@@ -610,11 +612,33 @@ template&lt;typename Receiver, typename R, typename... Args, typename Method&gt;
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01638">1638</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01652">1652</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00322">coral::const_method</a>, <a class="el" href="coral_8h_source.html#l01652">install()</a>, <a class="el" href="coral_8h_source.html#l00317">coral::method</a>, <a class="el" href="coral_8h_source.html#l00312">coral::void_const_method</a>, and <a class="el" href="coral_8h_source.html#l00307">coral::void_method</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00322">coral::const_method</a>, <a class="el" href="coral_8h_source.html#l01666">install()</a>, <a class="el" href="coral_8h_source.html#l00317">coral::method</a>, <a class="el" href="coral_8h_source.html#l00312">coral::void_const_method</a>, and <a class="el" href="coral_8h_source.html#l00307">coral::void_method</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01730">register_method</a>, and <a class="el" href="coral_8h_source.html#l01746">register_shared_method</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01744">register_method</a>, and <a class="el" href="coral_8h_source.html#l01760">register_shared_method</a>.</p>
+
+</div>
+</div>
+<a id="aabb3bdb86960ee52a6c643941ee84162" name="aabb3bdb86960ee52a6c643941ee84162"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabb3bdb86960ee52a6c643941ee84162">&#9670;&#160;</a></span>mutex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration</a> &amp; coral::Registration::mutex </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Serialize invocations sharing a named resource in this process. </p>
+<p>Plugins must link to the same shared core. The lock is recursive on the calling thread, spans the executor call and is released on error. Declare at most one nonempty name per operation. This runtime policy is independent of the node's ports and its serialized description. </p>
+
+<p class="reference">References <a class="el" href="#a90453e59b3345659328c9088f2b3ee75">Registration()</a>.</p>
 
 </div>
 </div>
@@ -650,9 +674,9 @@ template&lt;typename Receiver, typename R, typename... Args, typename Method&gt;
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01558">1558</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01572">1572</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01530">reject()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01543">reject()</a>.</p>
 
 </div>
 </div>
@@ -713,7 +737,7 @@ template&lt;typename Receiver, typename R, typename... Args, typename Method&gt;
 <p>Name the constructed object or returned value. </p>
 <p>Defaults to result. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01513">1513</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01526">1526</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -746,9 +770,9 @@ template&lt;typename Receiver, typename R, typename... Args, typename Method&gt;
 
 <p>Group concrete IDs under a single palette entry. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01459">1459</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01472">1472</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01552">definition()</a>, and <a class="el" href="coral_8h_source.html#l01530">reject()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01566">definition()</a>, and <a class="el" href="coral_8h_source.html#l01543">reject()</a>.</p>
 
 </div>
 </div>
@@ -781,9 +805,9 @@ template&lt;typename Receiver, typename R, typename... Args, typename Method&gt;
 
 <p>Name the object on which a member function is invoked. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01483">1483</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01496">1496</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00089">coral::register_dimensional_types()</a>, and <a class="el" href="coral_8h_source.html#l01523">Registration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00089">coral::register_dimensional_types()</a>, and <a class="el" href="coral_8h_source.html#l01536">Registration()</a>.</p>
 
 </div>
 </div>
@@ -810,11 +834,11 @@ template&lt;typename Receiver, typename R, typename... Args, typename Method&gt;
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01530">1530</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01543">1543</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00302">coral::constructor</a>, <a class="el" href="coral_8h_source.html#l00297">coral::empty_constructor</a>, <a class="el" href="coral_8h_source.html#l01003">coral::NodeObject::initializers</a>, <a class="el" href="coral_8h_source.html#l01566">key</a>, and <a class="el" href="coral_8h_source.html#l00287">coral::output_only</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00302">coral::constructor</a>, <a class="el" href="coral_8h_source.html#l00297">coral::empty_constructor</a>, <a class="el" href="coral_8h_source.html#l01006">coral::NodeObject::initializers</a>, <a class="el" href="coral_8h_source.html#l01580">key</a>, and <a class="el" href="coral_8h_source.html#l00287">coral::output_only</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01449">category()</a>, <a class="el" href="coral_8h_source.html#l01472">metadata()</a>, <a class="el" href="coral_8h_source.html#l01558">name_port()</a>, and <a class="el" href="coral_8h_source.html#l01459">overload()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01462">category()</a>, <a class="el" href="coral_8h_source.html#l01485">metadata()</a>, <a class="el" href="coral_8h_source.html#l01572">name_port()</a>, and <a class="el" href="coral_8h_source.html#l01472">overload()</a>.</p>
 
 </div>
 </div>
@@ -843,11 +867,11 @@ template&lt;typename Callable, typename R, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01680">1680</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01694">1694</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01693">member_signature()</a>, and <a class="el" href="coral_8h_source.html#l01225">coral::NodeObject::register_signature()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01707">member_signature()</a>, and <a class="el" href="coral_8h_source.html#l01228">coral::NodeObject::register_signature()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01652">install()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01666">install()</a>.</p>
 
 </div>
 </div>
@@ -880,11 +904,11 @@ template&lt;typename T, typename... Args&gt; </div>
 <p>Register the constructor for T. </p>
 <p>Its ID is also the type of the object. Set a stable ID before referring to T in any other declaration. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01706">1706</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01720">1720</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01594">construct()</a>, and <a class="el" href="coral_8h_source.html#l01706">register_constructor</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01608">construct()</a>, and <a class="el" href="coral_8h_source.html#l01720">register_constructor</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01706">register_constructor</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01720">register_constructor</a>.</p>
 
 </div>
 </div>
@@ -919,11 +943,11 @@ template&lt;typename Callable&gt; </div>
 
 <p>Deduce a free function, non-generic lambda or std::function signature. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01722">1722</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01736">1736</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01628">function()</a>, and <a class="el" href="coral_8h_source.html#l01722">register_function</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01642">function()</a>, and <a class="el" href="coral_8h_source.html#l01736">register_function</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01722">register_function</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01736">register_function</a>.</p>
 
 </div>
 </div>
@@ -959,7 +983,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 <p>Invoke a mutating member and forward its receiver. </p>
 <p>A const member takes a read-only receiver. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01730">1730</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01744">1744</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -995,11 +1019,11 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 <p>Invoke a mutating member and forward its receiver. </p>
 <p>A const member takes a read-only receiver. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01730">1730</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01744">1744</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01638">method()</a>, and <a class="el" href="coral_8h_source.html#l01730">register_method</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01652">method()</a>, and <a class="el" href="coral_8h_source.html#l01744">register_method</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01730">register_method</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01744">register_method</a>.</p>
 
 </div>
 </div>
@@ -1035,7 +1059,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 <p>Mutate an object through a registered shared handle. </p>
 <p>Inspect an object through a registered shared handle. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01746">1746</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01760">1760</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -1071,11 +1095,11 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 <p>Mutate an object through a registered shared handle. </p>
 <p>Inspect an object through a registered shared handle. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01746">1746</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01760">1760</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01638">method()</a>, and <a class="el" href="coral_8h_source.html#l01746">register_shared_method</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01652">method()</a>, and <a class="el" href="coral_8h_source.html#l01760">register_shared_method</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01746">register_shared_method</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01760">register_shared_method</a>.</p>
 
 </div>
 </div>
@@ -1100,9 +1124,9 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01566">1566</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01580">1580</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01552">definition()</a>, <a class="el" href="coral_8h_source.html#l01472">metadata()</a>, <a class="el" href="coral_8h_source.html#l01523">Registration()</a>, and <a class="el" href="coral_8h_source.html#l01530">reject()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01566">definition()</a>, <a class="el" href="coral_8h_source.html#l01485">metadata()</a>, <a class="el" href="coral_8h_source.html#l01536">Registration()</a>, and <a class="el" href="coral_8h_source.html#l01543">reject()</a>.</p>
 
 </div>
 </div>
@@ -1126,9 +1150,9 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01568">1568</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01582">1582</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01523">Registration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01536">Registration()</a>.</p>
 
 </div>
 </div>
@@ -1152,7 +1176,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01567">1567</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01581">1581</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -1176,9 +1200,9 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01569">1569</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01583">1583</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01523">Registration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01536">Registration()</a>.</p>
 
 </div>
 </div>

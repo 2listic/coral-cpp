@@ -30,16 +30,17 @@ var NAVTREE =
       [ "Register the scientific operation once", "md_doc_2ports.html#autotoc_md1", [
         [ "What the declaration checks", "md_doc_2ports.html#autotoc_md2", null ],
         [ "Construct an object and call a method", "md_doc_2ports.html#autotoc_md3", null ],
-        [ "Generate declarations from source", "md_doc_2ports.html#autotoc_md4", null ],
-        [ "Forward a mesh without copying it", "md_doc_2ports.html#autotoc_md5", null ]
+        [ "Protect shared state during execution", "md_doc_2ports.html#autotoc_md4", null ],
+        [ "Generate declarations from source", "md_doc_2ports.html#autotoc_md5", null ],
+        [ "Forward a mesh without copying it", "md_doc_2ports.html#autotoc_md6", null ]
       ] ],
-      [ "What the arguments mean", "md_doc_2ports.html#autotoc_md6", null ],
-      [ "From native registration to an edge", "md_doc_2ports.html#autotoc_md7", null ],
-      [ "Composing native networks", "md_doc_2ports.html#autotoc_md8", null ],
-      [ "Check a graph before running it", "md_doc_2ports.html#autotoc_md9", null ],
-      [ "Updating a pre-release plugin", "md_doc_2ports.html#autotoc_md10", null ],
-      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md11", null ],
-      [ "Test discovery and execution through MCP", "md_doc_2ports.html#autotoc_md12", null ]
+      [ "What the arguments mean", "md_doc_2ports.html#autotoc_md7", null ],
+      [ "From native registration to an edge", "md_doc_2ports.html#autotoc_md8", null ],
+      [ "Composing native networks", "md_doc_2ports.html#autotoc_md9", null ],
+      [ "Check a graph before running it", "md_doc_2ports.html#autotoc_md10", null ],
+      [ "Updating a pre-release plugin", "md_doc_2ports.html#autotoc_md11", null ],
+      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md12", null ],
+      [ "Test discovery and execution through MCP", "md_doc_2ports.html#autotoc_md13", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -78,17 +79,17 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "classcoral_1_1_node_object.html#aa63d8ced53d017b1f051dccd10ab664a",
-"group__Exceptions.html#gabfd6302534af0a27aed7256748540889",
-"namespaceColorEnriched_1_1internal.html#aacf408474669bf9a62994e84292b3cc6",
-"namespaceFETools.html#aa37367f0b2f4f5a6a7ca51afda496fc3",
-"namespaceGridTools.html#ac41d959ae1723a898b616c3320241ffe",
-"namespaceMemoryConsumption.html#a433124a92b29d21d42aec93ff5748a62",
-"namespacePlasticityLab.html#ad16f70bc0bdd3bf42e8a87ad1f8d3304",
-"namespaceUtilities.html#a2710626bb38ca169232a2d11571ddb4c",
-"namespaceVectorTools.html#a41e94ecf8f78d1fbefe6678f2350530a",
-"namespaceinternal.html#a466cbf0674596f7d5d438e0dcc87c07d",
-"namespaceinternal_1_1QGaussRadau.html#a8a00dd745103efb8ac0edb2bbe57fa17",
-"structcoral_1_1_registry_metadata.html#a6c586a671c459cbf5b206067ae78c6fe"
+"group__Exceptions.html#gabe4e3f9de5916871b1aa8b4dc36b43c7",
+"namespaceColorEnriched_1_1internal.html#a770ffb0d7796d7368167410321906ec1",
+"namespaceFETools.html#a860d229b5510b389a562ed701ad83811",
+"namespaceGridTools.html#abb75c70b1760c88a852413a1a9fae107",
+"namespaceMemoryConsumption.html#a1202e6a981bdc8c58a28bf545bea37cf",
+"namespacePlasticityLab.html#ac9bb6151aedb4082fc979cfb9d172d78",
+"namespaceUtilities.html#a18246c5d00bf120a058cd0f1c3c31e47",
+"namespaceVectorTools.html#a363b651e28ef8eb4312ea9ebcea5b33a",
+"namespaceinternal.html#a43cf1cfad93eeae23c894d39f93bf2c7",
+"namespaceinternal_1_1QGaussRadau.html",
+"structcoral_1_1_registry_metadata.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

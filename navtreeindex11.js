@@ -1,5 +1,8 @@
 var NAVTREEINDEX11 =
 {
+"namespaceinternal_1_1QGaussRadau.html":[2,0,48,45],
+"namespaceinternal_1_1QGaussRadau.html#a6cdf1725972f949732eb55c98037ac22":[2,0,48,45,1],
+"namespaceinternal_1_1QGaussRadau.html#a7496853d1008872886b09fb4393576a3":[2,0,48,45,0],
 "namespaceinternal_1_1QGaussRadau.html#a8a00dd745103efb8ac0edb2bbe57fa17":[2,0,48,45,3],
 "namespaceinternal_1_1QGaussRadau.html#a90a5bec602b639faaa77cc8ac6cd40dd":[2,0,48,45,2],
 "namespaceinternal_1_1QGaussRadauChebyshev.html":[2,0,48,46],
@@ -246,8 +249,5 @@ var NAVTREEINDEX11 =
 "structcoral_1_1_port_descriptor.html#abf45498609b7301bf2c1acaeb8569210":[3,0,0,5,4],
 "structcoral_1_1_port_descriptor.html#ac820c4ba3d31e7e6d073d6eff974f4f5":[2,0,13,6,2],
 "structcoral_1_1_port_descriptor.html#ac820c4ba3d31e7e6d073d6eff974f4f5":[3,0,0,5,2],
-"structcoral_1_1_registry_metadata.html":[2,0,13,8],
-"structcoral_1_1_registry_metadata.html":[3,0,0,7],
-"structcoral_1_1_registry_metadata.html#a1e59504ed77ed0d0b095cc987e935732":[2,0,13,8,0],
-"structcoral_1_1_registry_metadata.html#a1e59504ed77ed0d0b095cc987e935732":[3,0,0,7,0]
+"structcoral_1_1_registry_metadata.html":[2,0,13,8]
 };

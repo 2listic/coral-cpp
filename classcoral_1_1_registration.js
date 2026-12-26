@@ -13,6 +13,7 @@ var classcoral_1_1_registration =
     [ "member_signature", "classcoral_1_1_registration.html#afebdb8ddc615ffb6623e4832df3c24b8", null ],
     [ "metadata", "classcoral_1_1_registration.html#abf53dc6c13f219332844a2bfd8e57c58", null ],
     [ "method", "classcoral_1_1_registration.html#abe21df0e8d27db4a9a8a0b2b7e06d3f3", null ],
+    [ "mutex", "classcoral_1_1_registration.html#aabb3bdb86960ee52a6c643941ee84162", null ],
     [ "name_port", "classcoral_1_1_registration.html#a9ab9ce1f29104d28f5b6756fbb071a7e", null ],
     [ "operator=", "classcoral_1_1_registration.html#aa211dafb01a8879228e2c3adafc996d5", null ],
     [ "output", "classcoral_1_1_registration.html#a21c2b2cd1ef85999a5314a38cef335a6", null ],

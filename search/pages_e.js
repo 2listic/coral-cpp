@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['edge_0',['From native registration to an edge',['../md_doc_2ports.html#autotoc_md7',1,'']]],
+  ['edge_0',['From native registration to an edge',['../md_doc_2ports.html#autotoc_md8',1,'']]],
   ['eigenvalue_20problem_20code_20gallery_20program_1',['The &apos;Goal-Oriented hp-Adaptivity for the Maxwell Eigenvalue Problem&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Maxwell_Eigenvalue_hp_Refinement.html',1,'']]],
   ['elastic_20active_20skeletal_20muscle_20model_20code_20gallery_20program_2',['The &apos;Linear Elastic Active Skeletal Muscle Model&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Linear_Elastic_Active_Skeletal_Muscle_Model.html',1,'']]],
   ['elasticity_20code_20gallery_20program_3',['The &apos;Quasi-Static Finite-Strain Compressible Elasticity&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Quasi_static_Finite_strain_Compressible_Elasticity.html',1,'']]],
@@ -14,10 +14,10 @@ var searchData=
   ['equation_20solve_20code_20gallery_20program_11',['The &apos;Generalized Swift-Hohenberg Equation Solve&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Swift_Hohenberg_Solver.html',1,'']]],
   ['equations_20code_20gallery_20program_12',['The &apos;TRBDF2-DG projection solver for the incompressible Navier-Stokes equations&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_NavierStokes_TRBDF2_DG.html',1,'']]],
   ['evolution_20code_20gallery_20program_13',['The &apos;Viscoelastoplastic topography evolution&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_CeresFE.html',1,'']]],
-  ['example_20usage_14',['Example Usage',['../index.html#autotoc_md50',1,'']]],
-  ['execution_15',['Construction, mutation, execution',['../index.html#autotoc_md45',1,'']]],
-  ['execution_20and_20value_20access_16',['Execution and value access',['../index.html#autotoc_md39',1,'']]],
-  ['execution_20model_17',['Execution Model',['../index.html#autotoc_md34',1,'']]],
-  ['execution_20through_20mcp_18',['Test discovery and execution through MCP',['../md_doc_2ports.html#autotoc_md12',1,'']]],
+  ['example_20usage_14',['Example Usage',['../index.html#autotoc_md51',1,'']]],
+  ['execution_15',['execution',['../index.html#autotoc_md46',1,'Construction, mutation, execution'],['../md_doc_2ports.html#autotoc_md4',1,'Protect shared state during execution']]],
+  ['execution_20and_20value_20access_16',['Execution and value access',['../index.html#autotoc_md40',1,'']]],
+  ['execution_20model_17',['Execution Model',['../index.html#autotoc_md35',1,'']]],
+  ['execution_20through_20mcp_18',['Test discovery and execution through MCP',['../md_doc_2ports.html#autotoc_md13',1,'']]],
   ['external_20simulation_20program_20code_20gallery_20program_19',['The &apos;Laplace equation coupled to an external simulation program&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_coupled_laplace_problem.html',1,'']]]
 ];

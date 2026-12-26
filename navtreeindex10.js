@@ -1,5 +1,8 @@
 var NAVTREEINDEX10 =
 {
+"namespaceinternal.html#a43cf1cfad93eeae23c894d39f93bf2c7":[2,0,48,111],
+"namespaceinternal.html#a43d17ad28db4a56fb7b8be1a1b348669":[2,0,48,165],
+"namespaceinternal.html#a43fad79b63d32c36130b116f9d84bbdc":[2,0,48,162],
 "namespaceinternal.html#a466cbf0674596f7d5d438e0dcc87c07d":[2,0,48,108],
 "namespaceinternal.html#a496b4eee3698dcc6fc8bd0c9d2c029d2":[2,0,48,101],
 "namespaceinternal.html#a4b18fa0d8644d5784a28ccb69698c951":[2,0,48,154],
@@ -246,8 +249,5 @@ var NAVTREEINDEX10 =
 "namespaceinternal_1_1QGaussLobatto.html#ac1aec52fdbb26c78e2d32fc0bed659c7":[2,0,48,43,1],
 "namespaceinternal_1_1QGaussLobattoChebyshev.html":[2,0,48,44],
 "namespaceinternal_1_1QGaussLobattoChebyshev.html#a837bc4f5764b0faeb777925c230a2920":[2,0,48,44,0],
-"namespaceinternal_1_1QGaussLobattoChebyshev.html#ac6eee2f525174bb0c3b25db03e13e68b":[2,0,48,44,1],
-"namespaceinternal_1_1QGaussRadau.html":[2,0,48,45],
-"namespaceinternal_1_1QGaussRadau.html#a6cdf1725972f949732eb55c98037ac22":[2,0,48,45,1],
-"namespaceinternal_1_1QGaussRadau.html#a7496853d1008872886b09fb4393576a3":[2,0,48,45,0]
+"namespaceinternal_1_1QGaussLobattoChebyshev.html#ac6eee2f525174bb0c3b25db03e13e68b":[2,0,48,44,1]
 };

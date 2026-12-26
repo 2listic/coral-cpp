@@ -1,5 +1,8 @@
 var NAVTREEINDEX3 =
 {
+"namespaceColorEnriched_1_1internal.html#a770ffb0d7796d7368167410321906ec1":[2,0,11,0,4],
+"namespaceColorEnriched_1_1internal.html#aa51d54b69f36a4f0ce50f32d747fc62b":[2,0,11,0,0],
+"namespaceColorEnriched_1_1internal.html#aaaca69c18081ac06fde9170ca1a782aa":[2,0,11,0,2],
 "namespaceColorEnriched_1_1internal.html#aacf408474669bf9a62994e84292b3cc6":[2,0,11,0,1],
 "namespaceColorEnriched_1_1internal.html#af1996b22a78c6462e3f94767e9686d68":[2,0,11,0,3],
 "namespaceDataComponentInterpretation.html":[2,0,14],
@@ -246,8 +249,5 @@ var NAVTREEINDEX3 =
 "namespaceFETools.html#a623492a591e933a5319749ea53a4d662":[2,0,32,46],
 "namespaceFETools.html#a7e304ff8b98435584fb57adeefdd1cc9":[2,0,32,48],
 "namespaceFETools.html#a81d6b539c0e73b3de7f6797b3e8e429a":[2,0,32,40],
-"namespaceFETools.html#a8406369cb3a0da1887021568fd6d83b6":[2,0,32,19],
-"namespaceFETools.html#a860d229b5510b389a562ed701ad83811":[2,0,32,11],
-"namespaceFETools.html#a88b0fbfad93e11649be719c2aed1ee4d":[2,0,32,38],
-"namespaceFETools.html#a8964cf2fc0e899cb89b59f6abb0816c0":[2,0,32,12]
+"namespaceFETools.html#a8406369cb3a0da1887021568fd6d83b6":[2,0,32,19]
 };
