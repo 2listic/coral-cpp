@@ -31,9 +31,10 @@ var NAVTREE =
       [ "What the arguments mean", "md_doc_2ports.html#autotoc_md2", null ],
       [ "From native registration to an edge", "md_doc_2ports.html#autotoc_md3", null ],
       [ "Composing native networks", "md_doc_2ports.html#autotoc_md4", null ],
-      [ "Migrating a plugin", "md_doc_2ports.html#autotoc_md5", null ],
-      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md6", null ],
-      [ "Test discovery and execution through MCP", "md_doc_2ports.html#autotoc_md7", null ]
+      [ "Check a graph before running it", "md_doc_2ports.html#autotoc_md5", null ],
+      [ "Updating a pre-release plugin", "md_doc_2ports.html#autotoc_md6", null ],
+      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md7", null ],
+      [ "Test discovery and execution through MCP", "md_doc_2ports.html#autotoc_md8", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -71,17 +72,17 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classcoral_1_1_node_object.html#a8801ab634511089107518a67754a79b1",
-"group__Exceptions.html#gae92c4301bd699b4df10b53465f552166",
-"namespaceDataOutBase.html#aa3cbced9f1d4ae661f13018f4c980aa1acf35b7afd6a85044d32320355fbaabfe",
-"namespaceFEValuesViews_1_1internal.html#a1cd5da7d34c2514c70ef4190765e97a7",
-"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html",
-"namespaceNonMatching.html#a1bfa77fdc53dc7bf833ff01c4f7967da",
-"namespacePortable_1_1internal.html#a18af8f0da5da0e786795993251f514e8a02cc45ebf6f788248ba8fa1209a4ee97",
-"namespaceUtilities.html#ad45dacd4df58c7a93611e06fed4b97cd",
-"namespaceVectorTools.html#a82b41c7fc1ad59fdba29826e3fa6d01d",
-"namespaceinternal.html#ab10d4553ec840c5890230d5529e20a8b",
-"namespaceinternal_1_1SolverIDRImplementation.html"
+"classcoral_1_1_node_object.html#a912eddef58836b136aa456a375d9889c",
+"group__Exceptions.html#gafb807d919debe68245680cb0fa5b13ac",
+"namespaceDataOutBase.html#ab084a6b0325950209baa9b219eda168e",
+"namespaceFEValuesViews_1_1internal.html#abdabdc4a5b0e9f93fd458ce293cafdbf",
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html#a97287726a494c45fb46def3e6c7641de",
+"namespaceNonMatching_1_1internal.html#a2b547e82e334d57bb2bb9fe54469816c",
+"namespacePortable_1_1internal.html#a8e047ce5f562e13ddd0943cf52c650d9",
+"namespaceUtilities_1_1LinearAlgebra.html#a19ce01cf01ee57e2b1237944154646e6",
+"namespaceVectorTools.html#aa96d29e9f7275de7556d6222d8023849",
+"namespaceinternal.html#acc7b55ff84e90bf1625fc52925d93b87",
+"namespaceinternal_1_1SupportsOperation.html#a9f869b5323b3067dbcdfa4efc325aeda"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

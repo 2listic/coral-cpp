@@ -1,12 +1,5 @@
 var NAVTREEINDEX8 =
 {
-"namespaceUtilities.html#ad45dacd4df58c7a93611e06fed4b97cd":[2,0,111,47],
-"namespaceUtilities.html#adac770319c7980e31ab2a3634c51d7fd":[2,0,111,38],
-"namespaceUtilities.html#ae17441dc4ee67526f51da147f5653a38":[2,0,111,34],
-"namespaceUtilities.html#af480405e5f545adfda92c2b01431b519":[2,0,111,40],
-"namespaceUtilities.html#af501c72fdc02dd969cd9d82d0f30642c":[2,0,111,54],
-"namespaceUtilities.html#af7e8ff146c677d8a2408b88e4936f57d":[2,0,111,53],
-"namespaceUtilities_1_1LinearAlgebra.html":[2,0,111,1],
 "namespaceUtilities_1_1LinearAlgebra.html#a19ce01cf01ee57e2b1237944154646e6":[2,0,111,1,0],
 "namespaceUtilities_1_1LinearAlgebra.html#a33aa7919799a8f798916c463aa88096a":[2,0,111,1,1],
 "namespaceUtilities_1_1LinearAlgebra.html#a69997c210f5555324bfa16cf09edf389":[2,0,111,1,2],
@@ -249,5 +242,12 @@ var NAVTREEINDEX8 =
 "namespaceVectorTools.html#a7e0432da0056b4ced193d2501684363b":[2,0,112,80],
 "namespaceVectorTools.html#a7f6544460a3dcd9f802f90d375448e2d":[2,0,112,89],
 "namespaceVectorTools.html#a8217beb07dd5d5234a4b73ff305c6bf9":[2,0,112,2],
-"namespaceVectorTools.html#a824e81ddddb11735de517c05bc902a99":[2,0,112,26]
+"namespaceVectorTools.html#a824e81ddddb11735de517c05bc902a99":[2,0,112,26],
+"namespaceVectorTools.html#a82b41c7fc1ad59fdba29826e3fa6d01d":[2,0,112,56],
+"namespaceVectorTools.html#a8491fb03d754c92e9c80c36dfbc7d714":[2,0,112,100],
+"namespaceVectorTools.html#a84ac5162116a1d96e72483cfdb17a968":[2,0,112,31],
+"namespaceVectorTools.html#a8b826dbbd524ca77b555ecdcca83296a":[2,0,112,38],
+"namespaceVectorTools.html#a8d861cddb7ed017217b7516c0d7fd2ed":[2,0,112,37],
+"namespaceVectorTools.html#a8de20459536d8f9bb587a99eba006006":[2,0,112,70],
+"namespaceVectorTools.html#aa01511283b4da935141add7a3c0ef98c":[2,0,112,95]
 };

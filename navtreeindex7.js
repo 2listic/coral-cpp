@@ -1,12 +1,5 @@
 var NAVTREEINDEX7 =
 {
-"namespacePortable_1_1internal.html#a18af8f0da5da0e786795993251f514e8a02cc45ebf6f788248ba8fa1209a4ee97":[2,0,83,0,11],
-"namespacePortable_1_1internal.html#a18af8f0da5da0e786795993251f514e8a82a685c0b6a07526f0f90d84d08b844b":[2,0,83,0,12],
-"namespacePortable_1_1internal.html#a18af8f0da5da0e786795993251f514e8af0972a0c07cebf1607d11fd34e22c954":[2,0,83,0,13],
-"namespacePortable_1_1internal.html#a3a1c05b95df9bf4043ad546e45b3204b":[2,0,83,0,7],
-"namespacePortable_1_1internal.html#a41676746916f0bc44da5f7373725d236":[2,0,83,0,4],
-"namespacePortable_1_1internal.html#a5bf020b12bc870ab613bcaae1ea30908":[2,0,83,0,8],
-"namespacePortable_1_1internal.html#a7604bec8c2aec67585933482c58cba8d":[2,0,83,0,2],
 "namespacePortable_1_1internal.html#a8e047ce5f562e13ddd0943cf52c650d9":[2,0,83,0,9],
 "namespacePortable_1_1internal.html#ab69547307cb004a0e6065343ffcf209e":[2,0,83,0,5],
 "namespacePortable_1_1internal.html#accfede535ac7d5014042d25c3cfe4009":[2,0,83,0,3],
@@ -249,5 +242,12 @@ var NAVTREEINDEX7 =
 "namespaceUtilities.html#acd4d5a4196ba3f39b96876c320a6ac88":[2,0,111,49],
 "namespaceUtilities.html#ace07eb4b3b3afebdd78110aa816deff7":[2,0,111,33],
 "namespaceUtilities.html#acfad0736928ec1b2040f4c4abe607aac":[2,0,111,27],
-"namespaceUtilities.html#ad0be7e999bcff29e0eeb32d461099f3b":[2,0,111,29]
+"namespaceUtilities.html#ad0be7e999bcff29e0eeb32d461099f3b":[2,0,111,29],
+"namespaceUtilities.html#ad45dacd4df58c7a93611e06fed4b97cd":[2,0,111,47],
+"namespaceUtilities.html#adac770319c7980e31ab2a3634c51d7fd":[2,0,111,38],
+"namespaceUtilities.html#ae17441dc4ee67526f51da147f5653a38":[2,0,111,34],
+"namespaceUtilities.html#af480405e5f545adfda92c2b01431b519":[2,0,111,40],
+"namespaceUtilities.html#af501c72fdc02dd969cd9d82d0f30642c":[2,0,111,54],
+"namespaceUtilities.html#af7e8ff146c677d8a2408b88e4936f57d":[2,0,111,53],
+"namespaceUtilities_1_1LinearAlgebra.html":[2,0,111,1]
 };

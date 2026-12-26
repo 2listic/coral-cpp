@@ -1,12 +1,5 @@
 var NAVTREEINDEX4 =
 {
-"namespaceFEValuesViews_1_1internal.html#a1cd5da7d34c2514c70ef4190765e97a7":[2,0,34,0,1],
-"namespaceFEValuesViews_1_1internal.html#a2abf58fcab690b98a6d3ec9708bc6e19":[2,0,34,0,3],
-"namespaceFEValuesViews_1_1internal.html#a5069cbcb4bf4b838f7691ba72f088b76":[2,0,34,0,11],
-"namespaceFEValuesViews_1_1internal.html#a51145d8e14ae65344b1b8f7b91d3d644":[2,0,34,0,10],
-"namespaceFEValuesViews_1_1internal.html#a62f5e6a6aaf45b20da278e89f5fb5c02":[2,0,34,0,6],
-"namespaceFEValuesViews_1_1internal.html#a66a09e90503d464e39155dfc2133f748":[2,0,34,0,8],
-"namespaceFEValuesViews_1_1internal.html#a7a359c6efe13a5b57af4f5266a5fee1d":[2,0,34,0,12],
 "namespaceFEValuesViews_1_1internal.html#abdabdc4a5b0e9f93fd458ce293cafdbf":[2,0,34,0,0],
 "namespaceFEValuesViews_1_1internal.html#acec71a8ab6d79b466fa325b25bf469ea":[2,0,34,0,7],
 "namespaceFEValuesViews_1_1internal.html#adbac134b0229285da4e99af942501717":[2,0,34,0,4],
@@ -249,5 +242,12 @@ var NAVTREEINDEX4 =
 "namespaceGridTools_1_1internal.html#aa72be12394b0b9a0bb0b0e2376809524":[2,0,45,0,5],
 "namespaceGridTools_1_1internal.html#afceefaa73b704f629dfdd72e08289369":[2,0,45,0,3],
 "namespaceGridTools_1_1internal_1_1BoundingBoxPredicate.html":[2,0,45,0,0],
-"namespaceGridTools_1_1internal_1_1BoundingBoxPredicate.html#a46aaf384fc9a20862781e983d110e615":[2,0,45,0,0,0]
+"namespaceGridTools_1_1internal_1_1BoundingBoxPredicate.html#a46aaf384fc9a20862781e983d110e615":[2,0,45,0,0,0],
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html":[2,0,45,0,1],
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html#a1418ddaae33b6cccd0a93c8bb48f6891":[2,0,45,0,1,3],
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html#a2dd57753f9c69a125a04a71b0e596e86":[2,0,45,0,1,1],
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html#a2e5385c15b60e7bfe53e4c6c726bcc47":[2,0,45,0,1,6],
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html#a4ab3e6a197aad8a75827000099968ada":[2,0,45,0,1,4],
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html#a4cba5e02a46d0dd9c237fb518fd03d3b":[2,0,45,0,1,0],
+"namespaceGridTools_1_1internal_1_1FixUpDistortedChildCells.html#a7badb32352509fd63ebbabe1a4d32c21":[2,0,45,0,1,2]
 };

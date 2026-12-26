@@ -84,7 +84,7 @@ var searchData=
   ['apply_5fadd_81',['apply_add',['http://www.dealii.org/developer/doxygen/deal.II/classPackagedOperation.html#a9ce32616ad171364d0567c38444d52ee',1,'PackagedOperation']]],
   ['apply_5fjacobian_82',['apply_jacobian',['http://www.dealii.org/developer/doxygen/deal.II/classTrilinosWrappers_1_1NOXSolver.html#a01bb08153bf71f56d64eb2af884b5b71',1,'TrilinosWrappers::NOXSolver']]],
   ['approximation_5fdegree_83',['approximation_degree',['http://www.dealii.org/developer/doxygen/deal.II/classFE__SimplexP__Bubbles.html#a7092dfad8b98379016c97b122d77aab4',1,'FE_SimplexP_Bubbles']]],
-  ['argument_84',['argument',['../structcoral_1_1_port_descriptor.html#a22a8bedfbb6c296d8fbf96bbe93abc76',1,'coral::PortDescriptor']]],
+  ['argument_84',['argument',['../structcoral_1_1_port_descriptor.html#a96274e1725df663d174cba076b4bd737',1,'coral::PortDescriptor']]],
   ['arguments_85',['arguments',['http://www.dealii.org/developer/doxygen/deal.II/classUtilities_1_1MutableBind.html#ac35eb72f97066fb0958a08729e503d8b',1,'Utilities::MutableBind::arguments'],['../classcoral_1_1_node_object.html#a93ef2cd4c074c473e0100dd77ebbc154',1,'coral::NodeObject::arguments']]],
   ['arguments_5ftypes_86',['arguments_types',['../classcoral_1_1_node_object.html#af4b6ed0ac1dd8f4a0d5405a47c4bfde7',1,'coral::NodeObject']]],
   ['ark_5fstepper_5fstorage_87',['ark_stepper_storage',['http://www.dealii.org/developer/doxygen/deal.II/classSUNDIALS_1_1ARKode.html#a1ea90605c21ddb5d8cc215cbbe072d7b',1,'SUNDIALS::ARKode']]],

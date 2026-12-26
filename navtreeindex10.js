@@ -1,14 +1,5 @@
 var NAVTREEINDEX10 =
 {
-"namespaceinternal.html#ab10d4553ec840c5890230d5529e20a8b":[2,0,48,159],
-"namespaceinternal.html#ab110f7ec2f804ddd094c80abf606adb3":[2,0,48,107],
-"namespaceinternal.html#ab988240acd93bef0b5b6229904b1e755":[2,0,48,168],
-"namespaceinternal.html#ac042c66fb16ce63af3e2c20a8f07ca37":[2,0,48,146],
-"namespaceinternal.html#ac0d307aa3e183e9de7c999e44717618f":[2,0,48,150],
-"namespaceinternal.html#ac11269e5671f9e2e4072217bcb9ce02c":[2,0,48,138],
-"namespaceinternal.html#ac6c3e902920900cb2da0a80d13350eea":[2,0,48,88],
-"namespaceinternal.html#ac9cfa477201dfab43a5dc2f964d38d1b":[2,0,48,106],
-"namespaceinternal.html#acc0cffa7a775690afbfb9f68fd86d6ba":[2,0,48,145],
 "namespaceinternal.html#acc7b55ff84e90bf1625fc52925d93b87":[2,0,48,102],
 "namespaceinternal.html#accf181e1aaadf2da1b678dd7b5d9e1e3":[2,0,48,136],
 "namespaceinternal.html#acd85c4baaa7d200cc2ea0399c3dfca26":[2,0,48,134],
@@ -249,5 +240,14 @@ var NAVTREEINDEX10 =
 "namespaceinternal_1_1SolverGMRESImplementation.html#a86ee9230ceb6fbb667b8e885c64b1fef":[2,0,48,53,9],
 "namespaceinternal_1_1SolverGMRESImplementation.html#ab14749926d8eb8d66a213eb1bec67710":[2,0,48,53,7],
 "namespaceinternal_1_1SolverGMRESImplementation.html#adeb17107c1f87b325787b2f05b9438ae":[2,0,48,53,3],
-"namespaceinternal_1_1SolverGMRESImplementation.html#afea13cd65fbb8cb07f74b0b40f382136":[2,0,48,53,10]
+"namespaceinternal_1_1SolverGMRESImplementation.html#afea13cd65fbb8cb07f74b0b40f382136":[2,0,48,53,10],
+"namespaceinternal_1_1SolverIDRImplementation.html":[2,0,48,54],
+"namespaceinternal_1_1SparseMatrixImplementation.html":[2,0,48,55],
+"namespaceinternal_1_1SparseMatrixImplementation.html#ab3b84e121953503dd5c4eb96a13cd1c9":[2,0,48,55,0],
+"namespaceinternal_1_1SphericalManifold.html":[2,0,48,56],
+"namespaceinternal_1_1SupportsOperation.html":[2,0,48,57],
+"namespaceinternal_1_1SupportsOperation.html#a1e2b0593f72cd5588e8081a3c7b16fe8":[2,0,48,57,1],
+"namespaceinternal_1_1SupportsOperation.html#a2b49888735dd25a42093126bbb65a0a2":[2,0,48,57,4],
+"namespaceinternal_1_1SupportsOperation.html#a2e65156caf79f7803df3354da90e2156":[2,0,48,57,3],
+"namespaceinternal_1_1SupportsOperation.html#a30b21aec6811b24e4a344a9d34a2d524":[2,0,48,57,6]
 };

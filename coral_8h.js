@@ -5,15 +5,13 @@ var coral_8h =
     [ "coral::NodeDescriptor", "structcoral_1_1_node_descriptor.html", "structcoral_1_1_node_descriptor" ],
     [ "coral::RegistryMetadata", "structcoral_1_1_registry_metadata.html", "structcoral_1_1_registry_metadata" ],
     [ "coral::NodeObject", "classcoral_1_1_node_object.html", "classcoral_1_1_node_object" ],
-    [ "coral::FunctionMetadata", "namespacecoral.html#ad94fa592ea02bf4149f89a6c4dfa3610", null ],
     [ "json", "coral_8h.html#ab701e3ac61a85b337ec5c1abaad6742d", null ],
     [ "coral::NodeObjectPtr", "namespacecoral.html#adb673966abf56ec47b2c826e992c4d7f", null ],
     [ "coral::ConnectionType", "namespacecoral.html#a4cb5aa0d2101c9b6b2a30b68f2560c15", [
       [ "coral::ConnectionType::none", "namespacecoral.html#a4cb5aa0d2101c9b6b2a30b68f2560c15a334c4a4c42fdb79d7ebc3e73b517e6f8", null ],
       [ "coral::ConnectionType::input", "namespacecoral.html#a4cb5aa0d2101c9b6b2a30b68f2560c15aa43c1b0aa53a0c908810c06ab1ff3967", null ],
       [ "coral::ConnectionType::output", "namespacecoral.html#a4cb5aa0d2101c9b6b2a30b68f2560c15a78e6221f6393d1356681db398f14ce6d", null ],
-      [ "coral::ConnectionType::pass_through", "namespacecoral.html#a4cb5aa0d2101c9b6b2a30b68f2560c15ae2d68d874a73c72e056c6e92c005e699", null ],
-      [ "coral::ConnectionType::self", "namespacecoral.html#a4cb5aa0d2101c9b6b2a30b68f2560c15a590f53e8699817c6fa498cc11a4cbe63", null ]
+      [ "coral::ConnectionType::pass_through", "namespacecoral.html#a4cb5aa0d2101c9b6b2a30b68f2560c15ae2d68d874a73c72e056c6e92c005e699", null ]
     ] ],
     [ "coral::NodeType", "namespacecoral.html#a28b9a276ed3a04787d899304a5e49536", [
       [ "coral::NodeType::none", "namespacecoral.html#a28b9a276ed3a04787d899304a5e49536a334c4a4c42fdb79d7ebc3e73b517e6f8", null ],
@@ -36,9 +34,9 @@ var coral_8h =
     [ "coral::connect", "namespacecoral.html#a1341a8134c74614a80c197df24374a48", null ],
     [ "coral::connection_type", "namespacecoral.html#a34fcc6acd1258dcc47130fc4a220d003", null ],
     [ "coral::from_json", "namespacecoral.html#a7ae1c85bdb3a645886678978978cea5e", null ],
-    [ "coral::make_method_node", "namespacecoral.html#a4fbf4f7d71920aa426067eb4c3a219e5", null ],
     [ "coral::make_node", "namespacecoral.html#aed92ee9769d9710df9eb7e1a33fe21df", null ],
     [ "coral::make_node", "namespacecoral.html#a9426e4a0f9f090e55049bfba670e3c16", null ],
+    [ "coral::make_string", "namespacecoral.html#a2adc9d68b22c23598e08ee5d1eee27c4", null ],
     [ "coral::detail::meta_any_ref", "namespacecoral_1_1detail.html#a1b900fecaff4d53a378f73448a75960f", null ],
     [ "coral::detail::meta_any_ref", "namespacecoral_1_1detail.html#a66dd14a5519c5c0db1f2a02c9953f9dd", null ],
     [ "coral::set_method_identity", "namespacecoral.html#aa01c91d286e90bd17fa343ec0db3603e", null ],
@@ -47,5 +45,5 @@ var coral_8h =
     [ "coral::to_json", "namespacecoral.html#aee87896ce99e23ffe24acea549eddb44", null ],
     [ "coral::detail::type_aliases", "namespacecoral_1_1detail.html#a86e45aeb9dc55749fbb61e3dc96a791b", null ],
     [ "coral::detail::type_aliases_mutex", "namespacecoral_1_1detail.html#ae6d171ae8fa8cd7cf917ebbf38f95330", null ],
-    [ "coral::detail::type_identifier", "namespacecoral_1_1detail.html#a5efcada0f0100cf2787a7d695e579e03", null ]
+    [ "coral::detail::type_identifier", "namespacecoral_1_1detail.html#a08817a19496e8ff58526ea9f73aeed05", null ]
 ];

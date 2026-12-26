@@ -3,16 +3,16 @@ var searchData=
   ['darcy_20flow_20code_20gallery_20program_0',['The &apos;multilevel monte carlo for random darcy flow &apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_MLMC_random_darcy_flow.html',1,'']]],
   ['deal_20ii_1',['Coding conventions used throughout deal.II',['http://www.dealii.org/developer/doxygen/deal.II/CodingConventions.html',1,'']]],
   ['deal_20ii_20code_20gallery_2',['The deal.II code gallery',['http://www.dealii.org/developer/doxygen/deal.II/CodeGallery.html',1,'']]],
-  ['debug_20helpers_3',['Serialization and debug helpers',['../index.html#autotoc_md41',1,'']]],
+  ['debug_20helpers_3',['Serialization and debug helpers',['../index.html#autotoc_md42',1,'']]],
   ['deformation_20thermoplasticity_20code_20gallery_20program_4',['The &apos;An ALE approach for large-deformation thermoplasticity&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_ALE_Finite_Strain_Plasticity.html',1,'']]],
   ['density_20based_20mesh_20refinement_20code_20gallery_20program_5',['The &apos;Information density-based mesh refinement&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_information_based_mesh_refinement.html',1,'']]],
   ['dependent_20navier_20stokes_20code_20gallery_20program_6',['The &apos;Time-dependent Navier-Stokes&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_time_dependent_navier_stokes.html',1,'']]],
-  ['design_20philosophy_7',['Design Philosophy',['../index.html#autotoc_md11',1,'']]],
+  ['design_20philosophy_7',['Design Philosophy',['../index.html#autotoc_md12',1,'']]],
   ['dg_20projection_20solver_20for_20the_20incompressible_20navier_20stokes_20equations_20code_20gallery_20program_8',['The &apos;TRBDF2-DG projection solver for the incompressible Navier-Stokes equations&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_NavierStokes_TRBDF2_DG.html',1,'']]],
   ['diffusion_20reaction_20code_20gallery_20program_9',['The &apos;Convection Diffusion Reaction&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_cdr.html',1,'']]],
-  ['directories_10',['Top-level directories',['../index.html#autotoc_md19',1,'']]],
-  ['discovery_20and_20execution_20through_20mcp_11',['Test discovery and execution through MCP',['../md_doc_2ports.html#autotoc_md7',1,'']]],
+  ['directories_10',['Top-level directories',['../index.html#autotoc_md20',1,'']]],
+  ['discovery_20and_20execution_20through_20mcp_11',['Test discovery and execution through MCP',['../md_doc_2ports.html#autotoc_md8',1,'']]],
   ['distributed_20ldg_20method_20code_20gallery_20program_12',['The &apos;Distributed LDG Method&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Distributed_LDG_Method.html',1,'']]],
   ['distributed_20moving_20laser_20heating_20code_20gallery_20program_13',['The &apos;Distributed moving laser heating&apos; code gallery program',['http://www.dealii.org/developer/doxygen/deal.II/code_gallery_Distributed_Moving_Laser_Heating.html',1,'']]],
-  ['dump_20a_20registry_20from_20a_20plugin_14',['Dump a registry from a plugin',['../index.html#autotoc_md26',1,'']]]
+  ['dump_20a_20registry_20from_20a_20plugin_14',['Dump a registry from a plugin',['../index.html#autotoc_md27',1,'']]]
 ];

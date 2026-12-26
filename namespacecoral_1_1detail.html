@@ -104,7 +104,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a86e45aeb9dc55749fbb61e3dc96a791b" id="r_a86e45aeb9dc55749fbb61e3dc96a791b"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a86e45aeb9dc55749fbb61e3dc96a791b">type_aliases</a> () -&gt; std::unordered_map&lt; std::size_t, std::string &gt; &amp;</td></tr>
 <tr class="memitem:ae6d171ae8fa8cd7cf917ebbf38f95330" id="r_ae6d171ae8fa8cd7cf917ebbf38f95330"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#ae6d171ae8fa8cd7cf917ebbf38f95330">type_aliases_mutex</a> () -&gt; std::mutex &amp;</td></tr>
 <tr class="memitem:a5732557bf017773a945f1d12d2386cb5" id="r_a5732557bf017773a945f1d12d2386cb5"><td class="memItemLeft">const char *&#160;</td><td class="memItemRight"><a class="el" href="#a5732557bf017773a945f1d12d2386cb5">store_identifier</a> (const std::string &amp;id)</td></tr>
-<tr class="memitem:a5efcada0f0100cf2787a7d695e579e03" id="r_a5efcada0f0100cf2787a7d695e579e03"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a5efcada0f0100cf2787a7d695e579e03">type_identifier</a> (const entt::meta_type &amp;type, const std::string &amp;suffix=&quot;&quot;) -&gt; std::string</td></tr>
+<tr class="memitem:a08817a19496e8ff58526ea9f73aeed05" id="r_a08817a19496e8ff58526ea9f73aeed05"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a08817a19496e8ff58526ea9f73aeed05">type_identifier</a> (const entt::meta_type &amp;type) -&gt; std::string</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a3b888edddd8d3466b73ebb7af6dcc6c9" name="a3b888edddd8d3466b73ebb7af6dcc6c9"></a>
@@ -134,7 +134,7 @@ template&lt;typename... Args&gt; </div>
 
 <p class="reference">References <a class="el" href="#a3b888edddd8d3466b73ebb7af6dcc6c9">cast_args()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="#a3b888edddd8d3466b73ebb7af6dcc6c9">cast_args()</a>, <a class="el" href="coral_8h_source.html#l01748">coral::NodeObject::register_type()</a>, and <a class="el" href="coral_8h_source.html#l01462">coral::NodeObject::set_executor()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#a3b888edddd8d3466b73ebb7af6dcc6c9">cast_args()</a>, <a class="el" href="coral_8h_source.html#l01594">coral::NodeObject::register_type()</a>, and <a class="el" href="coral_8h_source.html#l01275">coral::NodeObject::set_executor()</a>.</p>
 
 </div>
 </div>
@@ -271,8 +271,8 @@ template&lt;typename... Args&gt; </div>
 
 </div>
 </div>
-<a id="a5efcada0f0100cf2787a7d695e579e03" name="a5efcada0f0100cf2787a7d695e579e03"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5efcada0f0100cf2787a7d695e579e03">&#9670;&#160;</a></span>type_identifier()</h2>
+<a id="a08817a19496e8ff58526ea9f73aeed05" name="a08817a19496e8ff58526ea9f73aeed05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a08817a19496e8ff58526ea9f73aeed05">&#9670;&#160;</a></span>type_identifier()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -283,12 +283,8 @@ template&lt;typename... Args&gt; </div>
         <tr>
           <td class="memname">auto coral::detail::type_identifier </td>
           <td>(</td>
-          <td class="paramtype">const entt::meta_type &amp;</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>suffix</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;&quot;</span>&#160;) -&gt; std::string</td>
+          <td class="paramtype">const entt::meta_type &amp;</td>          <td class="paramname"><span class="paramname"><em>type</em></span></td><td>)</td>
+          <td> -&gt; std::string</td>
         </tr>
       </table>
   </td>
@@ -302,7 +298,7 @@ template&lt;typename... Args&gt; </div>
 
 <p class="reference">References <a class="el" href="coral_8h_source.html#l00114">type_identifier()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01868">coral::NodeObject::get_shared()</a>, <a class="el" href="coral_8h_source.html#l01937">coral::NodeObject::get_shared()</a>, and <a class="el" href="coral_8h_source.html#l00114">type_identifier()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01714">coral::NodeObject::get_shared()</a>, <a class="el" href="coral_8h_source.html#l01781">coral::NodeObject::get_shared()</a>, and <a class="el" href="coral_8h_source.html#l00114">type_identifier()</a>.</p>
 
 </div>
 </div>
