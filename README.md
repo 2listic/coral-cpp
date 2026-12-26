@@ -114,6 +114,29 @@ may give its result a different ID. Inspect `NodeObject::descriptor()` to
 find the ports in native edge order. A mesh can stay in memory and flow
 by reference through several operations without a special mesh port.
 
+## Declare a function in a plugin
+
+For an existing `int scale(int value, int factor)`, register the parameter
+type and declare the operation inside `coral_load_plugin`.
+
+```cpp
+coral::NodeObject::register_elementary_type<int>();
+coral::register_function("math.scale", &scale)
+  .display_name("Scale a value")
+  .description("Multiply a scalar by a constant factor")
+  .input("value", "Value to scale")
+  .input("factor", "Multiplication factor")
+  .output("result", "Scaled value")
+  .category("Mathematics");
+```
+
+Coral infers types and directions from the C++ signature. Give each
+parameter an ID in declaration order. The second string labels the port
+in the editor and in MCP discovery. For a non-void function, omitting
+`.output()` keeps the default ID and label `result`. The
+[external plugin](tools/contract/plugin.cc) and its [MCP test](tools/contract/mcp.cjs)
+show how a configured Coral server discovers and runs this operation.
+
 ## Type Registration System
 
 CORAL requires types to be registered before use. Registration functions

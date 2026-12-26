@@ -949,32 +949,7 @@ namespace coral
     static void
     register_function(std::function<ReturnType(Args...)> ptr,
                       std::vector<std::string>           arg_names,
-                      RegistryMetadata                   metadata = {})
-    {
-      if (arg_names.size() != sizeof...(Args) + 1 || arg_names.front().empty())
-        throw std::invalid_argument(
-          "Expected operation ID and one ID per input.");
-      const auto key = arg_names.front();
-      arg_names.erase(arg_names.begin());
-      if constexpr (std::is_void_v<ReturnType>)
-        {
-          auto &init =
-            register_json_header<decltype(ptr), Args...>(arg_names, key);
-          set_executor<ReturnType, Args...>(
-            init, ptr, NodeType::void_function, key, metadata);
-        }
-      else
-        {
-          arg_names.insert(arg_names.begin(), metadata.output_name);
-          register_output_type<ReturnType>();
-          auto &init =
-            register_json_header<decltype(ptr), ReturnType &, Args...>(
-              arg_names, key);
-          set_output_only(init, 0);
-          set_executor<ReturnType, Args...>(
-            init, ptr, NodeType::function, key, metadata);
-        }
-    }
+                      RegistryMetadata                   metadata = {});
 
     // Overload for raw function pointers
     template <typename ReturnType, typename... Args>
@@ -1205,6 +1180,15 @@ namespace coral
     static inline std::function<detail::NodeInterface(
       const std::shared_ptr<entt::meta_any> &)>
       network_interface_builder;
+
+    friend class FunctionRegistration;
+
+    /** Install a typed signature. A declaration assigns IDs in input order. */
+    template <typename T, typename... Args>
+    static auto
+    register_signature(const std::string              &operation_id,
+                       const std::vector<std::string> &arg_names = {})
+      -> detail::NodeObjectInitializer &;
 
     // std::invoke accepts both object and shared-pointer receivers. Keep
     // the receiver at argument zero and the method result at argument one.
@@ -1462,9 +1446,18 @@ namespace coral
     if (arg_names.size() != sizeof...(Args) ||
         std::find(arg_names.begin(), arg_names.end(), "") != arg_names.end())
       throw std::invalid_argument("Each argument requires a nonempty ID.");
-    auto &initializer = register_json_header<T>(operation_id);
+    return register_signature<T, Args...>(operation_id, arg_names);
+  }
 
-    // Now take care of the arguments.
+
+
+  template <typename T, typename... Args>
+  inline auto
+  NodeObject::register_signature(const std::string              &operation_id,
+                                 const std::vector<std::string> &arg_names)
+    -> detail::NodeObjectInitializer &
+  {
+    // Resolve every parameter type before reserving an operation ID.
     std::vector<NodeObjectPtr> args = {std::make_shared<NodeObject>(
       std::shared_ptr<std::remove_cv_t<std::remove_reference_t<Args>>>())...};
 
@@ -1472,13 +1465,14 @@ namespace coral
       connection_type<Args>()...};
 
 
+    auto &initializer = register_json_header<T>(operation_id);
     for (unsigned int i = 0; i < args.size(); ++i)
       {
-        initializer.json_serializer["arguments"][i]["port_id"] = arg_names[i];
-        initializer.json_serializer["arguments"][i]["name"] = arg_names[i];
-        initializer.json_serializer["arguments"][i]["type"] = args[i]->hash();
-        initializer.json_serializer["arguments"][i]["connection_type"] =
-          magic_enum::enum_name(arg_connection_types[i]);
+        auto &arg              = initializer.json_serializer["arguments"][i];
+        arg["port_id"]         = arg_names.empty() ? "" : arg_names.at(i);
+        arg["name"]            = arg.at("port_id");
+        arg["type"]            = args[i]->hash();
+        arg["connection_type"] = magic_enum::enum_name(arg_connection_types[i]);
         if ((arg_connection_types[i] & ConnectionType::input) !=
             ConnectionType::none)
           initializer.json_serializer["inputs"].push_back(i);
@@ -1680,6 +1674,175 @@ namespace coral
             initializers.at(x_hash).json_serializer["derived"].push_back(
               d_hash);
           }
+      }
+  }
+
+
+
+  /**
+   * Declare a single C++ callable during plugin initialization.
+   *
+   * The registry owns the executor and the typed argument table immediately.
+   * Each input() names the next parameter. Discovery and node construction
+   * reject any remaining unnamed port. Finish the chain before using the
+   * registry. No registration work or validation runs in a destructor.
+   */
+  class FunctionRegistration
+  {
+  public:
+    template <typename ReturnType, typename... Args>
+    FunctionRegistration(const std::string                 &id,
+                         std::function<ReturnType(Args...)> ptr)
+      : key(id)
+    {
+      if (id.empty() || !ptr)
+        throw std::invalid_argument("Expected a function ID and callable.");
+      if constexpr (std::is_void_v<ReturnType>)
+        {
+          auto &init =
+            NodeObject::register_signature<decltype(ptr), Args...>(id);
+          NodeObject::set_executor<ReturnType, Args...>(
+            init, ptr, NodeType::void_function, id, {});
+        }
+      else
+        {
+          NodeObject::register_output_type<ReturnType>();
+          auto &init = NodeObject::
+            register_signature<decltype(ptr), ReturnType &, Args...>(id);
+          NodeObject::set_output_only(init, 0);
+          auto &result = init.json_serializer.at("arguments").at(0);
+          name_port(result, "result", {});
+          NodeObject::set_executor<ReturnType, Args...>(
+            init, ptr, NodeType::function, id, {});
+        }
+    }
+
+    FunctionRegistration(const FunctionRegistration &) = delete;
+    FunctionRegistration &
+    operator=(const FunctionRegistration &) = delete;
+
+    /** The human-readable title. The registry key remains unchanged. */
+    FunctionRegistration &
+    display_name(const std::string &name)
+    {
+      definition()["display_name"] = name;
+      return *this;
+    }
+
+    /** Explain the operation to users and discovery clients. */
+    FunctionRegistration &
+    description(const std::string &text)
+    {
+      definition()["description"] = text;
+      return *this;
+    }
+
+    /** Select the palette section advertised by discovery. */
+    FunctionRegistration &
+    category(const std::string &name)
+    {
+      if (name.empty())
+        reject("empty palette section");
+      definition()["palette_section"] = name;
+      return *this;
+    }
+
+    /** Name the next C++ parameter, including a mutable reference. */
+    FunctionRegistration &
+    input(const std::string &id, const std::string &label = {})
+    {
+      auto       &entry  = definition();
+      const auto &inputs = entry.at("inputs");
+      if (next_input == inputs.size())
+        reject("too many input ports");
+      auto &args = entry.at("arguments");
+      for (std::size_t i = 0; i < next_input; ++i)
+        if (args.at(inputs[i].get<std::size_t>()).at("port_id") == id)
+          reject("duplicate input ID " + id);
+      name_port(args.at(inputs[next_input].get<std::size_t>()), id, label);
+      ++next_input;
+      return *this;
+    }
+
+    /** Override the returned value's default ID and label exactly once. */
+    FunctionRegistration &
+    output(const std::string &id, const std::string &label = {})
+    {
+      auto &entry = definition();
+      if (NodeObject::initializers.at(key).node_type ==
+            NodeType::void_function ||
+          output_named)
+        reject("no return value left to name");
+      name_port(entry.at("arguments").at(0), id, label);
+      output_named = true;
+      return *this;
+    }
+
+  private:
+    /** A failed setter must leave the ID available for a fresh declaration. */
+    [[noreturn]] void
+    reject(const std::string &reason)
+    {
+      const auto id = std::exchange(key, {});
+      NodeObject::initializers.erase(id);
+      throw std::invalid_argument(id + ": " + reason);
+    }
+
+    json &
+    definition() const
+    {
+      return NodeObject::initializers.at(key).json_serializer;
+    }
+
+    void
+    name_port(json &port, const std::string &id, const std::string &label)
+    {
+      if (id.empty())
+        reject("empty port ID");
+      port["port_id"] = id;
+      port["name"]    = label.empty() ? id : label;
+    }
+
+    std::string key;
+    std::size_t next_input   = 0;
+    bool        output_named = false;
+  };
+
+
+
+  /** Deduce the signature of a free function, lambda or std::function. */
+  template <typename Callable>
+  inline FunctionRegistration
+  register_function(const std::string &id, Callable callable)
+  {
+    return FunctionRegistration(id, std::function{std::move(callable)});
+  }
+
+
+
+  template <typename ReturnType, typename... Args>
+  inline void
+  NodeObject::register_function(std::function<ReturnType(Args...)> ptr,
+                                std::vector<std::string>           arg_names,
+                                RegistryMetadata                   metadata)
+  {
+    if (arg_names.size() != sizeof...(Args) + 1 || arg_names.front().empty())
+      throw std::invalid_argument(
+        "Expected operation ID and one ID per input.");
+    const auto &id           = arg_names.front();
+    auto        registration = coral::register_function(id, std::move(ptr));
+    for (std::size_t i = 1; i < arg_names.size(); ++i)
+      registration.input(arg_names[i]);
+    if constexpr (!std::is_void_v<ReturnType>)
+      registration.output(metadata.output_name);
+    try
+      {
+        set_registry_metadata(initializers.at(id), metadata);
+      }
+    catch (const std::invalid_argument &)
+      {
+        initializers.erase(id);
+        throw;
       }
   }
 

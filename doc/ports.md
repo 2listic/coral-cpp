@@ -1,53 +1,95 @@
 # Plugin ports and Coral v1
 
-The [external plugin](../tools/contract/plugin.cc) doubles an integer and
-passes the result to a function accepting a base class. The result has no
-default, copy or move constructor. The consumer throws unless it sees 42.
-This small example checks invocation, inheritance, discovery and execution
-without depending on a numerical solver.
+The [external plugin](../tools/contract/plugin.cc) multiplies two integers,
+doubles the product and passes the result to a function accepting a base
+class. The result has no default, copy or move constructor. The consumer
+throws unless it sees 42. This small example checks invocation, inheritance,
+discovery and execution without depending on a numerical solver.
 
 ## Register the scientific operation once
 
-Use the normal plugin entry points. Register the parameter types, register
-each callable and declare the conversions the plugin supports. Finish
-registration before creating nodes, exporting the registry or starting
-workers. Here is the essential part of the example.
+Suppose an application exports `int scale(int value, int factor)`.
+Include `coral.h` and register the operation inside `coral_load_plugin`.
+Register the parameter types first. The same declaration supplies the
+native executor, the editor and the MCP discovery tools.
 
 ```cpp
-using namespace coral;
-NodeObject::register_elementary_type<int>();
-RegistryMetadata factory{"twice", "Double the input"};
-factory.port_labels = {{"result", "Doubled measurement"}};
-NodeObject::register_function(&contract::twice, {"twice", "input"}, factory);
-NodeObject::register_base<contract::Result, contract::Measurement>();
-NodeObject::register_function(&contract::check, {"check", "value"}, {"check"});
+coral::NodeObject::register_elementary_type<int>();
+coral::register_function("math.scale", &scale)
+  .display_name("Scale a value")
+  .description("Multiply a scalar by a constant factor")
+  .input("value", "Value to scale")
+  .input("factor", "Multiplication factor")
+  .output("result", "Scaled value")
+  .category("Mathematics");
 ```
 
-The stable node IDs are `twice` and `check`. The client shows “Doubled
-measurement” on the `result` port. Select each node by its registry key.
-The native table contains storage information used by the adapter. The
-public discovery reply uses the key alone to identify the definition.
-
-A minimal public definition for an integer operation could look like this.
+The stable registry key is `math.scale`. The C++ signature determines
+the port types, direction and order. The first string passed to
+`.input()` or `.output()` is the stable port ID. An optional second
+string sets its `name`, which defaults to the ID. The editor uses the
+category as its `palette_section`. A search client can find the function
+by its description. A selection of the public discovery fields follows.
 
 ```json
 {
-  "double_integer": {
+  "math.scale": {
     "node_type": "function",
+    "display_name": "Scale a value",
+    "description": "Multiply a scalar by a constant factor",
+    "palette_section": "Mathematics",
     "inputs": {
-      "input": {"name": "Input", "type": "int", "min_connections": 1}
+      "value": {"name": "Value to scale", "type": "int", "min_connections": 1},
+      "factor": {"name": "Multiplication factor", "type": "int", "min_connections": 1}
     },
     "outputs": {
-      "result": {"name": "Doubled value", "type": "int"}
+      "result": {"name": "Scaled value", "type": "int"}
     }
   }
 }
 ```
 
-Save an instance as `{"kind":"registered","type":"double_integer"}`.
+Save an instance as `{"kind":"registered","type":"math.scale"}`.
 Connect to its port by ID. The editor and MCP generate the offline
 signature from discovery. The service checks used IDs and compatible
 types against the live registry before running.
+
+### What the declaration checks
+
+Call `.input()` once per parameter, in C++ order. A non-void function
+already has a return port named `result`. Use `.output()` once to change
+its ID or label. A mutable reference automatically exposes the same
+argument on both sides. A `void` function may mutate its arguments and
+has no return port to name. For example, the rest of the plugin declares
+a factory returning an immobile object and a `void` consumer.
+
+```cpp
+coral::register_function("twice", &contract::twice)
+  .description("Double the input")
+  .input("input")
+  .output("result", "Doubled measurement");
+coral::NodeObject::register_base<contract::Result, contract::Measurement>();
+coral::register_function("check", &contract::check).input("value");
+```
+
+A declaration creates the typed argument table and executor immediately.
+The chain fills in the port IDs and metadata directly on that entry.
+There is no final commit call and no destructor that can throw. Finish
+declarations during single-threaded initialization before using the registry.
+A missing input leaves an unnamed argument, which blocks both discovery
+and node construction. The same descriptor check enforces unique IDs
+within each direction, including pass-through outputs.
+
+An empty ID, a repeated input ID, an extra input, an invalid return
+declaration or an empty category raises `std::invalid_argument`.
+A rejected setter removes its operation so a corrected declaration can
+reuse the ID. A duplicate operation ID leaves the original intact.
+
+Free functions, non-generic lambdas and `std::function` use the same path.
+For an overloaded symbol, select the C++ signature explicitly, for example
+`static_cast<int (*)(int, int)>(&scale)`. The vector-based
+`NodeObject::register_function` for generated registrations delegates to
+this API and can attach overload metadata.
 
 ## What the arguments mean
 
@@ -67,10 +109,10 @@ the registered names of a handle and its pointee distinct. A callable
 returning a raw reference needs a wrapper with explicit ownership.
 Use a mutable argument when the intended result is an alias.
 
-A free function takes the operation ID followed by one ID per parameter.
 For a method, place the receiver ID immediately after the operation ID.
-A non-void operation creates its own output slot. Set
-`metadata.output_name = "mesh"` to name the return port `mesh`. The name
+A non-void operation creates its own output slot. Use
+`.output("mesh")` for a function or set `metadata.output_name = "mesh"`
+for a method to name the return port `mesh`. The name
 `self` is legal when declared explicitly and has no built-in semantics.
 Each ID must be unique within its direction. Display labels may repeat.
 
@@ -213,11 +255,12 @@ per-operation tool registration.
 2. `add_workflow_node` inserts the stage. Its instance ID supplies the
    editing `path`. Use the type scope for discovery and the instance
    path for editing.
-3. `connect_workflow_ports` links the literal 21 to a literal with local
-   fallback 7, then to the doubling operation and the base consumer.
+3. `connect_workflow_ports` links the literal 7 to an input with local
+   fallback 11. The connected value enters `math.scale` with factor 3.
+   The product feeds `twice`, and `check` receives the result.
 4. `validate_workflow`, `submit_workflow` and `inspect_workflow_run`
-   verify execution. A successful check requires 42. The fallback alone
-   would produce 14.
+   verify execution. A successful check requires 7 × 3 × 2 = 42.
+   Using the fallback would produce 11 × 3 × 2 = 66.
 
 For a new application, first identify its entry point, inputs, outputs
 and a small reproducible reference run. Register wrappers around the
