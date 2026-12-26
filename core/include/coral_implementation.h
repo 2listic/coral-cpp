@@ -105,6 +105,8 @@ namespace coral
   {
     if (!network_interface_builder)
       return {};
+    if (!value || !*value)
+      throw std::runtime_error("Network node requires a workflow value.");
     return network_interface_builder(value);
   }
 
@@ -223,8 +225,10 @@ namespace coral
           "NodeObject execution requires shared ownership.");
       }
     object = initializer.executor(self, arguments);
-    // Check if we have to copy back the original value
-    if (initializer.json_serializer.contains("value") &&
+    // A native network owns its child graph, including its bound results.
+    // Re-parsing it here would discard those bindings and rebuild user objects.
+    if (initializer.node_type != NodeType::network &&
+        initializer.json_serializer.contains("value") &&
         initializer.parse_string)
       {
         const auto &value = initializer.json_serializer["value"];
@@ -735,104 +739,48 @@ namespace coral
         throw std::runtime_error(
           "Network arguments do not match expected size.");
 
-      std::vector<int>  provided_to_expected(args.size(), -1);
-      std::vector<bool> expected_matched(expected_iface.arguments.size(),
-                                         false);
-
-      for (size_t provided_idx = 0; provided_idx < args.size(); ++provided_idx)
-        {
-          const auto &provided = args[provided_idx];
-          if (!provided.contains("type"))
-            throw std::runtime_error("Network argument is missing type.");
-          if (!provided.contains("connection_type"))
-            throw std::runtime_error(
-              "Network argument is missing connection_type.");
-
-          for (size_t expected_idx = 0;
-               expected_idx < expected_iface.arguments.size();
-               ++expected_idx)
-            {
-              if (expected_matched[expected_idx])
-                continue;
-
-              const auto &expected = expected_iface.arguments[expected_idx];
-
-              if (provided.contains("name") && expected.contains("name") &&
-                  provided.at("name") == expected.at("name"))
-                {
-                  if (provided.at("type") != expected.at("type"))
-                    throw std::runtime_error(
-                      "Network argument '" +
-                      provided.at("name").get<std::string>() +
-                      "' type does not match expected value.");
-                  if (provided.at("connection_type") !=
-                      expected.at("connection_type"))
-                    throw std::runtime_error(
-                      "Network argument '" +
-                      provided.at("name").get<std::string>() +
-                      "' connection_type does not match expected value.");
-                  provided_to_expected[provided_idx] =
-                    static_cast<int>(expected_idx);
-                  expected_matched[expected_idx] = true;
-                  break;
-                }
-
-              if (provided.at("type") == expected.at("type") &&
-                  provided.at("connection_type") ==
-                    expected.at("connection_type"))
-                {
-                  provided_to_expected[provided_idx] =
-                    static_cast<int>(expected_idx);
-                  expected_matched[expected_idx] = true;
-                  break;
-                }
-            }
-
-          if (provided_to_expected[provided_idx] == -1)
-            throw std::runtime_error(
-              "Network argument does not match any expected argument.");
-        }
-
-      std::vector<int> expected_to_provided(expected_iface.arguments.size(),
-                                            -1);
-      for (size_t provided_idx = 0; provided_idx < args.size(); ++provided_idx)
-        expected_to_provided[static_cast<size_t>(
-          provided_to_expected[provided_idx])] = static_cast<int>(provided_idx);
-
-      json reordered_args = json::array();
-      for (size_t expected_idx = 0; expected_idx < expected_to_provided.size();
-           ++expected_idx)
-        {
-          const int provided_idx = expected_to_provided[expected_idx];
-          if (provided_idx < 0)
-            throw std::runtime_error(
-              "Network argument does not match any expected argument.");
-          reordered_args.push_back(args[static_cast<size_t>(provided_idx)]);
-        }
-
-      json remapped_inputs = json::array();
-      for (const auto &input_idx : inputs)
-        {
-          const auto provided_idx = input_idx.get<size_t>();
-          if (provided_idx >= provided_to_expected.size())
-            throw std::runtime_error("Network input index out of range.");
-          remapped_inputs.push_back(provided_to_expected[provided_idx]);
-        }
-
-      json remapped_outputs = json::array();
-      for (const auto &output_idx : outputs)
-        {
-          const auto provided_idx = output_idx.get<size_t>();
-          if (provided_idx >= provided_to_expected.size())
-            throw std::runtime_error("Network output index out of range.");
-          remapped_outputs.push_back(provided_to_expected[provided_idx]);
-        }
-
-      if (remapped_inputs != expected_iface.inputs)
-        throw std::runtime_error("Network inputs do not match expected order.");
-      if (remapped_outputs != expected_iface.outputs)
-        throw std::runtime_error(
-          "Network outputs do not match expected order.");
+      // Edges address input and output ordinals. Match those ordinals
+      // directly, even when the argument table itself has been permuted.
+      auto                     reordered_args = expected_iface.arguments;
+      std::map<size_t, size_t> binding;
+      const auto               match = [&](const json &indices,
+                             const json &expected_indices) {
+        if (indices.size() != expected_indices.size())
+          throw std::runtime_error("Network port count changed.");
+        for (size_t i = 0; i < indices.size(); ++i)
+          {
+            const auto from = indices.at(i).get<size_t>();
+            const auto to = expected_indices.at(i).get<size_t>();
+            const auto [it, inserted] = binding.emplace(from, to);
+            if (from >= args.size() || (!inserted && it->second != to))
+              throw std::runtime_error("Invalid network argument binding.");
+            const auto &given    = args.at(from);
+            auto       &expected = reordered_args.at(to);
+            // Old files named the static base of a connected mutable
+            // reference. The resolved subtype can still supply that base.
+            const auto bases =
+              expected.value("bases", std::vector<std::string>{});
+            const bool legacy_base =
+              !given.contains("port_id") &&
+              expected.at("connection_type") == "output" &&
+              std::find(bases.begin(),
+                        bases.end(),
+                        given.at("type").get<std::string>()) != bases.end();
+            if ((given.contains("port_id") &&
+                 given.at("port_id") != expected.at("port_id")) ||
+                given.at("connection_type") != expected.at("connection_type") ||
+                (given.at("type") != expected.at("type") && !legacy_base))
+              throw std::runtime_error(
+                "Incompatible network port " +
+                expected.at("port_id").get<std::string>());
+            if (given.contains("name"))
+              expected["name"] = given.at("name");
+          }
+      };
+      match(inputs, expected_iface.inputs);
+      match(outputs, expected_iface.outputs);
+      if (binding.size() != args.size())
+        throw std::runtime_error("Incomplete network argument binding.");
 
       return std::make_tuple(reordered_args,
                              expected_iface.inputs,

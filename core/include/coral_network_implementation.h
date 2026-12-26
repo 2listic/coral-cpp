@@ -667,6 +667,14 @@ namespace coral
   CORAL_IMPL_INLINE void
   Network::validate() const
   {
+    resolve_outputs();
+  }
+
+
+
+  CORAL_IMPL_INLINE auto
+  Network::resolve_outputs() const -> ResolvedOutputs
+  {
     // Edges leaving and entering each node, by edge id
     std::map<unsigned int, std::vector<unsigned int>> outgoing;
     std::map<unsigned int, std::vector<unsigned int>> incoming;
@@ -705,7 +713,7 @@ namespace coral
       }
 
     // Resolved object at each (node, output), filled upstream first
-    std::map<std::pair<unsigned int, unsigned int>, NodeObjectPtr> type;
+    ResolvedOutputs                                                type;
     std::vector<std::string>                                       errors;
     for (const auto node_id : order)
       {
@@ -738,6 +746,7 @@ namespace coral
           message += "\n" + line;
         throw TypeMismatchException(message);
       }
+    return type;
   }
 
 
@@ -988,60 +997,56 @@ namespace coral
   Network::build_interface() const -> Interface
   {
     Interface interface;
+    const auto                       resolved = resolve_outputs();
+    std::map<Endpoint, unsigned int> exposed_inputs;
 
-    for (const auto &entry : get_arguments())
+    const auto append = [&](const unsigned int    id,
+                            const PortDescriptor &port,
+                            const ConnectionType  direction) {
+      auto name = port.name;
+      if (port.argument == -1 && !get_node_name(id).empty())
+        name = get_node_name(id);
+      json arg = {{"name", name},
+                  {"type", port.type},
+                  {"port_id", std::to_string(id) + "/" + port.id},
+                  {"connection_type", magic_enum::enum_name(direction)}};
+      if (!port.bases.empty())
+        arg["bases"] = port.bases;
+      const auto index = static_cast<unsigned int>(interface.arguments.size());
+      interface.arguments.push_back(std::move(arg));
+      return index;
+    };
+
+    for (const auto &[id, input] : get_inputs())
       {
-        auto node_it = nodes.find(entry.node_id);
-        if (node_it == nodes.end() || !node_it->second)
-          throw std::runtime_error("Network interface node not found.");
+        const auto &port  = nodes.at(id)->descriptor().inputs.at(input);
+        const auto  index = append(id, port, ConnectionType::input);
+        exposed_inputs[{id, input}] = index;
+        interface.inputs.push_back(index);
+      }
 
-        const auto     info = node_it->second->get_info();
-        nlohmann::json arg_json;
-        if (entry.argument_index < 0)
+    for (const auto &[id, output] : get_outputs())
+      {
+        auto port = nodes.at(id)->descriptor().outputs.at(output);
+        if (port.passthrough_input)
           {
-            if ((entry.type & ConnectionType::output) == ConnectionType::none)
-              throw std::runtime_error(
-                "Self ports can only contribute network outputs.");
+            const auto open =
+              exposed_inputs.find({id, *port.passthrough_input});
+            if (open != exposed_inputs.end())
+              {
+                auto &arg              = interface.arguments.at(open->second);
+                arg["connection_type"] = "pass_through";
+                interface.outputs.push_back(open->second);
+                continue;
+              }
 
-            if (!info.contains("type"))
-              throw std::runtime_error("Node metadata missing type.");
-
-            // SELF outputs are exposed with the node's own type, plus its
-            // ancestors (if any): the port can feed any of them.
-            arg_json["type"] = info["type"];
-            if (info.contains("bases") && !info["bases"].empty())
-              arg_json["bases"] = info["bases"];
-            const auto node_name = get_node_name(entry.node_id);
-            arg_json["name"]     = node_name.empty() ? "self" : node_name;
+            // A connected Base & may actually forward a Derived object.
+            const auto &source = resolved.at({id, output});
+            port.type          = source->output_hash();
+            port.bases         = source->initializer.json_serializer.value(
+              "bases", std::vector<std::string>{});
           }
-        else
-          {
-            if (!info.contains("arguments"))
-              throw std::runtime_error("Node is missing argument metadata.");
-
-            if (entry.argument_index >=
-                static_cast<int>(info["arguments"].size()))
-              throw std::runtime_error("Dangling argument index out of range.");
-
-            const auto &arg_info = info["arguments"][entry.argument_index];
-            if (!arg_info.contains("type"))
-              throw std::runtime_error("Argument metadata missing type.");
-
-            arg_json["type"] = arg_info["type"];
-            if (arg_info.contains("name"))
-              arg_json["name"] = arg_info["name"];
-          }
-
-        arg_json["connection_type"] = magic_enum::enum_name(entry.type);
-
-        const auto arg_index =
-          static_cast<unsigned int>(interface.arguments.size());
-        interface.arguments.push_back(arg_json);
-
-        if ((entry.type & ConnectionType::input) != ConnectionType::none)
-          interface.inputs.push_back(arg_index);
-        if ((entry.type & ConnectionType::output) != ConnectionType::none)
-          interface.outputs.push_back(arg_index);
+        interface.outputs.push_back(append(id, port, ConnectionType::output));
       }
 
     return interface;
@@ -1059,93 +1064,6 @@ namespace coral
                                  " not found.");
       }
     return it->second;
-  }
-
-
-
-  CORAL_IMPL_INLINE auto
-  Network::get_arguments() const -> std::vector<DanglingPort>
-  {
-    std::vector<DanglingPort> result;
-
-    for (const auto &[node_id, node] : nodes)
-      {
-        if (!node)
-          continue;
-
-        const auto                  info = node->get_info();
-        std::map<int, DanglingPort> by_argument;
-
-        if (info.contains("inputs"))
-          {
-            const auto &inputs = info["inputs"];
-            for (unsigned int i = 0; i < inputs.size(); ++i)
-              {
-                const int arg_index = inputs[i].get<int>();
-                bool      connected = false;
-                for (const auto &[conn_id, conn] : connections)
-                  {
-                    (void)conn_id;
-                    if (conn.target_id == node_id && conn.target_input == i)
-                      {
-                        connected = true;
-                        break;
-                      }
-                  }
-                if (!connected)
-                  {
-                    auto &entry          = by_argument[arg_index];
-                    entry.node_id        = node_id;
-                    entry.argument_index = arg_index;
-                    entry.input_index    = static_cast<int>(i);
-                  }
-              }
-          }
-
-        if (info.contains("outputs"))
-          {
-            const auto &outputs = info["outputs"];
-            for (unsigned int i = 0; i < outputs.size(); ++i)
-              {
-                const int arg_index = outputs[i].get<int>();
-                bool      connected = false;
-                for (const auto &[conn_id, conn] : connections)
-                  {
-                    (void)conn_id;
-                    if (conn.source_id == node_id && conn.source_output == i)
-                      {
-                        connected = true;
-                        break;
-                      }
-                  }
-                if (!connected)
-                  {
-                    auto &entry          = by_argument[arg_index];
-                    entry.node_id        = node_id;
-                    entry.argument_index = arg_index;
-                    entry.output_index   = static_cast<int>(i);
-                  }
-              }
-          }
-
-        for (auto &[arg_index, entry] : by_argument)
-          {
-            (void)arg_index;
-            const bool has_input  = entry.input_index >= 0;
-            const bool has_output = entry.output_index >= 0;
-            if (has_input && has_output)
-              entry.type = ConnectionType::pass_through;
-            else if (has_input)
-              entry.type = ConnectionType::input;
-            else if (has_output)
-              entry.type = ConnectionType::output;
-            else
-              entry.type = ConnectionType::none;
-            result.push_back(entry);
-          }
-      }
-
-    return result;
   }
 
 
@@ -1190,11 +1108,12 @@ namespace coral
               }
           }
 
-        if (node->node_type() == NodeType::elementary_constructor)
-          {
-            if (info.contains("value"))
-              node_json["value"] = info["value"];
-          }
+        if (node->node_type() == NodeType::network)
+          for (const auto key : {"value", "arguments", "inputs", "outputs"})
+            node_json[key] = info.at(key);
+        if (node->node_type() == NodeType::elementary_constructor &&
+            info.contains("value"))
+          node_json["value"] = info["value"];
 
         json[std::to_string(node_id)] = node_json;
       }
@@ -1359,160 +1278,30 @@ namespace coral
               "Network node has no value to initialize.");
         }
 
-      const auto iface =
-        NodeObject::build_network_interface(detail::meta_any_ref(*node));
-      if (!iface.arguments.empty() || !iface.inputs.empty() ||
-          !iface.outputs.empty())
-        node->override_interface(iface.arguments, iface.inputs, iface.outputs);
-
-      auto      &value = detail::meta_any_ref(*node);
-      const auto ptr   = value->template try_cast<std::shared_ptr<Network>>();
-      if (ptr == nullptr)
+      auto      &network = node->get<Network>();
+      const auto inputs  = network.get_inputs();
+      const auto outputs = network.get_outputs();
+      if (inputs.size() != node->n_inputs() ||
+          outputs.size() != node->n_outputs())
         throw std::runtime_error(
-          "Could not cast meta_any to shared_ptr<Network>.");
-      if (!*ptr)
-        throw std::runtime_error("Network object is not initialized.");
+          "Network interface changed after registration.");
 
-      auto      &network  = **ptr;
-      const auto args_map = network.get_arguments();
-
-      if (args.size() != args_map.size())
-        throw std::runtime_error("Wrong number of arguments.");
-
-      const auto                info = node->get_info();
-      std::vector<unsigned int> output_to_argument;
-      if (info.contains("outputs"))
+      // Bind directly to the child. No temporary nodes or edges are needed.
+      // Every open input is replaced on every invocation, including retries.
+      for (unsigned int i = 0; i < inputs.size(); ++i)
         {
-          const auto &outputs = info["outputs"];
-          output_to_argument.reserve(outputs.size());
-          for (const auto &entry : outputs)
-            {
-              const auto arg_index = entry.get<int>();
-              output_to_argument.push_back(
-                arg_index >= 0 ? static_cast<unsigned int>(arg_index) :
-                                 std::numeric_limits<unsigned int>::max());
-            }
+          const auto &[id, input] = inputs[i];
+          const auto &port        = node->descriptor().inputs[i];
+          network.get_node(id)->bind_input(input, args.at(port.argument));
         }
-
-      struct InputRestore
-      {
-        unsigned int  node_id;
-        unsigned int  input_index;
-        NodeObjectPtr previous;
-      };
-
-      std::vector<unsigned int> added_node_ids;
-      std::vector<unsigned int> added_connection_ids;
-      std::vector<InputRestore> restore_inputs;
-
-      bool cleaned = false;
-      auto cleanup = [&]() {
-        if (cleaned)
-          return;
-        cleaned = true;
-
-        for (const auto &entry : restore_inputs)
+      network.run();
+      for (unsigned int i = 0; i < outputs.size(); ++i)
+        if (node->is_bindable(i))
           {
-            try
-              {
-                auto target_node = network.get_node(entry.node_id);
-                if (target_node)
-                  target_node->bind_input(entry.input_index, entry.previous);
-              }
-            catch (const std::exception &)
-              {}
+            const auto &[id, output] = outputs[i];
+            node->bind_output(i, network.get_node(id)->get_output(output));
           }
-
-        try
-          {
-            network.remove_nodes_and_connections(added_node_ids,
-                                                 added_connection_ids);
-          }
-        catch (const std::exception &)
-          {}
-      };
-
-      try
-        {
-          // Connect ready arguments to their corresponding network inputs.
-          for (size_t i = 0; i < args_map.size(); ++i)
-            {
-              const auto &entry = args_map[i];
-              const auto &arg   = args[i];
-              if (!arg || !arg->ready())
-                continue;
-
-              if ((entry.type & ConnectionType::input) == ConnectionType::none)
-                continue;
-
-              if (entry.input_index < 0)
-                throw std::runtime_error(
-                  "Network input index is invalid for argument " +
-                  std::to_string(i) + ".");
-
-              if (arg->n_outputs() == 0)
-                throw std::runtime_error("Argument " + std::to_string(i) +
-                                         " has no outputs to connect.");
-
-              auto target_node = network.get_node(entry.node_id);
-              if (!target_node)
-                throw std::runtime_error(
-                  "Network input node not found for argument " +
-                  std::to_string(i) + ".");
-
-              const auto input_index =
-                static_cast<unsigned int>(entry.input_index);
-              if (input_index >= target_node->n_inputs())
-                throw std::runtime_error(
-                  "Network input index out of bounds for argument " +
-                  std::to_string(i) + ".");
-
-              auto node_id = network.add_node(arg);
-              added_node_ids.push_back(node_id);
-              restore_inputs.push_back({entry.node_id,
-                                        input_index,
-                                        target_node->get_input(input_index)});
-
-              auto conn_id =
-                network.add_connection(node_id, entry.node_id, 0, input_index);
-              added_connection_ids.push_back(conn_id);
-
-              if (entry.type == ConnectionType::pass_through)
-                {
-                  for (size_t out_index = 0;
-                       out_index < output_to_argument.size();
-                       ++out_index)
-                    {
-                      if (output_to_argument[out_index] ==
-                          static_cast<unsigned int>(entry.argument_index))
-                        {
-                          node->bind_output(static_cast<unsigned int>(
-                                              out_index),
-                                            arg->get_output(0));
-                          break;
-                        }
-                    }
-                }
-            }
-
-          if (!network.get_inputs().empty())
-            throw std::runtime_error(
-              "Network has unconnected inputs after binding arguments.");
-
-          network.run();
-          const auto outputs = network.get_outputs();
-          for (size_t out_index = 0; out_index < outputs.size(); ++out_index)
-            node->bind_output(static_cast<unsigned int>(out_index),
-                              network.get_output(out_index));
-          cleanup();
-        }
-      catch (...)
-        {
-          cleanup();
-          throw;
-        }
-
-      return value;
+      return detail::meta_any_ref(*node);
     };
 
     initializer.to_string =

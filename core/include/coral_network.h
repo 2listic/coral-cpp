@@ -75,14 +75,8 @@ namespace coral
     using Interface = detail::NodeInterface;
 
   private:
-    struct DanglingPort
-    {
-      unsigned int   node_id        = 0;
-      int            argument_index = -1;
-      int            input_index    = -1;
-      int            output_index   = -1;
-      ConnectionType type           = ConnectionType::none;
-    };
+    using Endpoint        = std::pair<unsigned int, unsigned int>;
+    using ResolvedOutputs = std::map<Endpoint, NodeObjectPtr>;
 
     std::map<unsigned int, NodeObjectPtr> nodes;
     std::map<unsigned int, std::string>   nodes_name;
@@ -97,8 +91,10 @@ namespace coral
     void
     rebuild_taskflow();
 
+    /** Validate edges and propagate the concrete source through mutable
+     * references. */
     auto
-    get_arguments() const -> std::vector<DanglingPort>;
+    resolve_outputs() const -> ResolvedOutputs;
 
     auto
     connections_to_json() const -> nlohmann::json;
@@ -271,6 +267,11 @@ namespace coral
     NodeObjectPtr
     get_output(const unsigned int index);
 
+    /**
+     * Expose unconnected ports in get_inputs() and get_outputs() order.
+     * Each endpoint is identified by its child id and local port id. An
+     * exposed mutable reference uses one argument in both directions.
+     */
     auto
     build_interface() const -> Interface;
 

@@ -1,0 +1,105 @@
+#include <gtest/gtest.h>
+
+#include "coral_network.h"
+
+namespace
+{
+  using namespace coral;
+
+  // Exercise native serialization at every level, including the child edge
+  // indices. Transparent groups in public workflows are flattened separately.
+  NodeObjectPtr
+  wrap(const Network &child)
+  {
+    return json{{"type", detail::hash<Network>()}, {"value", child.to_json()}}
+      .get<NodeObjectPtr>();
+  }
+
+  TEST(NetworkPorts, NestedMutableInputAndResult)
+  {
+    NodeObject::register_elementary_type<int>();
+    Network::register_node();
+    const std::function<int(int &)> change = [](int &n) { return 2 * ++n; };
+    NodeObject::register_function(change, {"counter"}, {"change_twice"});
+    Network child;
+    child.add_node(make_method_node("change_twice", change));
+    Network middle;
+    middle.add_node(wrap(child));
+    auto node = wrap(middle);
+    ASSERT_EQ(node->n_outputs(), 2u);
+    EXPECT_EQ(node->descriptor().outputs[0].passthrough_input, 0u);
+    EXPECT_EQ(node->descriptor().outputs[1].type, detail::hash<int>());
+    for (int n : {20, 41})
+      {
+        auto input = make_node(n);
+        node->bind_input(0, input);
+        (*node)();
+        EXPECT_EQ(node->get_output(0), input);
+        EXPECT_EQ(input->get<int>(), n + 1);
+        EXPECT_EQ(node->get_output(1)->get<int>(), 2 * (n + 1));
+      }
+  }
+
+  struct Parent
+  {
+    int value = 8;
+  };
+  struct Child : Parent
+  {};
+
+  TEST(NetworkPorts, ConcreteTypeAcrossMutableBase)
+  {
+    Network::register_node();
+    NodeObject::register_type<Child>();
+    NodeObject::register_type<Parent>();
+    NodeObject::register_base<Child, Parent>();
+    const std::function<void(Parent &)> bump = [](Parent &p) { ++p.value; };
+    NodeObject::register_function(bump, {"bump_parent", "parent"});
+    Network    inner;
+    const auto source = inner.add_node(make_node<Child>());
+    const auto target = inner.add_node(make_method_node("bump_parent", bump));
+    inner.add_connection(source, target, 0, 0);
+    auto        node = wrap(inner);
+    const auto &port = node->descriptor().outputs.at(0);
+    EXPECT_EQ(port.type, detail::hash<Child>());
+    EXPECT_EQ(port.bases, std::vector<std::string>{detail::hash<Parent>()});
+    (*node)();
+    EXPECT_EQ(node->get_output(0)->get<Child>().value, 9);
+  }
+
+  TEST(NetworkPorts, DuplicateLabelsUseChildEndpoints)
+  {
+    Network::register_node();
+    NodeObject::register_elementary_type<int>();
+    const std::function<void(int &)> bump = [](int &n) { ++n; };
+    NodeObject::register_function(bump, {"bump_local", "n"});
+    Network inner;
+    for (int i = 0; i < 2; ++i)
+      inner.add_node(make_method_node("bump_local", bump));
+    auto data     = wrap(inner)->get_info();
+    data["value"] = inner.to_json();
+    auto &args    = data.at("arguments");
+    EXPECT_NE(args[0]["port_id"], args[1]["port_id"]);
+    args[0]["name"] = "renamed";
+    auto node       = data.get<NodeObjectPtr>();
+    auto a          = make_node(10);
+    auto b          = make_node(20);
+    node->bind_input(0, a);
+    node->bind_input(1, b);
+    (*node)();
+    EXPECT_EQ(node->get_output(0), a);
+    EXPECT_EQ(node->get_output(1), b);
+    EXPECT_EQ(a->get<int>(), 11);
+    EXPECT_EQ(b->get<int>(), 21);
+    args[1]["port_id"] = args[0]["port_id"];
+    EXPECT_THROW(data.get<NodeObjectPtr>(), std::runtime_error);
+  }
+} // namespace
+
+TEST(NetworkPorts, MissingChildValueIsRejected)
+{
+  coral::Network::register_node();
+  const auto data =
+    nlohmann::json{{"type", coral::detail::hash<coral::Network>()}};
+  EXPECT_THROW(data.get<coral::NodeObjectPtr>(), std::runtime_error);
+}
