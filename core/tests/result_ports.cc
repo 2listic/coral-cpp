@@ -42,11 +42,11 @@ namespace
   {
     NodeObject::register_elementary_type<int>();
     const std::function<Result(int)> factory = [](int n) { return Result(n); };
-    NodeObject::register_function(factory, {"make_result", "n"});
-    NodeObject::register_type<Base>();
+    coral::register_function("make_result", factory).input("n");
+    coral::register_constructor<Base>();
     NodeObject::register_base<Result, Base>();
     auto consume = [](const Base &b) { return b.value * 2; };
-    NodeObject::register_function(consume, {"read_base", "object"});
+    coral::register_function("read_base", consume).input("object");
     auto producer = make_node("make_result");
     auto slot     = producer->get_output(0);
     ASSERT_NE(slot, producer);
@@ -80,10 +80,10 @@ namespace
 
   TEST(ResultPorts, MethodReceiverAndResultAreIndependent)
   {
-    NodeObject::register_type<Producer>();
-    NodeObject::register_method(&Producer::read, {"read_result", "owner"});
-    NodeObject::register_method(&Producer::advance,
-                                {"advance_result", "owner"});
+    coral::register_constructor<Producer>();
+    coral::register_method("read_result", &Producer::read).receiver("owner");
+    coral::register_method("advance_result", &Producer::advance)
+      .receiver("owner");
     auto owner   = make_node(Producer{});
     auto read    = make_node("read_result");
     auto advance = make_node("advance_result");
@@ -106,9 +106,9 @@ namespace
   {
     using Handle = std::shared_ptr<Producer>;
     detail::set_type_alias<Handle>("ResultProducerHandle");
-    NodeObject::register_type<Handle>();
-    NodeObject::register_shared_method(&Producer::advance,
-                                       {"shared_advance", "owner"});
+    coral::register_constructor<Handle>();
+    coral::register_shared_method("shared_advance", &Producer::advance)
+      .receiver("owner");
     auto method = make_node("shared_advance");
     auto handle = make_node<Handle>();
     (*handle)();
@@ -123,7 +123,7 @@ namespace
   {
     NodeObject::register_elementary_type<int>();
     const std::function<int(int &)> f = [](int &x) { return 2 * ++x; };
-    NodeObject::register_function(f, {"increment_and_double", "counter"});
+    coral::register_function("increment_and_double", f).input("counter");
     auto old    = json::parse(R"({
       "node_type":"function", "inputs":[0], "outputs":[0,-1],
       "arguments":[{"name":"counter","type":"int","connection_type":"pass_through"}],
@@ -143,10 +143,10 @@ namespace
   {
     NodeObject::register_elementary_type<int>();
     const std::function<int(int &)> change = [](int &x) { return ++x; };
-    RegistryMetadata                metadata{"count", "Advance"};
-    metadata.output_name = "total";
-    metadata.port_labels = {{"total", "Count"}, {"counter", "Count"}};
-    NodeObject::register_function(change, {"count", "counter"}, metadata);
+    coral::register_function("count", change)
+      .display_name("Advance")
+      .input("counter", "Count")
+      .output("total", "Count");
     auto        node  = make_node("count");
     const auto &ports = node->descriptor();
     ASSERT_EQ(ports.outputs.size(), 2u);
@@ -167,7 +167,7 @@ TEST(ResultPorts, TypeOnlyNodesFailBeforeScheduling)
   NodeObject::register_output_type<Result>();
   NodeObject::register_abstract_type<Base>();
   int calls = 0;
-  NodeObject::register_function([&calls]() { ++calls; }, {"watch_calls"});
+  coral::register_function("watch_calls", [&calls]() { ++calls; });
   for (auto node : {make_node<Result>(), make_node<Base>()})
     {
       Network graph;
@@ -183,11 +183,9 @@ TEST(ResultPorts, ExplicitSelfIsAnOrdinaryPort)
 {
   using namespace coral;
   NodeObject::register_elementary_type<int>();
-  RegistryMetadata options;
-  options.output_name = "self";
-  NodeObject::register_function([](int n) { return n + 1; },
-                                {"custom_result", "n"},
-                                options);
+  coral::register_function("custom_result", [](int n) { return n + 1; })
+    .input("n")
+    .output("self");
   auto        operation = make_node("custom_result");
   const auto &output    = operation->descriptor().outputs.at(0);
   EXPECT_EQ(output.id, "self");

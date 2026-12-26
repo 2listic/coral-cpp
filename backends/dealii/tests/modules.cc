@@ -21,7 +21,7 @@ namespace
   {
     coral::Network network;
 
-    auto triangulation  = coral::make_node<dealii::Triangulation<2>>();
+    auto triangulation = coral::make_node<dealii::Triangulation<2>>();
     auto grid_generator =
       coral::make_node("GridGenerator::generate_from_name_and_arguments<2>");
     auto refine_global = coral::make_node("Triangulation<2>::refine_global");
@@ -96,7 +96,7 @@ TEST(Modules, NetworkFileParse)
 
   coral::register_all_types();
 
-  auto node = coral::make_node<coral::Network>();
+  auto          node = coral::make_node<coral::Network>();
   std::ifstream input(path);
   ASSERT_TRUE(input);
   node->parse_string(nlohmann::json::parse(input).dump());
@@ -173,7 +173,7 @@ TEST(Modules, CompleteNetworkNoIO)
 {
   coral::register_all_types();
 
-  coral::NodeObject::register_function(consume_unsigned, {"consume", "value"});
+  coral::register_function("consume", consume_unsigned).input("value");
 
   coral::Network network;
   auto           source_id = network.add_node(coral::make_node(1u));

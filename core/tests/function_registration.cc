@@ -96,6 +96,7 @@ namespace
     {};
     EXPECT_THROW(register_function("retry", [](const Unregistered &) {}),
                  std::runtime_error);
+    EXPECT_THROW(register_function("__backend", source), std::invalid_argument);
     EXPECT_THROW(register_function("", source), std::invalid_argument);
     EXPECT_THROW(register_function("retry", std::function<int()>{}),
                  std::invalid_argument);
@@ -121,5 +122,122 @@ namespace
     auto original = make_node("retry");
     (*original)();
     EXPECT_EQ(original->get_output(0)->get<int>(), 10);
+  }
+} // namespace
+
+namespace
+{
+  struct Counter
+  {
+    explicit Counter(int n)
+      : value(n)
+    {}
+
+    int
+    add(int n)
+    {
+      return value += n;
+    }
+
+    int
+    read() const
+    {
+      return value;
+    }
+
+    int value;
+  };
+
+  TEST(Registration, ConstructMutateAndRead)
+  {
+    NodeObject::register_elementary_type<int>();
+    register_constructor<Counter, int>("sample.Counter")
+      .input("initial", "Initial count")
+      .output("counter", "New counter")
+      .category("Counters");
+    register_method("sample.add", &Counter::add)
+      .receiver("counter", "Current counter")
+      .input("amount")
+      .output("total", "New count");
+    register_method("sample.read", &Counter::read).receiver("counter");
+
+    auto owner   = make_node("sample.Counter");
+    auto change  = make_node("sample.add");
+    auto inspect = make_node("sample.read");
+    ASSERT_EQ(owner->descriptor().outputs.at(0).type, "sample.Counter");
+    EXPECT_EQ(owner->descriptor().outputs.at(0).id, "counter");
+    EXPECT_EQ(owner->descriptor().inputs.at(0).name, "Initial count");
+    EXPECT_EQ(change->descriptor().inputs.at(0).name, "Current counter");
+    EXPECT_EQ(change->descriptor().outputs.at(0).passthrough_input, 0u);
+    EXPECT_EQ(change->descriptor().outputs.at(1).id, "total");
+    EXPECT_EQ(inspect->n_outputs(), 1u);
+    Network graph;
+    auto    c = graph.add_node(owner);
+    auto    a = graph.add_node(change);
+    auto    r = graph.add_node(inspect);
+    graph.add_connection(graph.add_node(make_node(40)), c, 0, 0);
+    graph.add_connection(c, a, 0, 0);
+    graph.add_connection(graph.add_node(make_node(2)), a, 0, 1);
+    graph.add_connection(a, r, 0, 0);
+    graph.validate();
+    graph.run();
+    EXPECT_EQ(owner, owner->get_output(0));
+    EXPECT_EQ(owner, change->get_output(0));
+    EXPECT_EQ(change->get_output(1)->get<int>(), 42);
+    EXPECT_EQ(inspect->get_output(0)->get<int>(), 42);
+    EXPECT_THROW((register_constructor<Counter, int>("another.Counter")),
+                 std::invalid_argument);
+    EXPECT_EQ(make_node<Counter>()->hash(), "sample.Counter");
+  }
+
+  TEST(Registration, ConstSharedReceiver)
+  {
+    using Handle = std::shared_ptr<Counter>;
+    NodeObject::register_elementary_type<int>();
+    register_constructor<Handle>("sample.Handle");
+    register_shared_method("sample.shared.read", &Counter::read)
+      .receiver("handle")
+      .output("value");
+    auto read   = make_node("sample.shared.read");
+    auto handle = make_node<Handle>();
+    (*handle)();
+    read->bind_input(0, handle);
+    EXPECT_THROW((*read)(), std::runtime_error);
+    handle->get<Handle>() = std::make_shared<Counter>(42);
+    (*read)();
+    EXPECT_EQ(read->n_outputs(), 1u);
+    EXPECT_EQ(read->get_output(0)->get<int>(), 42);
+  }
+
+  TEST(Registration, InvalidDeclarationsDoNotBecomeOperations)
+  {
+    struct Object
+    {
+      void
+      touch()
+      {}
+    };
+    register_constructor<Object>("sample.Object");
+    const auto source = [] {};
+    EXPECT_THROW(register_constructor<Object>(""), std::invalid_argument);
+    EXPECT_THROW(register_method("bad", &Object::touch).input("obj"),
+                 std::invalid_argument);
+    EXPECT_THROW(
+      register_method("bad", &Object::touch).receiver("obj").receiver("extra"),
+      std::invalid_argument);
+    EXPECT_THROW(register_function("bad", source).receiver("obj"),
+                 std::invalid_argument);
+    EXPECT_THROW(register_function("bad", source).overload("group", ""),
+                 std::invalid_argument);
+    EXPECT_THROW(register_function("bad", source).overload("", "v"),
+                 std::invalid_argument);
+    EXPECT_THROW(
+      register_function("bad", source).overload("g", "a").overload("g", "b"),
+      std::invalid_argument);
+    EXPECT_FALSE(NodeObject::get_registry().contains("bad"));
+    auto pending = register_method("sample.touch", &Object::touch);
+    EXPECT_THROW(make_node("sample.touch"), std::runtime_error);
+    pending.receiver("object");
+    EXPECT_NO_THROW(NodeObject::get_registry());
   }
 } // namespace

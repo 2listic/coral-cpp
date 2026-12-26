@@ -17,6 +17,21 @@ namespace contract
     Result(Result &&)      = delete;
   };
 
+  struct Multiplier
+  {
+    explicit Multiplier(const int factor)
+      : factor(factor)
+    {}
+
+    Result
+    apply(const int input) const
+    {
+      return Result(factor * input);
+    }
+
+    const int factor;
+  };
+
   int
   scale(const int value, const int factor)
   {
@@ -56,7 +71,26 @@ coral_load_plugin(const char *, const CoralLogger *)
     .output("result", "Scaled value")
     .category("Mathematics");
 
+  coral::register_constructor<contract::Multiplier, int>("math.Multiplier")
+    .display_name("Create multiplier")
+    .description("Store a fixed integer factor")
+    .input("factor", "Fixed factor")
+    .output("multiplier", "Configured multiplier")
+    .category("Mathematics");
+
+  coral::register_method("math.apply", &contract::Multiplier::apply)
+    .receiver("multiplier", "Configured multiplier")
+    .input("input", "Value to multiply")
+    .output("measurement", "Scaled measurement")
+    .display_name("Measure")
+    .description("Multiply the input by the stored factor")
+    .category("Mathematics")
+    .overload("Measure", "Configured factor");
+
   coral::register_function("twice", &contract::twice)
+    .display_name("Measure")
+    .category("Mathematics")
+    .overload("Measure", "Double")
     .description("Double the input")
     .input("input")
     .output("result", "Doubled measurement");

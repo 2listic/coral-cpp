@@ -1,8 +1,8 @@
 # Plugin ports and Coral v1
 
 The [external plugin](../tools/contract/plugin.cc) multiplies two integers,
-doubles the product and passes the result to a function accepting a base
-class. The result has no default, copy or move constructor. The consumer
+then doubles the product in two ways. A function and a method each
+pass their result to a consumer accepting a base class. The result has no default, copy or move constructor. The consumer
 throws unless it sees 42. This small example checks invocation, inheritance,
 discovery and execution without depending on a numerical solver.
 
@@ -65,6 +65,7 @@ a factory returning an immobile object and a `void` consumer.
 
 ```cpp
 coral::register_function("twice", &contract::twice)
+  .overload("Measure", "Double")
   .description("Double the input")
   .input("input")
   .output("result", "Doubled measurement");
@@ -83,13 +84,72 @@ within each direction, including pass-through outputs.
 An empty ID, a repeated input ID, an extra input, an invalid return
 declaration or an empty category raises `std::invalid_argument`.
 A rejected setter removes its operation so a corrected declaration can
-reuse the ID. A duplicate operation ID leaves the original intact.
+reuse the ID. A failed constructor leaves the type available to other
+operations along with its inheritance relationships. A duplicate
+function or method ID leaves the original intact. The prefix `__` is
+reserved for registry metadata.
 
-Free functions, non-generic lambdas and `std::function` use the same path.
-For an overloaded symbol, select the C++ signature explicitly, for example
-`static_cast<int (*)(int, int)>(&scale)`. The vector-based
-`NodeObject::register_function` for generated registrations delegates to
-this API and can attach overload metadata.
+### Construct an object and call a method
+
+The example's `contract::Multiplier` stores a factor and has a
+`Result apply(int) const` member. Register its constructor before any
+operation that mentions this type. Its stable key is also the type ID
+of the constructed value. Omitting the key uses the canonical C++ name.
+
+```cpp
+coral::register_constructor<contract::Multiplier, int>("math.Multiplier")
+  .input("factor", "Fixed factor")
+  .output("multiplier", "Configured multiplier")
+  .category("Mathematics");
+
+coral::register_method("math.apply", &contract::Multiplier::apply)
+  .receiver("multiplier", "Configured multiplier")
+  .input("input", "Value to multiply")
+  .output("measurement", "Scaled measurement")
+  .category("Mathematics")
+  .overload("Measure", "Configured factor");
+```
+
+Connect `math.Multiplier.multiplier` to the receiver of `math.apply`.
+The receiver is read-only here. A non-const method also forwards the
+receiver under the same ID. A method that modifies the object and
+returns a value exposes both ports. A void method only forwards its
+mutable inputs. A large object such as a triangulation follows these
+same rules. No special port name or size flag is needed.
+
+### Generate declarations from source
+
+1. Select the public entry points used by the application. Assign one
+   stable ID to each concrete signature, including each specialization.
+   Register literals, constructors and base relationships before consumers.
+   Use one constructor per type. Expose additional construction paths
+   through named factory functions that return the same type.
+2. Pass a function pointer, typed lambda or `std::function`. Resolve an
+   overloaded symbol explicitly, for example with
+   `static_cast<int (*)(int, int)>(&scale)`. Keep parameter names in source
+   order. For members call `.receiver()` before the first `.input()`.
+3. Supply a short description of the operation and labels that explain
+   units or constraints. Use `.overload(group, variant)` for a family.
+   The two examples above group `twice` and `math.apply` under **Measure**.
+   Each retains its own signature. Connect by the chosen registry key.
+4. Inspect the live discovery record. Compare port IDs, types, ownership
+   and directions with the source. Save a small workflow, validate it
+   and compare its output with the original application.
+
+A generator can fill a declaration in a loop. Bind the initial return
+value directly to a local variable. Chained setters return a reference.
+Use `.metadata(fields)` with a `coral::RegistryMetadata` aggregate to
+share documentation or supply a logical class and method for a wrapper.
+
+```cpp
+auto declaration = coral::register_function("math.scale", &scale);
+for (const auto *id : {"value", "factor"})
+  declaration.input(id);
+declaration.output("result", "Scaled value").category("Mathematics");
+```
+
+Use either this declaration or the first example for `math.scale`.
+The registry owns the executor after the declaration goes out of scope.
 
 ### Forward a mesh without copying it
 
@@ -133,17 +193,10 @@ the registered names of a handle and its pointee distinct. A callable
 returning a raw reference needs a wrapper with explicit ownership.
 Use a mutable argument when the intended result is an alias.
 
-For a method, place the receiver ID immediately after the operation ID.
-A non-void operation creates its own output slot. Use
-`.output("mesh")` for a function or set `metadata.output_name = "mesh"`
-for a method to name the return port `mesh`. The name
-`self` is legal when declared explicitly and has no built-in semantics.
-Each ID must be unique within its direction. Display labels may repeat.
-
-Register overloads under separate keys such as `space.scalar` and
-`space.vector`. Set their `RegistryMetadata::operation` to a common
-value to group them in the palette. The operation name is descriptive.
-Graph execution always uses the exact key.
+Use `.output("mesh")` to name a returned or constructed object.
+The name `self` is legal when declared explicitly and has no built-in
+semantics. Each ID must be unique within its direction. Display labels
+may repeat.
 
 ## From native registration to an edge
 
@@ -218,7 +271,10 @@ cannot predict a numerical failure during execution.
 ## Updating a pre-release plugin
 
 Rebuild the plugin against the installed SDK. Assign stable operation IDs
-and remove any positional return names from the registration arguments.
+and replace positional vectors with `.receiver()`, `.input()` and `.output()`.
+Replace `NodeObject::register_type<T, Args...>()` with
+`coral::register_constructor<T, Args...>()`. Functions and methods use
+the free registration functions above. There is no positional overload.
 Use `make_node("twice")` for operations and `make_string("mesh.vtk")`
 for string values. Bind only the inputs. Read results with `get_output`.
 
@@ -281,7 +337,9 @@ per-operation tool registration.
    path for editing.
 3. `connect_workflow_ports` links the literal 7 to an input with local
    fallback 11. The connected value enters `math.scale` with factor 3.
-   The product feeds `twice`, and `check` receives the result.
+   The product feeds both `twice` and `math.apply`. The latter reads
+   a multiplier constructed with factor 2. Each path ends at its own
+   `check` node.
 4. `validate_workflow`, `submit_workflow` and `inspect_workflow_run`
    verify execution. A successful check requires 7 × 3 × 2 = 42.
    Using the fallback would produce 11 × 3 × 2 = 66.

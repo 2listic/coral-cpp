@@ -20,7 +20,7 @@ namespace
     NodeObject::register_elementary_type<int>();
     Network::register_node();
     const std::function<int(int &)> change = [](int &n) { return 2 * ++n; };
-    NodeObject::register_function(change, {"change_twice", "counter"});
+    coral::register_function("change_twice", change).input("counter");
     Network child;
     child.add_node(make_node("change_twice"));
     Network middle;
@@ -50,11 +50,11 @@ namespace
   TEST(NetworkPorts, ConcreteTypeAcrossMutableBase)
   {
     Network::register_node();
-    NodeObject::register_type<Child>();
-    NodeObject::register_type<Parent>();
+    coral::register_constructor<Child>();
+    coral::register_constructor<Parent>();
     NodeObject::register_base<Child, Parent>();
     const std::function<void(Parent &)> bump = [](Parent &p) { ++p.value; };
-    NodeObject::register_function(bump, {"bump_parent", "parent"});
+    coral::register_function("bump_parent", bump).input("parent");
     Network    inner;
     const auto source = inner.add_node(make_node<Child>());
     const auto target = inner.add_node(make_node("bump_parent"));
@@ -72,7 +72,7 @@ namespace
     Network::register_node();
     NodeObject::register_elementary_type<int>();
     const std::function<void(int &)> bump = [](int &n) { ++n; };
-    NodeObject::register_function(bump, {"bump_local", "n"});
+    coral::register_function("bump_local", bump).input("n");
     Network inner;
     for (int i = 0; i < 2; ++i)
       inner.add_node(make_node("bump_local"));
@@ -114,8 +114,8 @@ TEST(NetworkPorts, RejectInvalidFeedsBeforeAnyTask)
   calls            = 0;
   auto touch       = []() { ++calls; };
   auto consume     = [](const int &) {};
-  NodeObject::register_function(touch, {"touch_counter"});
-  NodeObject::register_function(consume, {"required_input", "n"});
+  coral::register_function("touch_counter", touch);
+  coral::register_function("required_input", consume).input("n");
   Network graph;
   graph.add_node(make_node("touch_counter"));
   auto target = graph.add_node(make_node("required_input"));

@@ -26,7 +26,7 @@ TEST(NodeObject, ElementaryTypeInt)
 TEST(NodeObject, TypePoint)
 {
   using type = Point<2>;
-  NodeObject::register_type<type>();
+  coral::register_constructor<type>();
   NodeObjectPtr obj = make_node(type(0.0, 1.0));
   ASSERT_TRUE(obj->ready());
   ASSERT_EQ(type(0.0, 1.0), obj->get<type>());
@@ -36,7 +36,7 @@ TEST(NodeObject, TypePoint)
 TEST(NodeObject, TriviallyConstructibleType)
 {
   using type = Triangulation<2>;
-  NodeObject::register_type<type>();
+  coral::register_constructor<type>();
   NodeObjectPtr obj = make_node<type>();
   (*obj)();
   ASSERT_TRUE(obj->ready());
@@ -49,7 +49,7 @@ TEST(NodeObject, NonTriviallyConstructibleType)
 
   using type = FE_Q<2>;
   NodeObject::register_elementary_type<int>();
-  NodeObject::register_type<type, int>("degree");
+  coral::register_constructor<type, int>().input("degree");
   NodeObjectPtr fe     = make_node<type>(1);
   NodeObjectPtr degree = make_node(1);
   fe->set_arguments({degree});
@@ -70,7 +70,7 @@ TEST(NodeObject, AbstractType)
   struct Derived : Base
   {};
   NodeObject::register_abstract_type<Base>();
-  NodeObject::register_type<Derived>();
+  coral::register_constructor<Derived>();
   NodeObject::register_base<Derived, Base>();
   NodeObjectPtr obj = make_node<Derived>();
   (*obj)();
@@ -96,10 +96,11 @@ struct MyClass
 
 TEST(NodeObject, VoidMethodRegistration)
 {
-  coral::NodeObject::register_type<MyClass>();
-  coral::NodeObject::register_type<int>();
-  coral::NodeObject::register_method(&MyClass::set_value,
-                                     {"set_value", "my_class", "value"});
+  coral::register_constructor<MyClass>();
+  coral::register_constructor<int>();
+  coral::register_method("set_value", &MyClass::set_value)
+    .receiver("my_class")
+    .input("value");
 
   coral::NodeObjectPtr obj = coral::make_node(MyClass());
   coral::NodeObjectPtr fun = coral::make_node("set_value");
@@ -119,10 +120,11 @@ TEST(NodeObject, VoidMethodRegistration)
 
 TEST(NodeObject, NonVoidMethodRegistration)
 {
-  coral::NodeObject::register_type<MyClass>();
-  coral::NodeObject::register_type<int>();
-  coral::NodeObject::register_method(&MyClass::add_value,
-                                     {"add_value", "my_class", "value"});
+  coral::register_constructor<MyClass>();
+  coral::register_constructor<int>();
+  coral::register_method("add_value", &MyClass::add_value)
+    .receiver("my_class")
+    .input("value");
 
   coral::NodeObjectPtr obj = coral::make_node(MyClass());
   coral::NodeObjectPtr fun = coral::make_node("add_value");
@@ -140,8 +142,8 @@ TEST(NodeObject, FunctionRegistration)
 {
   auto my_function = [](int a, int b) { return a + b; };
 
-  NodeObject::register_type<int>();
-  NodeObject::register_function(my_function, {{"my_function", "a", "b"}});
+  coral::register_constructor<int>();
+  coral::register_function("my_function", my_function).input("a").input("b");
 
   NodeObjectPtr obj = coral::make_node("my_function");
 
@@ -158,7 +160,7 @@ TEST(NodeObject, LambdaNoInputIntOutput)
   auto guide = []() -> int { return 42; };
 
   NodeObject::register_elementary_type<int>();
-  NodeObject::register_function(guide, {"life_the_universe_everything"});
+  coral::register_function("life_the_universe_everything", guide);
 
   NodeObjectPtr fun = coral::make_node("life_the_universe_everything");
   NodeObjectPtr out = fun->get_output(0);
@@ -186,21 +188,20 @@ struct FiniteElementSpace
 TEST(NodeObject, NonDefaultFunctionOutputAndOverloads)
 {
   NodeObject::register_elementary_type<int>();
-  NodeObject::register_type<FiniteElementSpace, int>("degree");
+  coral::register_constructor<FiniteElementSpace, int>().input("degree");
 
-  const RegistryMetadata metadata{"Finite element space",
-                                  "Finite element space"};
   auto make_space_1 = [](int degree) { return FiniteElementSpace(degree); };
   auto make_space_2 = [](int degree, int components) {
     return FiniteElementSpace(degree, components);
   };
 
-  NodeObject::register_function(make_space_1,
-                                {"space.scalar", "degree"},
-                                metadata);
-  NodeObject::register_function(make_space_2,
-                                {"space.vector", "degree", "components"},
-                                metadata);
+  coral::register_function("space.scalar", make_space_1)
+    .input("degree")
+    .overload("Finite element space", "Scalar");
+  coral::register_function("space.vector", make_space_2)
+    .input("degree")
+    .input("components")
+    .overload("Finite element space", "Vector");
 
   auto space_1 = make_node("space.scalar");
   auto space_2 = make_node("space.vector");
@@ -220,7 +221,7 @@ TEST(NodeObject, NonDefaultFunctionOutputAndOverloads)
   auto consume_space = [](const FiniteElementSpace &space) {
     return space.degree + space.components;
   };
-  NodeObject::register_function(consume_space, {"consume_space", "space"});
+  coral::register_function("consume_space", consume_space).input("space");
   auto consumer = make_node("consume_space");
   consumer->bind_input(0, space_1->get_output(0));
   (*consumer)();
@@ -234,14 +235,18 @@ TEST(NodeObject, NonDefaultFunctionOutputAndOverloads)
   const auto registry = NodeObject::get_registry();
   ASSERT_TRUE(registry.contains(space_1->hash()));
   ASSERT_TRUE(registry.contains(space_2->hash()));
-  EXPECT_EQ(registry[space_1->hash()]["operation"], "Finite element space");
-  EXPECT_EQ(registry[space_1->hash()]["display_name"], "Finite element space");
+  const auto &scalar = registry.at(space_1->hash());
+  const auto &vector = registry.at(space_2->hash());
+  EXPECT_EQ(scalar.at("overload_group"), "Finite element space");
+  EXPECT_EQ(vector.at("overload_group"), scalar.at("overload_group"));
+  EXPECT_EQ(scalar.at("variant_name"), "Scalar");
+  EXPECT_EQ(vector.at("variant_name"), "Vector");
 }
 
 TEST(NodeObject, ResultsBelongToTheirProducer)
 {
   NodeObject::register_elementary_type<int>();
-  NodeObject::register_function([](int a) { return a + 1; }, {"next", "a"});
+  coral::register_function("next", [](int a) { return a + 1; }).input("a");
   auto fun    = make_node("next");
   auto output = fun->get_output(0);
   EXPECT_THROW(fun->set_arguments({make_node(0), make_node(2)}),
@@ -257,7 +262,7 @@ TEST(NodeObject, InputBindingErrors)
   NodeObject::register_elementary_type<int>();
 
   auto add = [](int a, int b) { return a + b; };
-  NodeObject::register_function(add, {"add", "a", "b"});
+  coral::register_function("add", add).input("a").input("b");
   NodeObjectPtr fun = make_node("add");
 
   ASSERT_GT(fun->n_inputs(), 0u);
@@ -274,7 +279,7 @@ TEST(NodeObject, InputBindingWorks)
     (void)a;
     (void)b;
   };
-  NodeObject::register_function(consume, {"consume_ints", "a", "b"});
+  coral::register_function("consume_ints", consume).input("a").input("b");
 
   NodeObjectPtr fun = make_node("consume_ints");
   NodeObjectPtr a   = make_node(10);
@@ -293,7 +298,7 @@ TEST(NodeObject, BindingStateQueries)
   NodeObject::register_elementary_type<int>();
 
   auto add = [](int a, int b) { return a + b; };
-  NodeObject::register_function(add, {"add", "a", "b"});
+  coral::register_function("add", add).input("a").input("b");
 
   NodeObjectPtr fun = make_node("add");
   ASSERT_EQ(fun->n_inputs(), 2u);
@@ -329,7 +334,7 @@ TEST(NodeObject, PassThroughOutputBindingState)
   NodeObject::register_elementary_type<int>();
 
   auto bump = [](int &a) { ++a; };
-  NodeObject::register_function(bump, {"bump", "a"});
+  coral::register_function("bump", bump).input("a");
 
   NodeObjectPtr fun = make_node("bump");
   ASSERT_EQ(fun->n_inputs(), 1u);

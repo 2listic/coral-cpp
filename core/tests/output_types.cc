@@ -84,9 +84,9 @@ TEST(OutputType, RegistersValueWithoutConstructor)
 TEST(OutputType, FreeFunctionRegistersAndProducesOutputOnlyValue)
 {
   coral::NodeObject::register_elementary_type<int>();
-  coral::NodeObject::register_function(std::function<OutputOnly(const int &)>(
-                                         make_output),
-                                       {"make_output", "value"});
+  coral::register_function("make_output",
+                           std::function<OutputOnly(const int &)>(make_output))
+    .input("value");
 
   auto function = coral::make_node("make_output");
   function->set_arguments({coral::make_node(7)});
@@ -100,9 +100,9 @@ TEST(OutputType, StableOperationIDs)
 {
   coral::NodeObject::register_elementary_type<int>();
   const std::function<void(const int &)> sink = templated_free_function;
-  coral::NodeObject::register_function(sink, {"signature_sink", "value"});
+  coral::register_function("signature_sink", sink).input("value");
   const std::function<int(const int &)> copy = metadata_output;
-  coral::NodeObject::register_function(copy, {"signature_copy", "value"});
+  coral::register_function("signature_copy", copy).input("value");
   const auto registry = coral::NodeObject::get_registry();
   EXPECT_TRUE(registry.contains("signature_sink"));
   EXPECT_TRUE(registry.contains("signature_copy"));
@@ -129,14 +129,18 @@ TEST(OutputType, OverloadsDeclareIndependentIDs)
       return static_cast<int>(value);
     };
     const auto key = operation + "::" + coral::detail::hash<T>();
-    coral::NodeObject::register_function(callable,
-                                         {key, "value"},
-                                         {operation, "Conversion"});
-    EXPECT_THROW(coral::NodeObject::register_function(callable, {key, "value"}),
+    coral::register_function(key, callable)
+      .input("value")
+      .display_name("Conversion")
+      .overload(operation, coral::detail::hash<T>());
+    EXPECT_THROW(coral::register_function(key, callable).input("value"),
                  std::invalid_argument);
     const auto registry = coral::NodeObject::get_registry();
     EXPECT_FALSE(registry.contains(operation));
     ASSERT_TRUE(registry.contains(key));
+    EXPECT_EQ(registry.at(key).at("overload_group"), operation);
+    EXPECT_EQ(registry.at(key).at("variant_name"), coral::detail::hash<T>());
+    EXPECT_EQ(registry.at(key).at("method_name"), coral::detail::hash<T>());
     auto function = coral::make_node(key);
     function->set_arguments({coral::make_node(input)});
     ASSERT_TRUE((*function)());
@@ -169,14 +173,14 @@ TEST(OutputType, PreservesOptionalRegistryMetadata)
   metadata.class_name   = "ExampleClass";
   metadata.method_name  = "example_method";
 
-  coral::NodeObject::register_function(std::function<int(const int &)>(
-                                         metadata_output),
-                                       {"metadata_operation", "value"},
-                                       metadata);
+  coral::register_function("metadata_operation",
+                           std::function<int(const int &)>(metadata_output))
+    .input("value")
+    .metadata(metadata);
 
   const auto registry_key = "metadata_operation";
-  const auto registry = coral::NodeObject::get_registry();
-  const auto entry    = registry.at(registry_key);
+  const auto registry     = coral::NodeObject::get_registry();
+  const auto entry        = registry.at(registry_key);
   EXPECT_EQ(entry.at("operation"), "metadata_operation");
   EXPECT_EQ(entry.at("display_name"), "Metadata operation");
   EXPECT_EQ(entry.at("variant_name"), "Integer variant");
@@ -189,15 +193,15 @@ TEST(OutputType, PreservesOptionalRegistryMetadata)
 TEST(OutputType, OmitsOptionalRegistryMetadataWhenNotProvided)
 {
   coral::NodeObject::register_elementary_type<int>();
-  coral::NodeObject::register_function(
-    std::function<int(const int &)>(simple_output),
-    {"simple_operation", "value"},
-    {"simple_operation", "Simple operation"});
+  coral::register_function("simple_operation",
+                           std::function<int(const int &)>(simple_output))
+    .input("value")
+    .display_name("Simple operation");
 
   const auto registry_key = "simple_operation";
-  const auto registry = coral::NodeObject::get_registry();
-  const auto entry    = registry.at(registry_key);
-  EXPECT_EQ(entry.at("operation"), "simple_operation");
+  const auto registry     = coral::NodeObject::get_registry();
+  const auto entry        = registry.at(registry_key);
+  EXPECT_FALSE(entry.contains("operation"));
   EXPECT_EQ(entry.at("display_name"), "Simple operation");
   EXPECT_FALSE(entry.contains("variant_name"));
   EXPECT_FALSE(entry.contains("description"));
@@ -212,8 +216,10 @@ TEST(OutputType, RegistersMethodIdentity)
   metadata.operation    = "ExampleOwner::set";
   metadata.display_name = "Set";
 
-  coral::NodeObject::register_method<ExampleOwner, void, const int &>(
-    &ExampleOwner::set, {"ExampleOwner::set", "owner", "value"}, metadata);
+  coral::register_method("ExampleOwner::set", &ExampleOwner::set)
+    .receiver("owner")
+    .input("value")
+    .metadata(metadata);
 
   const auto registry = coral::NodeObject::get_registry();
   const auto entry    = registry.at("ExampleOwner::set");
@@ -229,9 +235,10 @@ TEST(OutputType, RemovesTemplateSpecializationFromMethodOwner)
   coral::NodeObject::register_elementary_type<int>();
   coral::NodeObject::register_output_type<TemplatedOwner<2>>();
 
-  coral::NodeObject::register_method<TemplatedOwner<2>, void, const int &>(
-    &TemplatedOwner<2>::set,
-    {"ImmersX::TemplatedOwner<2>::set", "owner", "value"});
+  coral::register_method("ImmersX::TemplatedOwner<2>::set",
+                         &TemplatedOwner<2>::set)
+    .receiver("owner")
+    .input("value");
 
   const auto registry = coral::NodeObject::get_registry();
   const auto entry    = registry.at("ImmersX::TemplatedOwner<2>::set");
@@ -242,9 +249,10 @@ TEST(OutputType, RemovesTemplateSpecializationFromMethodOwner)
 TEST(OutputType, InfersFreeFunctionMethodIdentity)
 {
   coral::NodeObject::register_elementary_type<int>();
-  coral::NodeObject::register_function(
-    std::function<void(const int &)>(templated_free_function),
-    {"ImmersX::TemplatedOwner<2>::inspect", "value"});
+  coral::register_function("ImmersX::TemplatedOwner<2>::inspect",
+                           std::function<void(const int &)>(
+                             templated_free_function))
+    .input("value");
 
   const auto registry = coral::NodeObject::get_registry();
   const auto entry    = registry.at("ImmersX::TemplatedOwner<2>::inspect");
@@ -258,13 +266,12 @@ TEST(OutputType, RegistersAndExecutesSharedMethod)
 
   coral::NodeObject::register_elementary_type<int>();
   coral::detail::set_type_alias<OwnerHandle>("SharedOwnerHandle");
-  coral::NodeObject::register_type<OwnerHandle>();
+  coral::register_constructor<OwnerHandle>();
 
-  coral::NodeObject::register_shared_method<SharedOwner, void, const int &>(
-    &SharedOwner::set,
-    {"SharedOwner::set", "owner", "value"},
-    coral::RegistryMetadata{
-      "SharedOwner::set", "Set", {}, {}, "SharedOwner", "set"});
+  coral::register_shared_method("SharedOwner::set", &SharedOwner::set)
+    .receiver("owner")
+    .input("value")
+    .display_name("Set");
 
   auto owner_value = std::make_shared<SharedOwner>();
   auto owner       = std::make_shared<OwnerHandle>(owner_value);

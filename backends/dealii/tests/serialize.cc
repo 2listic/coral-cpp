@@ -43,7 +43,7 @@ TEST(Serialize, Triangulation)
   coral_test::ScopedTestOutputDir output_dir("Serialize_Triangulation");
 
   using type = Triangulation<2>;
-  NodeObject::register_type<type>();
+  coral::register_constructor<type>();
   NodeObjectPtr obj = make_node<type>();
   (*obj)();
 

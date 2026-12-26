@@ -25,7 +25,7 @@ namespace
   {
     auto f = [](const E &e) { return e.v; };
     NodeObject::register_elementary_type<int>();
-    NodeObject::register_function(f, {name, "in"});
+    coral::register_function(name, f).input("in");
     return make_node(name);
   }
 
@@ -57,7 +57,7 @@ namespace edge_types::exact
 TEST(EdgeTypes, ExactType)
 {
   using namespace edge_types::exact;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
 
   Network    net;
   const auto src = net.add_node(make_node<A>());
@@ -87,7 +87,7 @@ namespace edge_types::chain
 TEST(EdgeTypes, TwoLevelChainRuns)
 {
   using namespace edge_types::chain;
-  NodeObject::register_type<C>();
+  coral::register_constructor<C>();
   NodeObject::register_base<B, A>();
   NodeObject::register_base<C, B>();
 
@@ -115,8 +115,8 @@ namespace edge_types::unrelated
 TEST(EdgeTypes, UnrelatedThrows)
 {
   using namespace edge_types::unrelated;
-  NodeObject::register_type<A>();
-  NodeObject::register_type<U>();
+  coral::register_constructor<A>();
+  coral::register_constructor<U>();
 
   Network    net;
   const auto src = net.add_node(make_node<U>());
@@ -142,7 +142,7 @@ namespace edge_types::base_to_derived
 TEST(EdgeTypes, BaseToDerivedThrows)
 {
   using namespace edge_types::base_to_derived;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<B, A>();
 
   Network    net;
@@ -166,9 +166,9 @@ namespace edge_types::json_load
 TEST(EdgeTypes, JsonLoadThrowsWithEdgeContext)
 {
   using namespace edge_types::json_load;
-  NodeObject::register_type<A>();
-  NodeObject::register_type<U>();
-  const std::string name = "edge_types_json_load";
+  coral::register_constructor<A>();
+  coral::register_constructor<U>();
+  const std::string name          = "edge_types_json_load";
   const auto        consumer_type = register_consumer<A>(name)->hash();
 
   json j;
@@ -209,9 +209,9 @@ namespace edge_types::two_bad_edges
 TEST(EdgeTypes, JsonLoadReportsAllBadEdges)
 {
   using namespace edge_types::two_bad_edges;
-  NodeObject::register_type<A>();
-  NodeObject::register_type<U>();
-  const std::string name = "edge_types_two_bad_edges";
+  coral::register_constructor<A>();
+  coral::register_constructor<U>();
+  const std::string name          = "edge_types_two_bad_edges";
   const auto        consumer_type = register_consumer<A>(name)->hash();
 
   json j;
@@ -262,7 +262,7 @@ namespace edge_types::cycle
 TEST(EdgeTypes, CycleThrows)
 {
   using namespace edge_types::cycle;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
 
   Network    net;
   const auto x = add_consumer<A>(net, "edge_types_cycle");
@@ -300,7 +300,7 @@ namespace edge_types::input_connection
 TEST(EdgeTypes, GetInputConnection)
 {
   using namespace edge_types::input_connection;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
 
   Network    net;
   const auto src1 = net.add_node(make_node<A>());
@@ -336,7 +336,7 @@ namespace edge_types::unbound
 TEST(EdgeTypes, InputUnboundBeforeRun)
 {
   using namespace edge_types::unbound;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
 
   Network    net;
   const auto src = net.add_node(make_node<A>());
@@ -361,7 +361,7 @@ namespace edge_types::structural
 TEST(EdgeTypes, StructuralErrorsNotStored)
 {
   using namespace edge_types::structural;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
 
   Network    net;
   const auto src = net.add_node(make_node<A>());
@@ -387,7 +387,7 @@ namespace edge_types::bind_inputs
 TEST(EdgeTypes, BindInputsDerivedToBase)
 {
   using namespace edge_types::bind_inputs;
-  NodeObject::register_type<B>();
+  coral::register_constructor<B>();
   NodeObject::register_base<B, A>();
   const std::string name = "edge_types_bind_base";
 
@@ -399,7 +399,7 @@ TEST(EdgeTypes, BindInputsDerivedToBase)
 TEST(EdgeTypes, BindInputsUnrelatedThrows)
 {
   using namespace edge_types::bind_inputs;
-  NodeObject::register_type<U>();
+  coral::register_constructor<U>();
   NodeObject::register_base<B, A>();
   const std::string name = "edge_types_bind_inputs";
 
@@ -422,7 +422,7 @@ namespace edge_types::late_base
 TEST(EdgeTypes, RegisterBaseAfterNodeCreation)
 {
   using namespace edge_types::late_base;
-  NodeObject::register_type<B>();
+  coral::register_constructor<B>();
   NodeObject::register_abstract_type<A>();
 
   Network    net;
@@ -455,7 +455,7 @@ namespace edge_types::multiple_bases
 TEST(EdgeTypes, MultipleBases)
 {
   using namespace edge_types::multiple_bases;
-  NodeObject::register_type<A>();
+  coral::register_constructor<A>();
   NodeObject::register_base<A, B1>();
   NodeObject::register_base<A, B2>();
 
@@ -483,7 +483,7 @@ namespace edge_types::chain_derived_first
 TEST(EdgeTypes, ChainRegisteredDerivedFirst)
 {
   using namespace edge_types::chain_derived_first;
-  NodeObject::register_type<C>();
+  coral::register_constructor<C>();
   NodeObject::register_base<C, B>();
   NodeObject::register_base<B, A>();
 
@@ -509,8 +509,8 @@ namespace edge_types::siblings
 TEST(EdgeTypes, SiblingThrows)
 {
   using namespace edge_types::siblings;
-  NodeObject::register_type<T1>();
-  NodeObject::register_type<T2>();
+  coral::register_constructor<T1>();
+  coral::register_constructor<T2>();
   NodeObject::register_base<T1, B>();
   NodeObject::register_base<T2, B>();
 
@@ -544,7 +544,7 @@ namespace edge_types::virtual_diamond
 TEST(EdgeTypes, VirtualDiamondRuns)
 {
   using namespace edge_types::virtual_diamond;
-  NodeObject::register_type<D>();
+  coral::register_constructor<D>();
   NodeObject::register_base<B1, A>();
   NodeObject::register_base<B2, A>();
   NodeObject::register_base<D, B1>();
@@ -605,12 +605,11 @@ namespace edge_types::passthrough
   {
     NodeObject::clear_registry();
     NodeObject::register_elementary_type<int>();
-    NodeObject::register_type<Derived>();
+    coral::register_constructor<Derived>();
     NodeObject::register_base<Derived, Base>();
-    NodeObject::register_function(setup, {"edge_types_pt_setup", "obj"});
-    NodeObject::register_function(increment,
-                                  {"edge_types_pt_increment", "obj"});
-    NodeObject::register_function(consume, {"edge_types_pt_consume", "obj"});
+    coral::register_function("edge_types_pt_setup", setup).input("obj");
+    coral::register_function("edge_types_pt_increment", increment).input("obj");
+    coral::register_function("edge_types_pt_consume", consume).input("obj");
   }
 
   // Graph above as JSON. Edge keys are compared as strings, so "10" (e_down)
@@ -718,7 +717,7 @@ TEST(EdgeTypes, PassThroughChainUpstreamEdgesFirst)
   using namespace edge_types::passthrough;
   register_all();
   Network    net;
-  const auto d = net.add_node(make_node<Derived>());
+  const auto d  = net.add_node(make_node<Derived>());
   const auto i1 = net.add_node(make_node("edge_types_pt_increment"));
   const auto i2 = net.add_node(make_node("edge_types_pt_increment"));
   const auto i3 = net.add_node(make_node("edge_types_pt_increment"));
@@ -736,7 +735,7 @@ TEST(EdgeTypes, PassThroughChainDownstreamEdgesFirst)
   using namespace edge_types::passthrough;
   register_all();
   Network    net;
-  const auto d = net.add_node(make_node<Derived>());
+  const auto d  = net.add_node(make_node<Derived>());
   const auto i1 = net.add_node(make_node("edge_types_pt_increment"));
   const auto i2 = net.add_node(make_node("edge_types_pt_increment"));
   const auto i3 = net.add_node(make_node("edge_types_pt_increment"));
