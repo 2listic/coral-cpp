@@ -14,6 +14,7 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
@@ -397,7 +398,8 @@ namespace coral
     pass_through = 0x003,
 
     /**
-     * Special connection to indicate that this input/output is the node itself
+     * Legacy marker for an object's own output. A port named "self" may
+     * also be the ordinary result slot of a free function.
      */
     self = 0x006,
   };
@@ -560,6 +562,40 @@ namespace coral
     /** \endcond */
   } // namespace detail
 
+  /**
+   * A port of a native operation, in the order used by its input or output
+   * edges. The ID is unique within one direction. The display name may be
+   * shared by several ports. Only an object's own output has argument -1.
+   */
+  struct PortDescriptor
+  {
+    /** Persistent key within this direction. */
+    std::string id;
+    /** Human-readable label, which need not be unique. */
+    std::string name;
+    /** Registered type of the value. */
+    std::string type;
+    /** Address in the native argument table, or -1 for the object itself. */
+    int argument = -1;
+    /** Transitive base types of the produced value. */
+    std::vector<std::string> bases;
+    /** Input ordinal sharing this output's storage, if any. */
+    std::optional<unsigned int> passthrough_input;
+  };
+
+  /** The resolved native interface. Configuration inputs such as a
+   * literal's value are materialized by the service before execution.
+   */
+  struct NodeDescriptor
+  {
+    /** Native registry key. */
+    std::string type;
+    /** Required parameters in incoming edge order. */
+    std::vector<PortDescriptor> inputs;
+    /** Results and aliases in outgoing edge order. */
+    std::vector<PortDescriptor> outputs;
+  };
+
   /** Optional registry metadata for a function or method operation. */
   struct RegistryMetadata
   {
@@ -587,6 +623,12 @@ namespace coral
     std::string class_name;
     /** Canonical logical method name for method-like registrations. */
     std::string method_name;
+    /** ID for an implicitly named function result. Empty preserves "self". */
+    std::string output_name;
+    /** Optional display labels keyed by the original argument or result ID.
+     * Renaming a label leaves the persisted ID and invocation order unchanged.
+     */
+    std::map<std::string, std::string> port_labels;
   };
 
   using FunctionMetadata = RegistryMetadata;
@@ -596,6 +638,19 @@ namespace coral
   set_registry_metadata(detail::NodeObjectInitializer &initializer,
                         const RegistryMetadata        &metadata)
   {
+    for (const auto &[id, label] : metadata.port_labels)
+      {
+        bool found = false;
+        for (auto &arg : initializer.json_serializer.at("arguments"))
+          if (!arg.contains("port_id") && arg.at("name") == id)
+            {
+              arg["port_id"] = id;
+              arg["name"]    = label;
+              found          = true;
+            }
+        if (!found || id.empty() || label.empty())
+          throw std::invalid_argument("Invalid label for port '" + id + "'.");
+      }
     if (!metadata.operation.empty())
       initializer.json_serializer["operation"] = metadata.operation;
     if (!metadata.display_name.empty())
@@ -734,6 +789,15 @@ namespace coral
      */
     static auto
     get_registry() -> json;
+
+    /** Inspect this instance, including any nested network bindings.
+     * The reference is valid until the interface is replaced.
+     */
+    const NodeDescriptor &
+    descriptor() const
+    {
+      return ports;
+    }
 
     /** Release registered plugin callbacks before unloading the backend. */
     static void
@@ -975,20 +1039,9 @@ namespace coral
     using ConstMethodPtr = ReturnType (T::*)(Args...) const;
 
     /**
-     * Register a non-const method of a class. This node will have as
-     * arguments the object of the class, possibly the output argument, and
-     * the arguments of the method.
-     *
-     * The method can be void or return a value, and can have any number of
-     * arguments.
-     *
-     * The first argument of the method is the object of the class, and the
-     * @p arg_names must reflect this, i.e.,
-     * @p arg_names[0] is the name by which we store this function name in the
-     * json serializer,  @p arg_names[1] is the name of the class
-     * @p arg_names[2] must be the (optional) name we give to
-     * the output argument, and the rest of the arguments are the names of the
-     * arguments of the method.
+     * Register a mutating member function. Supply the operation and receiver
+     * names, the result name for a non-void method, then the parameter names.
+     * The receiver is passed through. Its identity survives the call.
      */
     template <typename T, typename ReturnType, typename... Args>
     static void
@@ -996,98 +1049,14 @@ namespace coral
                     std::vector<std::string>          arg_names,
                     RegistryMetadata                  metadata = {})
     {
-      using ThisMethod              = MethodPtr<T, ReturnType, Args...>;
-      constexpr bool return_is_void = std::is_same_v<ReturnType, void>;
-      auto           method_name    = arg_names[0];
-      arg_names.erase(arg_names.begin());
-
-      if constexpr (return_is_void)
-        {
-          auto &initializer =
-            register_json_header<ThisMethod, T &, Args...>(arg_names,
-                                                           method_name);
-          initializer.json_serializer["node_type"] = "void_method";
-          initializer.node_type                    = NodeType::void_method;
-          set_registry_metadata(initializer, metadata);
-          set_method_identity(initializer, method_name);
-
-          // Add the method to the initializer
-          initializer.executor =
-            [ptr, &initializer, method_name](const NodeObjectPtr &,
-                                             std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != 1 + sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-            auto &obj = args[0]->get<T>();
-            args.erase(args.begin()); // remove the first element
-
-            auto tuple = detail::cast_args<Args...>(args);
-            slog_debug("%s: %s",
-                       method_name.c_str(),
-                       initializer.type_name.c_str());
-            std::apply(
-              [&obj, ptr](auto &&...unpackedArgs) {
-                (obj.*ptr)(*unpackedArgs...);
-              },
-              tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
-        }
-      else
-        {
-          register_output_type<ReturnType>();
-          auto &initializer =
-            register_json_header<ThisMethod, T &, ReturnType &, Args...>(
-              arg_names, method_name);
-          initializer.json_serializer["node_type"] = "method";
-          initializer.node_type                    = NodeType::method;
-          set_registry_metadata(initializer, metadata);
-          set_method_identity(initializer, method_name);
-          const bool output_is_elementary =
-            is_registered_elementary_type<ReturnType>();
-          if (output_is_elementary)
-            set_output_only(initializer, 1);
-
-          // Add to the initializer the emtpy executor.
-          initializer.executor =
-            [ptr, &initializer, method_name, output_is_elementary](
-              const NodeObjectPtr &, std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != 2 + sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-            auto &obj = args[0]->get<T>();
-            if (output_is_elementary && !args[1]->ready())
-              (*args[1])();
-            auto &ret = args[1]->get<ReturnType>();
-
-            // Create a copy of args without the first two elements for function
-            // execution
-            std::vector<NodeObjectPtr> function_args(args.begin() + 2,
-                                                     args.end());
-
-            slog_debug("%s: %s",
-                       method_name.c_str(),
-                       initializer.type_name.c_str());
-            auto tuple = detail::cast_args<Args...>(function_args);
-            ret        = std::apply(
-              [&obj, ptr](auto &&...unpackedArgs) {
-                return (obj.*ptr)(*unpackedArgs...);
-              },
-              tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
-        }
+      register_member<T &, ReturnType, Args...>(ptr,
+                                                std::move(arg_names),
+                                                metadata);
     }
 
     /**
-     * Register a method whose graph receiver is a shared pointer to its
-     * owning object.
-     *
-     * The receiver is serialized as std::shared_ptr<T> and is invoked by
-     * dereferencing the handle before calling the member function. This is
-     * the method form to use when a constructor returns a shared pointer.
+     * Like register_method(), with a std::shared_ptr<T> receiver. The
+     * handle must own an object when the method runs.
      */
     template <typename T, typename ReturnType, typename... Args>
     static void
@@ -1095,201 +1064,28 @@ namespace coral
                            std::vector<std::string>          arg_names,
                            RegistryMetadata                  metadata = {})
     {
-      using ThisMethod              = MethodPtr<T, ReturnType, Args...>;
-      constexpr bool return_is_void = std::is_same_v<ReturnType, void>;
-      auto           method_name    = arg_names[0];
-      arg_names.erase(arg_names.begin());
-
-      if constexpr (return_is_void)
-        {
-          auto &initializer =
-            register_json_header<ThisMethod, std::shared_ptr<T> &, Args...>(
-              arg_names, method_name);
-          initializer.json_serializer["node_type"] = "void_method";
-          initializer.node_type                    = NodeType::void_method;
-          set_registry_metadata(initializer, metadata);
-          set_method_identity(initializer, method_name);
-
-          initializer.executor =
-            [ptr, &initializer, method_name](const NodeObjectPtr &,
-                                             std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != 1 + sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-            auto &handle = args[0]->get<std::shared_ptr<T>>();
-            if (!handle)
-              throw std::runtime_error(
-                "Cannot invoke a method on a null handle.");
-            args.erase(args.begin());
-
-            auto tuple = detail::cast_args<Args...>(args);
-            slog_debug("%s: %s",
-                       method_name.c_str(),
-                       initializer.type_name.c_str());
-            std::apply(
-              [&handle, ptr](auto &&...unpackedArgs) {
-                ((*handle).*ptr)(*unpackedArgs...);
-              },
-              tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
-        }
-      else
-        {
-          register_output_type<ReturnType>();
-          auto &initializer =
-            register_json_header<ThisMethod,
-                                 std::shared_ptr<T> &,
-                                 ReturnType &,
-                                 Args...>(arg_names, method_name);
-          initializer.json_serializer["node_type"] = "method";
-          initializer.node_type                    = NodeType::method;
-          set_registry_metadata(initializer, metadata);
-          set_method_identity(initializer, method_name);
-          const bool output_is_elementary =
-            is_registered_elementary_type<ReturnType>();
-          if (output_is_elementary)
-            set_output_only(initializer, 1);
-
-          initializer.executor =
-            [ptr, &initializer, method_name, output_is_elementary](
-              const NodeObjectPtr &, std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != 2 + sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-            auto &handle = args[0]->get<std::shared_ptr<T>>();
-            if (!handle)
-              throw std::runtime_error(
-                "Cannot invoke a method on a null handle.");
-            if (output_is_elementary && !args[1]->ready())
-              (*args[1])();
-            auto &ret = args[1]->get<ReturnType>();
-
-            std::vector<NodeObjectPtr> function_args(args.begin() + 2,
-                                                     args.end());
-            slog_debug("%s: %s",
-                       method_name.c_str(),
-                       initializer.type_name.c_str());
-            auto tuple = detail::cast_args<Args...>(function_args);
-            ret        = std::apply(
-              [&handle, ptr](auto &&...unpackedArgs) {
-                return ((*handle).*ptr)(*unpackedArgs...);
-              },
-              tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
-        }
+      register_member<std::shared_ptr<T> &, ReturnType, Args...>(
+        ptr, std::move(arg_names), metadata);
     }
 
-    /**
-     * Register a const method of a class. This node will have as arguments
-     * the object of the class, possibly the output argument, and the
-     * arguments of the method.
-     *
-     * The method can be void or return a value, and can have any number of
-     * arguments, but it must be a const method of the class.
-     *
-     * The first argument of the method is the object of the class, and the
-     * @p arg_names must reflect this, i.e.,
-     * @p arg_names[0] is the name by which we store this function name in the
-     * json serializer, @p arg_names[1] must be the (optional) name we give to
-     * the output argument, and the rest of the arguments are the names of the
-     * arguments of the method.
-     */
+    /** Register a const method. Its receiver is an input only. */
     template <typename T, typename ReturnType, typename... Args>
     static void
     register_method(ConstMethodPtr<T, ReturnType, Args...> ptr,
                     std::vector<std::string>               arg_names,
                     RegistryMetadata                       metadata = {})
     {
-      using ThisMethod              = ConstMethodPtr<T, ReturnType, Args...>;
-      constexpr bool return_is_void = std::is_same_v<ReturnType, void>;
-      auto           method_name    = arg_names[0];
-      arg_names.erase(arg_names.begin());
-
-      if constexpr (return_is_void)
-        {
-          auto &initializer =
-            register_json_header<ThisMethod, const T &, Args...>(arg_names,
-                                                                 method_name);
-          initializer.json_serializer["node_type"] = "void_const_method";
-          initializer.node_type = NodeType::void_const_method;
-          set_registry_metadata(initializer, metadata);
-          set_method_identity(initializer, method_name);
-
-          // Add the method to the initializer
-          initializer.executor =
-            [ptr, &initializer, method_name](const NodeObjectPtr &,
-                                             std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != 1 + sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-            auto &obj = args[0]->get<T>();
-            args.erase(args.begin()); // remove the first element
-
-            auto tuple = detail::cast_args<Args...>(args);
-            slog_debug("method: %s", initializer.type_name.c_str());
-            std::apply(
-              [&obj, ptr](auto &&...unpackedArgs) {
-                (obj.*ptr)(*unpackedArgs...);
-              },
-              tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
-        }
-      else
-        {
-          register_output_type<ReturnType>();
-          auto &initializer =
-            register_json_header<ThisMethod, const T &, ReturnType &, Args...>(
-              arg_names, method_name);
-          initializer.json_serializer["node_type"] = "const_method";
-          initializer.node_type                    = NodeType::const_method;
-          set_registry_metadata(initializer, metadata);
-          set_method_identity(initializer, method_name);
-          const bool output_is_elementary =
-            is_registered_elementary_type<ReturnType>();
-          if (output_is_elementary)
-            set_output_only(initializer, 1);
-
-          // Add to the initializer the emtpy executor.
-          initializer.executor =
-            [ptr, &initializer, method_name, output_is_elementary](
-              const NodeObjectPtr &, std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != 2 + sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-            auto &obj = args[0]->get<T>();
-            if (output_is_elementary && !args[1]->ready())
-              (*args[1])();
-            auto &ret = args[1]->get<ReturnType>();
-            args.erase(args.begin()); // remove the class
-            args.erase(args.begin()); // remove the return type
-            slog_debug("method: %s", initializer.type_name.c_str());
-            auto tuple = detail::cast_args<Args...>(args);
-            ret        = std::apply(
-              [&obj, ptr](auto &&...unpackedArgs) {
-                (obj.*ptr)(*unpackedArgs...);
-              },
-              tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
-        }
+      register_member<const T &, ReturnType, Args...>(ptr,
+                                                      std::move(arg_names),
+                                                      metadata);
     }
 
     /**
-     * Register a free function.
-     *
-     * Void functions use all entries after the operation name as inputs.
-     * Non-void functions may use the same historical
-     * {operation, output, input...} form, or the output-only
-     * {operation, input...} form.  The latter exposes the returned object as
-     * the function node's self output and does not create a dummy output node.
-     * When metadata.operation is set, arg_names contains only input names.
+     * Register a free function. Use {operation, result, input...} to name
+     * the returned value or {operation, input...} to keep the legacy port
+     * ID "self". With metadata.operation, supply just the input names and
+     * optionally set metadata.output_name. Every value is constructed in
+     * its own output slot. Only mutable references are passed through.
      */
     template <typename ReturnType, typename... Args>
     static void
@@ -1297,143 +1093,42 @@ namespace coral
                       std::vector<std::string>           arg_names,
                       RegistryMetadata                   metadata = {})
     {
-      using ThisMethod              = decltype(ptr);
-      constexpr bool return_is_void = std::is_same_v<ReturnType, void>;
-      if (arg_names.empty())
-        throw std::runtime_error("You must provide at least the name of the "
-                                 "function as the first argument.");
+      if (metadata.operation.empty() && arg_names.empty())
+        throw std::runtime_error("Missing function name.");
 
-      const bool has_metadata =
-        !metadata.operation.empty() || !metadata.display_name.empty();
       const auto operation =
         metadata.operation.empty() ? arg_names.front() : metadata.operation;
-      const auto registry_key =
-        detail::function_registry_key<ThisMethod>(operation);
-
-      // The historical form is {operation, output, input...}.  The
-      // output-only form is {operation, input...}, or just {input...} when
-      // metadata.operation supplies the operation name.
-      const auto n_inputs = sizeof...(Args);
-      if (has_metadata && arg_names.size() == n_inputs + 1)
-        arg_names.erase(arg_names.begin());
-      else if (!has_metadata)
+      const auto key = detail::function_registry_key<decltype(ptr)>(operation);
+      if (metadata.operation.empty() || arg_names.size() == sizeof...(Args) + 1)
         arg_names.erase(arg_names.begin());
 
-      const bool has_legacy_output_name =
-        !has_metadata && arg_names.size() == n_inputs + 1;
-      const bool self_output =
-        !return_is_void && (has_metadata || !has_legacy_output_name ||
-                            !std::is_default_constructible_v<ReturnType>);
-
-      if (self_output && has_legacy_output_name)
-        arg_names.erase(arg_names.begin());
-
-      const auto set_metadata =
-        [&](detail::NodeObjectInitializer &initializer) {
-          set_registry_metadata(initializer, metadata);
-        };
-
-      const auto expected_arguments =
-        (!return_is_void && !self_output) ? n_inputs + 1 : n_inputs;
-      if (arg_names.size() != expected_arguments)
-        throw std::runtime_error("Wrong number of arguments for function '" +
-                                 operation + "'.");
-
-      if constexpr (return_is_void)
+      if constexpr (std::is_void_v<ReturnType>)
         {
-          auto &initializer =
-            register_json_header<ThisMethod, Args...>(arg_names, registry_key);
-          initializer.json_serializer["node_type"] = "void_function";
-          initializer.node_type                    = NodeType::void_function;
-          set_metadata(initializer);
-          set_method_identity(initializer, operation);
-
-          initializer.executor =
-            [ptr, &initializer, operation](const NodeObjectPtr &,
-                                           std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-
-            auto tuple = detail::cast_args<Args...>(args);
-            slog_debug("void function: %s [%s]",
-                       operation.c_str(),
-                       initializer.type_name.c_str());
-            std::apply([ptr](auto &&...unpackedArgs) { ptr(*unpackedArgs...); },
-                       tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
-        }
-      else if (self_output)
-        {
-          auto &initializer =
-            register_json_header<ThisMethod, Args...>(arg_names, registry_key);
-          initializer.json_serializer["node_type"] = "function";
-          initializer.node_type                    = NodeType::function;
-          initializer.json_serializer["outputs"].push_back(-1);
-          initializer.json_serializer["output_type"] =
-            detail::hash<ReturnType>();
-          set_metadata(initializer);
-          set_method_identity(initializer, operation);
-
-          initializer.executor =
-            [ptr, &initializer, operation](const NodeObjectPtr &,
-                                           std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-
-            auto tuple = detail::cast_args<Args...>(args);
-            slog_debug("non-void function: %s [%s]",
-                       operation.c_str(),
-                       initializer.type_name.c_str());
-            return std::apply(
-              [ptr](auto &&...unpackedArgs) {
-                return std::make_shared<entt::meta_any>(
-                  std::make_shared<ReturnType>(ptr(*unpackedArgs...)));
-              },
-              tuple);
-          };
+          auto &init =
+            register_json_header<decltype(ptr), Args...>(arg_names, key);
+          set_executor<ReturnType, Args...>(
+            init, ptr, NodeType::void_function, operation, metadata);
         }
       else
         {
+          // A legacy implicit result followed the mutable arguments in the
+          // output list. Preserve the ordinal used by saved native edges.
+          const bool implicit = arg_names.size() == sizeof...(Args);
+          if (implicit)
+            arg_names.insert(arg_names.begin(),
+                             metadata.output_name.empty() ?
+                               "self" :
+                               metadata.output_name);
           register_output_type<ReturnType>();
-          // Treat output sepearately, as it is the first argument
-          auto &initializer =
-            register_json_header<ThisMethod, ReturnType &, Args...>(
-              arg_names, registry_key);
-          initializer.json_serializer["node_type"] = "function";
-          initializer.node_type                    = NodeType::function;
-          set_metadata(initializer);
-          set_method_identity(initializer, operation);
-          const bool output_is_elementary =
-            is_registered_elementary_type<ReturnType>();
-          if (output_is_elementary)
-            set_output_only(initializer, 0);
-
-          // Add the method to the initializer
-          initializer.executor =
-            [ptr, &initializer, operation, output_is_elementary](
-              const NodeObjectPtr &, std::vector<NodeObjectPtr> args)
-            -> std::shared_ptr<entt::meta_any> {
-            if (args.size() != 1 + sizeof...(Args))
-              throw std::runtime_error("Wrong number of arguments.");
-            if (output_is_elementary && !args[0]->ready())
-              (*args[0])();
-            auto &ret = args[0]->get<ReturnType>();
-            args.erase(args.begin()); // remove the first element
-
-            auto tuple = detail::cast_args<Args...>(args);
-            slog_debug("non-void function: %s [%s]",
-                       operation.c_str(),
-                       initializer.type_name.c_str());
-            ret = std::apply(
-              [ptr](auto &&...unpackedArgs) { return ptr(*unpackedArgs...); },
-              tuple);
-            return std::make_shared<entt::meta_any>(
-              std::make_shared<ThisMethod>(ptr));
-          };
+          auto &init =
+            register_json_header<decltype(ptr), ReturnType, Args...>(arg_names,
+                                                                     key);
+          set_output_only(init, 0);
+          auto &outputs = init.json_serializer["outputs"];
+          if (!implicit)
+            std::rotate(outputs.begin(), outputs.end() - 1, outputs.end());
+          set_executor<ReturnType, Args...>(
+            init, ptr, NodeType::function, operation, metadata);
         }
     }
 
@@ -1646,15 +1341,8 @@ namespace coral
     is_passthrough_output(const unsigned int index) const;
 
     /**
-     * Find the input index that maps to a given argument index.
-     */
-    unsigned int
-    input_index_for_argument(const int argument_index) const;
-
-    /**
-     * Return "Input <i> '<name>' of '<hash>' expects '<expected>', got
-     * '<value hash>'." if @p value cannot feed input @p index, std::nullopt
-     * otherwise. @p index must be a valid input that is not 'self'.
+     * Return a diagnostic naming the port, node and both types when
+     * @p value cannot feed input @p index. Return std::nullopt otherwise.
      */
     std::optional<std::string>
     input_type_mismatch(const unsigned int index,
@@ -1707,9 +1395,118 @@ namespace coral
       const std::shared_ptr<entt::meta_any> &)>
       network_interface_builder;
 
+    // std::invoke accepts both object and shared-pointer receivers. Keep
+    // the receiver at argument zero and the method result at argument one.
+    template <typename Receiver,
+              typename Result,
+              typename... Args,
+              typename Method>
+    static void
+    register_member(Method                   ptr,
+                    std::vector<std::string> names,
+                    const RegistryMetadata  &metadata)
+    {
+      if (names.empty())
+        throw std::runtime_error("Missing method name.");
+      const auto name = names.front();
+      names.erase(names.begin());
+      constexpr bool read_only =
+        std::is_const_v<std::remove_reference_t<Receiver>>;
+      if constexpr (std::is_void_v<Result>)
+        {
+          auto &init =
+            register_json_header<Method, Receiver, Args...>(names, name);
+          set_executor<Result, Receiver, Args...>(
+            init,
+            ptr,
+            read_only ? NodeType::void_const_method : NodeType::void_method,
+            name,
+            metadata);
+        }
+      else
+        {
+          register_output_type<Result>();
+          auto &init =
+            register_json_header<Method, Receiver, Result &, Args...>(names,
+                                                                      name);
+          set_output_only(init, 1);
+          set_executor<Result, Receiver, Args...>(init,
+                                                  ptr,
+                                                  read_only ?
+                                                    NodeType::const_method :
+                                                    NodeType::method,
+                                                  name,
+                                                  metadata);
+        }
+    }
+
     template <typename T>
-    static bool
-    is_registered_elementary_type();
+    static void
+    check_receiver(const T &)
+    {}
+
+    template <typename T>
+    static void
+    check_receiver(const std::shared_ptr<T> &handle)
+    {
+      if (!handle)
+        throw std::runtime_error("Cannot invoke a method on a null handle.");
+    }
+
+    /** Invoke a function or method using only its actual C++ arguments.
+     * Direct construction from the returned prvalue supports immobile types.
+     * The slot is shared with any consumer already bound to this output.
+     */
+    template <typename Result, typename... Args, typename Callable>
+    static void
+    set_executor(detail::NodeObjectInitializer &init,
+                 Callable                       ptr,
+                 NodeType                       kind,
+                 const std::string             &name,
+                 const RegistryMetadata        &metadata)
+    {
+      static_assert(!std::is_reference_v<Result>,
+                    "Wrap reference returns in an explicitly owned handle.");
+      init.node_type                    = kind;
+      init.json_serializer["node_type"] = magic_enum::enum_name(kind);
+      set_registry_metadata(init, metadata);
+      set_method_identity(init, name);
+      std::string result_type;
+      if constexpr (!std::is_void_v<Result>)
+        result_type = detail::hash<Result>();
+      init.executor = [ptr, result_type](const NodeObjectPtr       &node,
+                                         std::vector<NodeObjectPtr> args) {
+        constexpr bool member = std::is_member_function_pointer_v<Callable>;
+        constexpr unsigned int slot = member ? 1 : 0;
+        NodeObjectPtr          result;
+        if constexpr (!std::is_void_v<Result>)
+          {
+            result = args.at(slot);
+            if (!result || result == node || result->hash() != result_type)
+              throw std::runtime_error("Invalid result slot.");
+            args.erase(args.begin() + slot);
+          }
+        auto values = detail::cast_args<Args...>(args);
+        if constexpr (member)
+          check_receiver(*std::get<0>(values));
+        std::apply(
+          [&](auto &...values) {
+            if constexpr (std::is_void_v<Result>)
+              std::invoke(ptr, *values...);
+            else
+              {
+                using Value = std::remove_cv_t<Result>;
+                auto value  = std::shared_ptr<Value>(
+                  new Value(std::invoke(ptr, *values...)));
+                result->object =
+                  std::make_shared<entt::meta_any>(std::move(value));
+              }
+          },
+          values);
+        return std::make_shared<entt::meta_any>(
+          std::make_shared<Callable>(ptr));
+      };
+    }
 
     /**
      * Mark an argument as output-only in the JSON metadata.
@@ -1718,28 +1515,11 @@ namespace coral
     set_output_only(detail::NodeObjectInitializer &initializer,
                     unsigned int                   arg_index);
 
-    /**
-     * Input indices mapping to arguments.
-     */
-    std::vector<int> input_indices;
+    /** Resolve slot indices once and use them throughout execution. */
+    NodeDescriptor ports;
 
-    /**
-     * Output indices mapping to arguments. If the content is -1, then we
-     * return the object itself.
-     */
-    std::vector<int> output_indices;
-
-    /**
-     * Initialize input index mappings from JSON metadata.
-     */
-    void
-    initialize_inputs();
-
-    /**
-     * Initialize output index mappings from JSON metadata.
-     */
-    void
-    initialize_outputs();
+    static NodeDescriptor
+    describe(const json &definition);
 
     /**
      * Initialize argument list and connection types from JSON metadata.
@@ -1794,8 +1574,6 @@ namespace coral
           std::string(typeid(T).name()) + ">(...) functions.");
       }
     initialize_arguments();
-    initialize_inputs();
-    initialize_outputs();
     setup_network_if_needed();
   }
 
@@ -2091,6 +1869,8 @@ namespace coral
   {
     if (!ready())
       throw std::runtime_error("Object is not ready.");
+    if (initializer.node_type == NodeType::function)
+      return arguments.front()->get_shared<T>();
     using type = std::remove_cv_t<std::remove_reference_t<T>>;
     std::shared_ptr<type> ptr;
 
@@ -2158,6 +1938,8 @@ namespace coral
   {
     if (!ready())
       throw std::runtime_error("Object is not ready.");
+    if (initializer.node_type == NodeType::function)
+      return arguments.front()->get_shared<T>();
     using type = std::remove_cv_t<std::remove_reference_t<T>>;
     std::shared_ptr<const type> ptr;
     if (output_hash() != detail::hash<type>())
@@ -2229,17 +2011,6 @@ namespace coral
   }
 
 
-
-  template <typename T>
-  inline bool
-  NodeObject::is_registered_elementary_type()
-  {
-    using PlainType     = std::remove_cv_t<std::remove_reference_t<T>>;
-    const auto hash_str = detail::hash<PlainType>();
-    const auto it       = initializers.find(hash_str);
-    return (it != initializers.end()) &&
-           (it->second.node_type == NodeType::elementary_constructor);
-  }
 
   namespace detail
   {

@@ -47,9 +47,9 @@ type, which defines its behavior and role within the graph.
   - **Function Nodes**: These nodes execute a free function, using their
     inputs as arguments and producing outputs.
 
-- **Lazy Evaluation**: Nodes are executed only when their outputs are
-  explicitly required by other nodes or the user. This ensures that
-  computations are performed efficiently and only when necessary.
+- **Execution order**. The network checks its inputs and schedules the
+  graph according to its dependencies. Sinks can perform work even if they
+  produce no outputs.
 
 - **Input and Output Management**: Each node manages its inputs and outputs
   through a type-safe system. Inputs are connected to other nodes' outputs,
@@ -103,18 +103,15 @@ The `NodeObject` class is the central component of CORAL. Each NodeObject:
 
 ### Connections and Networks
 
-Nodes are connected through a system of typed inputs and outputs:
+See [Plugin ports and Coral v1](doc/ports.md) for a complete example
+including an installed SDK plugin, native network composition, migration
+and a workflow built through MCP.
 
-- **ConnectionType::input**: Read-only parameters
-- **ConnectionType::output**: Write-only results
-- **ConnectionType::pass_through**: Parameters that are both read and
-  modified
-- **ConnectionType::self**: The node itself can be used as input and is
-  returned as an output
-
-The `Network` class manages collections of nodes and their connections,
-allowing for the construction and execution of complex computational
-workflows.
+An input supplies a parameter. An output owns a result. A pass-through
+exposes the same mutable object on both sides. A constructor exposes its
+own object as `self`. A free function can also publish the ID `self` for
+a result stored in a separate typed slot. Use `NodeObject::descriptor()`
+to inspect each direction in native edge order.
 
 ## Type Registration System
 

@@ -149,7 +149,7 @@ TEST(NodeObject, FunctionRegistration)
   NodeObjectPtr obj = coral::make_method_node("my_function", my_function);
 
   // Check number of inputs and outputs
-  ASSERT_EQ(obj->n_inputs(), 3);
+  ASSERT_EQ(obj->n_inputs(), 2);
   ASSERT_EQ(obj->n_outputs(), 1);
 
   // Check output type
@@ -209,11 +209,11 @@ TEST(NodeObject, NonDefaultFunctionOutputAndOverloads)
   auto space_2 = make_method_node("Finite element space", make_space_2);
 
   ASSERT_NE(space_1->hash(), space_2->hash());
-  ASSERT_EQ(space_1->n_arguments(), 1u);
+  ASSERT_EQ(space_1->n_arguments(), 2u);
   ASSERT_EQ(space_1->n_inputs(), 1u);
   ASSERT_EQ(space_1->n_outputs(), 1u);
-  ASSERT_EQ(space_1->get_output(0), space_1);
-  ASSERT_TRUE(space_1->is_output_bound(0));
+  ASSERT_NE(space_1->get_output(0), space_1);
+  ASSERT_FALSE(space_1->get_output(0)->ready());
 
   space_1->bind_input(0, make_node(2));
   (*space_1)();

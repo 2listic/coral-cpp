@@ -1,0 +1,144 @@
+// Exercise a newly built SDK plugin through the same stdio tools as an agent.
+// Resolve the MCP client from the platform's installed dependencies.
+const assert = require('node:assert/strict')
+const { test } = require('node:test')
+const { mkdtempSync, writeFileSync, rmSync } = require('node:fs')
+const { tmpdir } = require('node:os')
+const { join, resolve } = require('node:path')
+const { createRequire } = require('node:module')
+const { setTimeout: delay } = require('node:timers/promises')
+const root = resolve(process.env.CORAL_SOURCE)
+const platform = createRequire(join(root, 'package.json'))
+const { Client } = platform('@modelcontextprotocol/client')
+const { StdioClientTransport } = platform('@modelcontextprotocol/client/stdio')
+const { leaf } = platform('./test_files/conformance/capabilities.cjs')
+
+test(
+  'Discover, compose and run an external C++ plugin through MCP',
+  { timeout: 120000 },
+  async (t) => {
+    const home = mkdtempSync(join(tmpdir(), 'coral-plugin-'))
+    const profile = join(home, 'profile.json')
+    const client = new Client({ name: 'coral-plugin-test', version: '1' })
+    t.after(async () => {
+      await client.close()
+      rmSync(home, { recursive: true, force: true })
+    })
+    writeFileSync(
+      profile,
+      JSON.stringify({
+        backend: { id: 'orchestrator' },
+        configuration: {
+          runs_directory: leaf(join(home, 'records')),
+          Hosts: {
+            local: { workdir: leaf(home), rundir: leaf(join(home, 'runs')) },
+          },
+          Executables: {
+            Sample: {
+              node_id: leaf('Sample'),
+              target: leaf('local'),
+              binary: leaf(resolve(process.env.CORAL_CPP_BINARY)),
+              plugin: leaf(resolve(process.env.CORAL_CONTRACT_PLUGIN)),
+              plugin_id: leaf('contract'),
+            },
+          },
+        },
+      })
+    )
+    await client.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: [
+          join(root, 'dist-electron/tools/workflow-mcp/server.mjs'),
+          '--backend',
+          resolve(process.env.PYTHON),
+          '--backend-arg',
+          join(root, 'backend/orchestrator'),
+          '--configuration',
+          profile,
+        ],
+        env: {
+          ...process.env,
+          HOME: home,
+          XDG_CONFIG_HOME: home,
+          XDG_STATE_HOME: home,
+        },
+      })
+    )
+    async function call(name, args) {
+      const reply = await client.callTool({ name, arguments: args })
+      assert.ok(!reply.isError, JSON.stringify(reply.content))
+      return reply.structuredContent
+    }
+
+    const stage = 'orchestrator::Sample'
+    const { child_scope: scope } = await call('describe_node', { type: stage })
+    const { nodes } = await call('search_nodes', { scope })
+    assert.ok(
+      !nodes.some((n) => ['abstract', 'output_only'].includes(n.node_type))
+    )
+    const operation = (name) =>
+      nodes.find((n) => n.type.startsWith(name + '::')).type
+    const twice = operation('twice')
+    const check = operation('check')
+    const describe = async (type) =>
+      (await call('describe_node', { scope, type })).definition
+    const output = (await describe(twice)).outputs.self
+    assert.equal(output.name, 'Doubled measurement')
+    assert.ok(output.bases.includes((await describe(check)).inputs.value.type))
+
+    // The backend selects types by registry scope. Editing selects instances by path.
+    const path = ['stage']
+    let { document } = await call('add_workflow_node', {
+      type: stage,
+      id: 'stage',
+    })
+    for (const [type, id, value] of [
+      ['int', 'input', '21'],
+      ['int', 'fallback', '7'],
+      [twice, 'twice'],
+      [check, 'check'],
+    ]) {
+      const settings = value === undefined ? undefined : { value }
+      document = (
+        await call('add_workflow_node', { document, path, type, id, settings })
+      ).document
+    }
+    for (const [from, to, port] of [
+      ['input', 'fallback', 'value'],
+      ['fallback', 'twice', 'input'],
+      ['twice', 'check', 'value'],
+    ]) {
+      document = (
+        await call('connect_workflow_ports', {
+          document,
+          path,
+          source: { node: from, port: 'self' },
+          target: { node: to, port },
+        })
+      ).document
+    }
+    assert.equal(
+      (await call('validate_workflow', { document })).result.valid,
+      true
+    )
+    let { result } = await call('submit_workflow', {
+      document,
+      request_key: 'answer',
+    })
+    while (
+      !['succeeded', 'failed', 'cancelled'].includes(result.state) &&
+      !t.signal.aborted
+    ) {
+      await delay(250)
+      result = (await call('inspect_workflow_run', { run_id: result.run_id }))
+        .result
+    }
+    assert.equal(result.state, 'succeeded', JSON.stringify(result))
+    assert.ok(
+      Object.values(result.nodes).some(
+        (n) => n.node_path?.[1] === 'check' && n.state === 'succeeded'
+      )
+    )
+  }
+)

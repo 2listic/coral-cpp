@@ -676,7 +676,15 @@ main(int argc, char *argv[])
       slog_info("Wrote network graph to %s.", graph_path.c_str());
     }
 
-  network.run();
+  try
+    {
+      network.run();
+    }
+  catch (const std::exception &e)
+    {
+      slog_error("Execution failed: %s", e.what());
+      return EXIT_FAILURE;
+    }
   slog_info("Network run completed.");
 
   return EXIT_SUCCESS;

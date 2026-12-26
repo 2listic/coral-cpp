@@ -318,11 +318,12 @@ TEST(EdgeTypes, GetInputConnection)
   EXPECT_EQ(conn->target_id, dst);
   EXPECT_EQ(conn->target_input, 0);
 
-  // Several edges feeding one input: the highest id wins, as in run().
+  // Inspection stays deterministic while editing an invalid graph.
   net.add_connection(3, src2, dst, 0, 0);
   EXPECT_EQ(net.get_input_connection(dst, 0)->source_id, src1);
   net.add_connection(9, src2, dst, 0, 0);
   EXPECT_EQ(net.get_input_connection(dst, 0)->source_id, src2);
+  EXPECT_THROW(net.validate(), std::runtime_error);
 }
 
 // R2 e. Before run() an input fed by an edge is unbound; run() binds it (D12).

@@ -75,14 +75,8 @@ namespace coral
     using Interface = detail::NodeInterface;
 
   private:
-    struct DanglingPort
-    {
-      unsigned int   node_id        = 0;
-      int            argument_index = -1;
-      int            input_index    = -1;
-      int            output_index   = -1;
-      ConnectionType type           = ConnectionType::none;
-    };
+    using Endpoint        = std::pair<unsigned int, unsigned int>;
+    using ResolvedOutputs = std::map<Endpoint, NodeObjectPtr>;
 
     std::map<unsigned int, NodeObjectPtr> nodes;
     std::map<unsigned int, std::string>   nodes_name;
@@ -97,8 +91,10 @@ namespace coral
     void
     rebuild_taskflow();
 
+    /** Validate edges and propagate the concrete source through mutable
+     * references. */
     auto
-    get_arguments() const -> std::vector<DanglingPort>;
+    resolve_outputs() const -> ResolvedOutputs;
 
     auto
     connections_to_json() const -> nlohmann::json;
@@ -162,7 +158,7 @@ namespace coral
      *
      * Throws std::runtime_error, and does not store the edge, if the source or
      * target node is missing, the source output or target input is out of
-     * range, or the target input is 'self'.
+     * range, or the connection id already exists.
      */
     void
     add_connection(unsigned int id, const Connection &conn);
@@ -203,6 +199,11 @@ namespace coral
     [[nodiscard]] auto
     to_json() const -> nlohmann::json;
 
+    /**
+     * Validate the graph and require a ready value on every open input
+     * before scheduling any task. A parent network may supply these values
+     * with NodeObject::bind_input(). Unused outputs are always allowed.
+     */
     void
     run();
 
@@ -214,11 +215,12 @@ namespace coral
      * A pass-through output carries the object of the edge feeding its input,
      * whatever the order in which the edges were added.
      *
+     * Open inputs are allowed for composition. Multiple edges feeding one
+     * input, including a repeated edge, throw std::runtime_error.
      * Throws std::runtime_error if the graph has a cycle, naming the nodes on
      * or downstream of it; no type is checked then. Otherwise throws
-     * TypeMismatchException if any edge is incompatible, one line per bad
-     * edge: "Edge <id> (<source>[<output>] -> <target>[<input>]): Input <i>
-     * '<name>' of '<target type>' expects '<expected>', got '<actual>'."
+     * TypeMismatchException if any edge is incompatible. Each diagnostic
+     * identifies the edge, endpoints, expected type and actual type.
      */
     void
     validate() const;
@@ -247,7 +249,7 @@ namespace coral
     /**
      * Return the recorded edge feeding input @p input of node @p node_id, or
      * std::nullopt if there is none. If several edges feed it, return the one
-     * with the highest id: the one run() binds last.
+     * with the highest id for inspection. validate() rejects that graph.
      */
     auto
     get_input_connection(unsigned int node_id, unsigned int input) const
@@ -271,6 +273,11 @@ namespace coral
     NodeObjectPtr
     get_output(const unsigned int index);
 
+    /**
+     * Expose unconnected ports in get_inputs() and get_outputs() order.
+     * Each endpoint is identified by its child id and local port id. An
+     * exposed mutable reference uses one argument in both directions.
+     */
     auto
     build_interface() const -> Interface;
 
