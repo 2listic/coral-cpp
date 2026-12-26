@@ -103,3 +103,34 @@ TEST(NetworkPorts, MissingChildValueIsRejected)
     nlohmann::json{{"type", coral::detail::hash<coral::Network>()}};
   EXPECT_THROW(data.get<coral::NodeObjectPtr>(), std::runtime_error);
 }
+
+TEST(NetworkPorts, RejectInvalidFeedsBeforeAnyTask)
+{
+  using namespace coral;
+  NodeObject::register_elementary_type<int>();
+  static int calls = 0;
+  calls            = 0;
+  auto touch       = []() { ++calls; };
+  auto consume     = [](const int &) {};
+  NodeObject::register_function(touch, {"touch_counter"});
+  NodeObject::register_function(consume, {"required_input", "n"});
+  Network graph;
+  graph.add_node(make_method_node("touch_counter", touch));
+  auto target = graph.add_node(make_method_node("required_input", consume));
+  auto source = graph.add_node(make_node(42));
+  EXPECT_NO_THROW(graph.validate());
+  EXPECT_THROW(graph.run(), std::runtime_error);
+  EXPECT_EQ(calls, 0);
+  graph.add_connection(0, source, target, 0, 0);
+  EXPECT_THROW(graph.add_connection(0, source, target, 0, 0),
+               std::runtime_error);
+  graph.add_connection(1, source, target, 0, 0);
+  EXPECT_THROW(graph.run(), std::runtime_error);
+  EXPECT_EQ(calls, 0);
+  graph.remove_nodes_and_connections({}, {1});
+  graph.run();
+  EXPECT_EQ(calls, 1);
+  graph.remove_nodes_and_connections({}, {0});
+  EXPECT_THROW(graph.run(), std::runtime_error);
+  EXPECT_EQ(calls, 1);
+}

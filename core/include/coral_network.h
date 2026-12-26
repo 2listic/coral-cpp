@@ -158,7 +158,7 @@ namespace coral
      *
      * Throws std::runtime_error, and does not store the edge, if the source or
      * target node is missing, the source output or target input is out of
-     * range, or the target input is 'self'.
+     * range, or the connection id already exists.
      */
     void
     add_connection(unsigned int id, const Connection &conn);
@@ -199,6 +199,11 @@ namespace coral
     [[nodiscard]] auto
     to_json() const -> nlohmann::json;
 
+    /**
+     * Validate the graph and require a ready value on every open input
+     * before scheduling any task. A parent network may supply these values
+     * with NodeObject::bind_input(). Unused outputs are always allowed.
+     */
     void
     run();
 
@@ -210,6 +215,8 @@ namespace coral
      * A pass-through output carries the object of the edge feeding its input,
      * whatever the order in which the edges were added.
      *
+     * Open inputs are allowed for composition. Multiple edges feeding one
+     * input, including a repeated edge, throw std::runtime_error.
      * Throws std::runtime_error if the graph has a cycle, naming the nodes on
      * or downstream of it; no type is checked then. Otherwise throws
      * TypeMismatchException if any edge is incompatible, one line per bad
@@ -243,7 +250,7 @@ namespace coral
     /**
      * Return the recorded edge feeding input @p input of node @p node_id, or
      * std::nullopt if there is none. If several edges feed it, return the one
-     * with the highest id: the one run() binds last.
+     * with the highest id for inspection. validate() rejects that graph.
      */
     auto
     get_input_connection(unsigned int node_id, unsigned int input) const

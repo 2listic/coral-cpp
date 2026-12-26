@@ -369,7 +369,7 @@ namespace coral
   Network::add_connection(unsigned int id, const Connection &conn)
   {
     if (connections.find(id) != connections.end())
-      slog_warn("Overwriting existing connection id %u", id);
+      throw std::runtime_error("Duplicate connection id " + std::to_string(id));
     slog_debug("Adding connection %u: %u[%u] -> %u[%u]",
                id,
                conn.source_id,
@@ -472,7 +472,20 @@ namespace coral
               node_ids.size(),
               connection_ids.size());
     for (const auto id : connection_ids)
-      connections.erase(id);
+      if (const auto it = connections.find(id); it != connections.end())
+        {
+          // A previous run may have bound the edge. Never reuse that
+          // object as an externally supplied input after disconnection.
+          const auto &edge   = it->second;
+          auto       &target = *nodes.at(edge.target_id);
+          const auto &port   = target.descriptor().inputs.at(edge.target_input);
+          target.arguments[port.argument] =
+            target.is_passthrough_input(edge.target_input) ?
+              std::make_shared<NodeObject>(port.type) :
+              nullptr;
+          target.input_bound[edge.target_input] = false;
+          connections.erase(it);
+        }
 
     for (const auto id : node_ids)
       {
@@ -681,8 +694,15 @@ namespace coral
     std::map<unsigned int, unsigned int>              in_degree;
     for (const auto &[node_id, node] : nodes)
       in_degree[node_id] = 0;
+    std::map<Endpoint, unsigned int> feeds;
     for (const auto &[conn_id, conn] : connections)
       {
+        const auto [it, inserted] =
+          feeds.emplace(Endpoint{conn.target_id, conn.target_input}, conn_id);
+        if (!inserted)
+          throw std::runtime_error(describe_edge(conn_id, conn) +
+                                   ": input already connected by edge " +
+                                   std::to_string(it->second) + ".");
         outgoing[conn.source_id].push_back(conn_id);
         incoming[conn.target_id].push_back(conn_id);
         ++in_degree[conn.target_id];
@@ -723,7 +743,9 @@ namespace coral
             std::optional<Connection> feed;
             if (const auto input =
                   node->descriptor().outputs[o].passthrough_input)
-              feed = get_input_connection(node_id, *input);
+              if (const auto it = feeds.find({node_id, *input});
+                  it != feeds.end())
+                feed = connections.at(it->second);
             type[{node_id, o}] =
               feed ? type.at({feed->source_id, feed->source_output}) :
                      node->get_output(o);
@@ -754,7 +776,6 @@ namespace coral
   CORAL_IMPL_INLINE void
   Network::run()
   {
-    tf::Executor executor{n_threads};
     slog_info(
       "Running network (%zu nodes, %zu connections) with %zu worker(s).",
       nodes.size(),
@@ -763,6 +784,20 @@ namespace coral
     try
       {
         validate();
+        // Open ports are a valid subnetwork interface. They must be
+        // supplied by the caller before any task can have side effects.
+        for (const auto &[id, input] : get_inputs())
+          {
+            const auto &node  = nodes.at(id);
+            const auto  value = node->get_input(input);
+            if (!value || !value->ready())
+              throw std::runtime_error(
+                "Node " + get_node_qualified_id(id) + ": missing input '" +
+                node->descriptor().inputs[input].id + "'.");
+            if (const auto mismatch = node->input_type_mismatch(input, *value))
+              throw TypeMismatchException(*mismatch);
+          }
+        tf::Executor executor{n_threads};
         executor.run(taskflow).get();
       }
     catch (const std::exception &e)
