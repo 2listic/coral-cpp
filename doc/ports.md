@@ -117,6 +117,52 @@ returns a value exposes both ports. A void method only forwards its
 mutable inputs. A large object such as a triangulation follows these
 same rules. No special port name or size flag is needed.
 
+### Protect shared state during execution
+
+Suppose a library keeps its current configuration section in a global
+variable. Two constructors can corrupt that state even if each reads a
+different file. A function that loads the configuration uses the same
+state. Give all three operations the same resource name.
+
+```cpp
+coral::register_constructor<DomainSettings, const std::string &>("settings.domain")
+  .input("section")
+  .mutex("settings.registry");
+
+coral::register_constructor<MeshSettings, const std::string &>("settings.mesh")
+  .input("section")
+  .mutex("settings.registry");
+
+coral::register_function("settings.read", &read_settings)
+  .input("domain")
+  .input("mesh")
+  .input("file")
+  .mutex("settings.registry");
+```
+
+Here `read_settings` takes the two settings objects and a file name. Wire
+the constructor results to the reader to ensure both exist before parsing.
+The mutex prevents overlap. Graph edges specify the required order.
+
+- Declare at most one nonempty name per operation. Constructors, functions,
+  methods and shared methods use the same API. Choose a stable, qualified
+  name for the shared state and reuse it across plugins.
+- Registration resolves the name once in the shared `coral_core`. Every
+  instance holds a reference to the same recursive mutex. The lock spans
+  the executor call, including result assignment, and unwinds on exceptions.
+  Distinct names and unguarded nodes can run concurrently.
+- Recursion works on the calling thread. Waiting for another worker that
+  needs the same lock can deadlock. Keep the protected work synchronous.
+  The lock does not extend to later object destruction, background tasks,
+  or external calls that bypass Coral.
+- Plugins must use one shared core. Separate static copies, processes and
+  MPI ranks have independent locks. Use the application's own coordination
+  for cross-process file access and MPI collective ordering.
+
+The name is private to the registration. Workflows cannot choose locks.
+The registry, offline signatures and MCP tools stay unchanged. Rebuild the
+executable and plugins together when upgrading the core.
+
 ### Generate declarations from source
 
 1. Select the public entry points used by the application. Assign one

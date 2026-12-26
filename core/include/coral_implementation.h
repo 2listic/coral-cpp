@@ -217,7 +217,12 @@ namespace coral
         throw std::runtime_error(
           "NodeObject execution requires shared ownership.");
       }
-    object = initializer.executor(self, arguments);
+    {
+      std::unique_lock<std::recursive_mutex> lock;
+      if (initializer.execution_mutex)
+        lock = std::unique_lock(*initializer.execution_mutex);
+      object = initializer.executor(self, arguments);
+    }
     // A native network owns its child graph, including its bound results.
     // Re-parsing it here would discard those bindings and rebuild user objects.
     if (initializer.node_type != NodeType::network &&
