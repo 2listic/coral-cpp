@@ -136,12 +136,12 @@ TEST_F(DealiiMPITest, LaplaceProblem)
 
   auto run_method  = make_node("LaplaceProblem::run<2>");
   auto grid_method = make_node("LaplaceProblem::make_grid_from_generator<2>");
-  auto output_dir_string = make_node(std::string(output_dir.path()));
-  auto generator_name    = make_node(std::string("hyper_cube"));
-  auto prec_name         = make_node(std::string("amg"));
-  auto generator_args    = make_node(std::string("0.0 : 1.0 : false"));
+  auto output_dir_string = make_string(std::string(output_dir.path()));
+  auto generator_name    = make_string(std::string("hyper_cube"));
+  auto prec_name         = make_string(std::string("amg"));
+  auto generator_args    = make_string(std::string("0.0 : 1.0 : false"));
   auto rhs_expression =
-    make_node(std::string("if(y > 0.5 + 0.25 * sin(4 * pi * x), 1.0, -1.0)"));
+    make_string(std::string("if(y > 0.5 + 0.25 * sin(4 * pi * x), 1.0, -1.0)"));
   auto n_cycles      = make_node(static_cast<unsigned int>(4));
   auto n_refinements = make_node(static_cast<unsigned int>(5));
 

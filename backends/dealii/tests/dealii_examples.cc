@@ -33,7 +33,7 @@ TEST(dealiiExamples, SumSetRegistry)
   NodeObject::register_elementary_type<std::set<unsigned int>>();
 
   // Register the function
-  NodeObject::register_function(sum_set, {"sum_set", "result", "input_set"});
+  NodeObject::register_function(sum_set, {"sum_set", "input_set"});
 
   // Dump the registry to a file
   std::ofstream registry_file(output_dir.path() / "registry.json");
@@ -100,16 +100,15 @@ TEST(dealiiExamples, step01)
   network.clear_network();
 
   auto make_grid =
-    make_method_node("GridGenerator::generate_from_name_and_arguments<2>",
-                     GridGenerator::generate_from_name_and_arguments<2, 2>);
+    make_node("GridGenerator::generate_from_name_and_arguments<2>");
 
   std::string vtk_path       = output_dir.path() / "grid-1.vtk";
   auto        tria           = make_node<Triangulation<2>>();
-  auto        grid_name      = make_node("hyper_cube");
-  auto        grid_arguments = make_node("0: 1: false");
+  auto        grid_name      = make_string("hyper_cube");
+  auto        grid_arguments = make_string("0: 1: false");
   auto        ref            = make_node("Triangulation<2>::refine_global");
   auto        n_ref          = make_node(2u);
-  auto        filename       = make_node(vtk_path);
+  auto        filename       = make_string(vtk_path);
   auto        out_file       = make_node<std::ofstream>();
   auto        grid_out       = make_node<GridOut>();
   auto        write_vtk      = make_node("GridOut::write_vtk<2>");
@@ -164,12 +163,11 @@ TEST(dealiiExamples, NetworkStep00)
   network.clear_network();
 
   auto make_grid =
-    make_method_node("GridGenerator::generate_from_name_and_arguments<2>",
-                     GridGenerator::generate_from_name_and_arguments<2, 2>);
+    make_node("GridGenerator::generate_from_name_and_arguments<2>");
 
   auto tria           = make_node<Triangulation<2>>();
-  auto grid_name      = make_node("hyper_cube");
-  auto grid_arguments = make_node("0: 1: false");
+  auto grid_name      = make_string("hyper_cube");
+  auto grid_arguments = make_string("0: 1: false");
   auto ref            = make_node("Triangulation<2>::refine_global");
   auto n_ref          = make_node(2u);
 
@@ -228,16 +226,15 @@ TEST(dealiiExamples, NetworkStep01)
   network.clear_network();
 
   auto make_grid =
-    make_method_node("GridGenerator::generate_from_name_and_arguments<2>",
-                     GridGenerator::generate_from_name_and_arguments<2, 2>);
+    make_node("GridGenerator::generate_from_name_and_arguments<2>");
 
   std::string vtk_path       = output_dir.path() / "grid-1.vtk";
   auto        tria           = make_node<Triangulation<2>>();
-  auto        grid_name      = make_node("hyper_cube");
-  auto        grid_arguments = make_node("0: 1: false");
+  auto        grid_name      = make_string("hyper_cube");
+  auto        grid_arguments = make_string("0: 1: false");
   auto        ref            = make_node("Triangulation<2>::refine_global");
   auto        n_ref          = make_node(2u);
-  auto        filename       = make_node(vtk_path);
+  auto        filename       = make_string(vtk_path);
   auto        out_file       = make_node<std::ofstream>();
   auto        grid_out       = make_node<GridOut>();
   auto        write_vtk      = make_node("GridOut::write_vtk<2>");
@@ -378,13 +375,13 @@ TEST(dealiiExamples, PoissonSolver)
   fe->set_arguments({fe_degree});
   (*fe)();
 
-  auto output_name = make_node((output_dir.path() / "solution.vtu").string());
-  auto rhs_expr    = make_node(std::string("1"));
+  auto output_name = make_string((output_dir.path() / "solution.vtu").string());
+  auto rhs_expr    = make_string(std::string("1"));
   auto dirichlet_ids =
     make_node(std::set<types::boundary_id>{types::boundary_id{0}});
-  auto dirichlet_expr = make_node(std::string("0"));
+  auto dirichlet_expr = make_string(std::string("0"));
   auto neumann_ids    = make_node(std::set<types::boundary_id>{});
-  auto neumann_expr   = make_node(std::string("0"));
+  auto neumann_expr   = make_string(std::string("0"));
 
   auto poisson = make_node<PoissonSolver<2, 2>>();
   poisson->set_arguments({tria,

@@ -18,15 +18,15 @@ using json = nlohmann::json;
 namespace
 {
   // Register a function node `name`, with input 0 of type `const E &` and
-  // output 0 returning `E::v`. Return the callable (make_method_node needs it).
+  // output 0 returning `E::v`. Return the registered node.
   template <typename E>
   auto
   register_consumer(const std::string &name)
   {
     auto f = [](const E &e) { return e.v; };
     NodeObject::register_elementary_type<int>();
-    NodeObject::register_function(f, {name, "value", "in"});
-    return f;
+    NodeObject::register_function(f, {name, "in"});
+    return make_node(name);
   }
 
   // Add to `net` a consumer node of E (see register_consumer); return its id.
@@ -34,7 +34,7 @@ namespace
   unsigned int
   add_consumer(Network &net, const std::string &name)
   {
-    return net.add_node(make_method_node(name, register_consumer<E>(name)));
+    return net.add_node(register_consumer<E>(name));
   }
 
   // Value computed by the consumer node `id` after a run.
@@ -169,8 +169,7 @@ TEST(EdgeTypes, JsonLoadThrowsWithEdgeContext)
   NodeObject::register_type<A>();
   NodeObject::register_type<U>();
   const std::string name = "edge_types_json_load";
-  const auto        consumer_type =
-    make_method_node(name, register_consumer<A>(name))->hash();
+  const auto        consumer_type = register_consumer<A>(name)->hash();
 
   json j;
   j["workflow"]["nodes"]["0"]["type"]         = detail::hash<U>();
@@ -213,8 +212,7 @@ TEST(EdgeTypes, JsonLoadReportsAllBadEdges)
   NodeObject::register_type<A>();
   NodeObject::register_type<U>();
   const std::string name = "edge_types_two_bad_edges";
-  const auto        consumer_type =
-    make_method_node(name, register_consumer<A>(name))->hash();
+  const auto        consumer_type = register_consumer<A>(name)->hash();
 
   json j;
   j["workflow"]["nodes"]["0"]["type"]         = detail::hash<U>();
@@ -268,7 +266,7 @@ TEST(EdgeTypes, CycleThrows)
 
   Network    net;
   const auto x = add_consumer<A>(net, "edge_types_cycle");
-  const auto y = add_consumer<A>(net, "edge_types_cycle");
+  const auto y = net.add_node(make_node("edge_types_cycle"));
   net.add_connection(x, y, 0, 0);
   net.add_connection(y, x, 0, 0);
   try
@@ -391,10 +389,10 @@ TEST(EdgeTypes, BindInputsDerivedToBase)
   using namespace edge_types::bind_inputs;
   NodeObject::register_type<B>();
   NodeObject::register_base<B, A>();
-  const std::string name = "edge_types_bind_inputs";
+  const std::string name = "edge_types_bind_base";
 
   NodeObjectPtr src = make_node<B>();
-  NodeObjectPtr dst = make_method_node(name, register_consumer<A>(name));
+  NodeObjectPtr dst = register_consumer<A>(name);
   EXPECT_NO_THROW(dst->bind_inputs({{src, 0}}));
 }
 
@@ -406,7 +404,7 @@ TEST(EdgeTypes, BindInputsUnrelatedThrows)
   const std::string name = "edge_types_bind_inputs";
 
   NodeObjectPtr src = make_node<U>();
-  NodeObjectPtr dst = make_method_node(name, register_consumer<A>(name));
+  NodeObjectPtr dst = register_consumer<A>(name);
   EXPECT_THROW(dst->bind_inputs({{src, 0}}), TypeMismatchException);
 }
 
@@ -605,14 +603,14 @@ namespace edge_types::passthrough
   void
   register_all()
   {
+    NodeObject::clear_registry();
     NodeObject::register_elementary_type<int>();
     NodeObject::register_type<Derived>();
     NodeObject::register_base<Derived, Base>();
     NodeObject::register_function(setup, {"edge_types_pt_setup", "obj"});
     NodeObject::register_function(increment,
                                   {"edge_types_pt_increment", "obj"});
-    NodeObject::register_function(consume,
-                                  {"edge_types_pt_consume", "value", "obj"});
+    NodeObject::register_function(consume, {"edge_types_pt_consume", "obj"});
   }
 
   // Graph above as JSON. Edge keys are compared as strings, so "10" (e_down)
@@ -623,9 +621,9 @@ namespace edge_types::passthrough
     json j;
     j["workflow"]["nodes"]["0"]["type"] = detail::hash<Derived>();
     j["workflow"]["nodes"]["1"]["type"] =
-      make_method_node("edge_types_pt_setup", setup)->hash();
+      make_node("edge_types_pt_setup")->hash();
     j["workflow"]["nodes"]["2"]["type"] =
-      make_method_node("edge_types_pt_consume", consume)->hash();
+      make_node("edge_types_pt_consume")->hash();
     j["workflow"]["edges"]["9"]  = {{"source", 0},
                                     {"source_output", 0},
                                     {"target", 1},
@@ -650,13 +648,12 @@ namespace edge_types::passthrough
   {
     json j;
     j["workflow"]["nodes"]["0"]["type"] = detail::hash<Derived>();
-    const auto increment_type =
-      make_method_node("edge_types_pt_increment", increment)->hash();
+    const auto increment_type = make_node("edge_types_pt_increment")->hash();
     j["workflow"]["nodes"]["1"]["type"] = increment_type;
     j["workflow"]["nodes"]["2"]["type"] = increment_type;
     j["workflow"]["nodes"]["3"]["type"] = increment_type;
     j["workflow"]["nodes"]["4"]["type"] =
-      make_method_node("edge_types_pt_consume", consume)->hash();
+      make_node("edge_types_pt_consume")->hash();
     j["workflow"]["edges"]["9"]  = {{"source", 0},
                                     {"source_output", 0},
                                     {"target", 1},
@@ -683,9 +680,8 @@ TEST(EdgeTypes, PassThroughUpstreamEdgeFirst)
   register_all();
   Network    net;
   const auto d = net.add_node(make_node<Derived>());
-  const auto s = net.add_node(make_method_node("edge_types_pt_setup", setup));
-  const auto c =
-    net.add_node(make_method_node("edge_types_pt_consume", consume));
+  const auto s = net.add_node(make_node("edge_types_pt_setup"));
+  const auto c = net.add_node(make_node("edge_types_pt_consume"));
   net.add_connection(d, s, 0, 0); // e_up
   net.add_connection(s, c, 0, 0); // e_down
   net.run();
@@ -698,9 +694,8 @@ TEST(EdgeTypes, PassThroughDownstreamEdgeFirst)
   register_all();
   Network    net;
   const auto d = net.add_node(make_node<Derived>());
-  const auto s = net.add_node(make_method_node("edge_types_pt_setup", setup));
-  const auto c =
-    net.add_node(make_method_node("edge_types_pt_consume", consume));
+  const auto s = net.add_node(make_node("edge_types_pt_setup"));
+  const auto c = net.add_node(make_node("edge_types_pt_consume"));
   net.add_connection(s, c, 0, 0); // e_down
   net.add_connection(d, s, 0, 0); // e_up
   net.run();
@@ -724,14 +719,10 @@ TEST(EdgeTypes, PassThroughChainUpstreamEdgesFirst)
   register_all();
   Network    net;
   const auto d = net.add_node(make_node<Derived>());
-  const auto i1 =
-    net.add_node(make_method_node("edge_types_pt_increment", increment));
-  const auto i2 =
-    net.add_node(make_method_node("edge_types_pt_increment", increment));
-  const auto i3 =
-    net.add_node(make_method_node("edge_types_pt_increment", increment));
-  const auto c =
-    net.add_node(make_method_node("edge_types_pt_consume", consume));
+  const auto i1 = net.add_node(make_node("edge_types_pt_increment"));
+  const auto i2 = net.add_node(make_node("edge_types_pt_increment"));
+  const auto i3 = net.add_node(make_node("edge_types_pt_increment"));
+  const auto c  = net.add_node(make_node("edge_types_pt_consume"));
   net.add_connection(d, i1, 0, 0);  // e0
   net.add_connection(i1, i2, 0, 0); // e1
   net.add_connection(i2, i3, 0, 0); // e2
@@ -746,14 +737,10 @@ TEST(EdgeTypes, PassThroughChainDownstreamEdgesFirst)
   register_all();
   Network    net;
   const auto d = net.add_node(make_node<Derived>());
-  const auto i1 =
-    net.add_node(make_method_node("edge_types_pt_increment", increment));
-  const auto i2 =
-    net.add_node(make_method_node("edge_types_pt_increment", increment));
-  const auto i3 =
-    net.add_node(make_method_node("edge_types_pt_increment", increment));
-  const auto c =
-    net.add_node(make_method_node("edge_types_pt_consume", consume));
+  const auto i1 = net.add_node(make_node("edge_types_pt_increment"));
+  const auto i2 = net.add_node(make_node("edge_types_pt_increment"));
+  const auto i3 = net.add_node(make_node("edge_types_pt_increment"));
+  const auto c  = net.add_node(make_node("edge_types_pt_consume"));
   net.add_connection(i3, c, 0, 0);  // e3
   net.add_connection(i2, i3, 0, 0); // e2
   net.add_connection(i1, i2, 0, 0); // e1
@@ -782,8 +769,8 @@ TEST(EdgeTypes, ConnectPassThroughOrderDependent)
   using namespace edge_types::passthrough;
   register_all();
   auto d = make_node<Derived>();
-  auto s = make_method_node("edge_types_pt_setup", setup);
-  auto c = make_method_node("edge_types_pt_consume", consume);
+  auto s = make_node("edge_types_pt_setup");
+  auto c = make_node("edge_types_pt_consume");
   EXPECT_THROW(connect(c, {{s, 0}}), TypeMismatchException);
 
   connect(s, {{d, 0}});

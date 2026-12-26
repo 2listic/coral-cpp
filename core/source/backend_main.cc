@@ -74,13 +74,12 @@ is_master_process()
 }
 
 void
-dump_registry(const fs::path &outpath, const std::string &backend_name)
+dump_registry(const fs::path &outpath)
 {
-  json registry = coral::NodeObject::get_registry();
-  if (!backend_name.empty())
-    registry["__backend_name"] = backend_name;
   std::ofstream output{outpath};
-  output << std::setw(4) << registry << std::endl;
+  output << std::setw(4) << coral::NodeObject::get_registry() << std::endl;
+  if (!output)
+    throw std::runtime_error("Cannot write registry to " + outpath.string());
 }
 
 namespace
@@ -527,14 +526,21 @@ main(int argc, char *argv[])
     ->capture_default_str()
     ->type_name("PATH");
 
-  CLI::App *run_sub = app.add_subcommand("run", "Run a certain graph");
+  auto *validate_sub =
+    app.add_subcommand("validate",
+                       "Check a complete native graph without executing it");
+  validate_sub->add_option("input_json", input_json, "Native graph")
+    ->required()
+    ->check(CLI::ExistingFile)
+    ->type_name("PATH");
+  CLI::App *run_sub = app.add_subcommand("run", "Run a native graph");
   fs::path  graph_path{"network.dot"};
   fs::path  touch_file_path{"./"};
 
   run_sub
     ->add_option("input_json",
                  input_json,
-                 "Input json to initialize plugin nad run the graph.")
+                 "Input json to initialize the plugin and run the graph.")
     ->required()
     ->check(CLI::ExistingPath.description(""))
     ->type_name("PATH");
@@ -578,12 +584,14 @@ main(int argc, char *argv[])
   CoralLogger logger;
   logger.display = &slog_display;
 
-  bool run        = run_sub->parsed();
-  bool dump_reg   = register_sub->parsed() || run_sub->count("--register");
-  bool dump_graph = run_sub->count("--graph");
+  const bool validate = validate_sub->parsed();
+  const bool run      = run_sub->parsed();
+  bool       dump_reg = register_sub->parsed() || run_sub->count("--register");
+  bool       dump_graph = run_sub->count("--graph");
 
   json data{};
-  if (run || (register_sub->parsed() && register_sub->count("input_json")))
+  if (run || validate ||
+      (register_sub->parsed() && register_sub->count("input_json")))
     {
       std::ifstream input{input_json};
       if (!input.good())
@@ -593,7 +601,15 @@ main(int argc, char *argv[])
         }
       slog_info("File %s opened.", input_json.c_str());
 
-      input >> data;
+      try
+        {
+          input >> data;
+        }
+      catch (const json::exception &error)
+        {
+          slog_error("Invalid input document: %s", error.what());
+          return EXIT_FAILURE;
+        }
       slog_info("File %s read.", input_json.c_str());
     }
 
@@ -617,14 +633,19 @@ main(int argc, char *argv[])
 
   if (dump_reg)
     {
-      // FIXME: we should switch back to `dump_registry(register_path,
-      // backend.name)`
-      //        when the FE will validate the `__backend_name` field.
-      dump_registry(register_path, "");
+      try
+        {
+          dump_registry(register_path);
+        }
+      catch (const std::exception &error)
+        {
+          slog_error("Failed to export registry: %s", error.what());
+          return EXIT_FAILURE;
+        }
       slog_info("Dumped registered nodes to %s.", register_path.c_str());
     }
 
-  if (!run)
+  if (!run && !validate)
     return EXIT_SUCCESS;
 
   // Under MPI we must run the task layer single-threaded: a thread pool issues
@@ -651,6 +672,12 @@ main(int argc, char *argv[])
   try
     {
       network.from_json(data);
+      if (validate)
+        {
+          if (!network.get_inputs().empty())
+            throw std::runtime_error("Missing input provider.");
+          return EXIT_SUCCESS;
+        }
     }
   catch (const coral::DuplicateQualifiedIdException &e)
     {

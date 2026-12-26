@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: 2listic/coral
-          ref: b124cb6e26016b523aba39ea069b93e94a1ca021
+          ref: 35bc680a8d006ca09572ea95d5667b4fcbdea719
           path: contract-source
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -56,14 +56,17 @@ jobs:
           /usr/bin/python3 -m venv contract-venv
           export PYTHON="$PWD/contract-venv/bin/python"
           "$PYTHON" -m pip install -r contract-source/backend/requirements.txt
-          npm install --prefix contract-deps --ignore-scripts --no-save ajv@8.18.0
+          npm ci --prefix contract-source --ignore-scripts
+          npm run build:mcp --prefix contract-source
           cmake --install build_linux_debug --prefix "$PWD/sdk"
           cmake -S tools/contract -B build_contract -GNinja \
             -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$PWD/sdk"
           cmake --build build_contract
-          export NODE_PATH="$PWD/contract-deps/node_modules"
+          export NODE_PATH="$PWD/contract-source/node_modules"
           export CORAL_SOURCE="$PWD/contract-source"
           export CORAL_CPP_BINARY="$PWD/sdk/bin/Debug/coral-cpp"
           export CORAL_DEALII_PLUGIN="$PWD/sdk/lib/Debug/libcoral_backend_dealii.so"
           export CORAL_CONTRACT_PLUGIN="$PWD/build_contract/libcontract.so"
           node --test --test-name-pattern='^dealii /|PORTS-' tools/contract/ports.cjs
+          node --test tools/contract/mcp.cjs
+          CORAL_ADAPTER=coral-cpp node --test contract-source/test_files/conformance/adapters.cjs

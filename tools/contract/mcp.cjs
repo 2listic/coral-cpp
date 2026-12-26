@@ -77,13 +77,13 @@ test(
     assert.ok(
       !nodes.some((n) => ['abstract', 'output_only'].includes(n.node_type))
     )
-    const operation = (name) =>
-      nodes.find((n) => n.type.startsWith(name + '::')).type
-    const twice = operation('twice')
-    const check = operation('check')
+    const twice = 'twice'
+    const check = 'check'
+    for (const id of [twice, check])
+      assert.ok(nodes.some((n) => n.type === id))
     const describe = async (type) =>
       (await call('describe_node', { scope, type })).definition
-    const output = (await describe(twice)).outputs.self
+    const output = (await describe(twice)).outputs.result
     assert.equal(output.name, 'Doubled measurement')
     assert.ok(output.bases.includes((await describe(check)).inputs.value.type))
 
@@ -113,11 +113,20 @@ test(
         await call('connect_workflow_ports', {
           document,
           path,
-          source: { node: from, port: 'self' },
+          source: { node: from, port: 'result' },
           target: { node: to, port },
         })
       ).document
     }
+    // The client supplied only node and port IDs. The server recorded
+    // the complete offline signature in the scope of the placed stage.
+    const stageNode = Object.values(document.workflow.nodes).find(
+      (node) => node.type === stage
+    )
+    const saved = document.registries[stageNode.registry][twice]
+    assert.equal(saved.outputs.result.type, output.type)
+    assert.equal(saved.inputs.input.type, 'int')
+    assert.ok(!Object.hasOwn(saved, 'type'))
     assert.equal(
       (await call('validate_workflow', { document })).result.valid,
       true

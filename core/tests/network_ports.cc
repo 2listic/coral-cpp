@@ -20,23 +20,23 @@ namespace
     NodeObject::register_elementary_type<int>();
     Network::register_node();
     const std::function<int(int &)> change = [](int &n) { return 2 * ++n; };
-    NodeObject::register_function(change, {"counter"}, {"change_twice"});
+    NodeObject::register_function(change, {"change_twice", "counter"});
     Network child;
-    child.add_node(make_method_node("change_twice", change));
+    child.add_node(make_node("change_twice"));
     Network middle;
     middle.add_node(wrap(child));
     auto node = wrap(middle);
     ASSERT_EQ(node->n_outputs(), 2u);
-    EXPECT_EQ(node->descriptor().outputs[0].passthrough_input, 0u);
-    EXPECT_EQ(node->descriptor().outputs[1].type, detail::hash<int>());
+    EXPECT_EQ(node->descriptor().outputs[1].passthrough_input, 0u);
+    EXPECT_EQ(node->descriptor().outputs[0].type, detail::hash<int>());
     for (int n : {20, 41})
       {
         auto input = make_node(n);
         node->bind_input(0, input);
         (*node)();
-        EXPECT_EQ(node->get_output(0), input);
+        EXPECT_EQ(node->get_output(1), input);
         EXPECT_EQ(input->get<int>(), n + 1);
-        EXPECT_EQ(node->get_output(1)->get<int>(), 2 * (n + 1));
+        EXPECT_EQ(node->get_output(0)->get<int>(), 2 * (n + 1));
       }
   }
 
@@ -57,7 +57,7 @@ namespace
     NodeObject::register_function(bump, {"bump_parent", "parent"});
     Network    inner;
     const auto source = inner.add_node(make_node<Child>());
-    const auto target = inner.add_node(make_method_node("bump_parent", bump));
+    const auto target = inner.add_node(make_node("bump_parent"));
     inner.add_connection(source, target, 0, 0);
     auto        node = wrap(inner);
     const auto &port = node->descriptor().outputs.at(0);
@@ -75,7 +75,7 @@ namespace
     NodeObject::register_function(bump, {"bump_local", "n"});
     Network inner;
     for (int i = 0; i < 2; ++i)
-      inner.add_node(make_method_node("bump_local", bump));
+      inner.add_node(make_node("bump_local"));
     auto data     = wrap(inner)->get_info();
     data["value"] = inner.to_json();
     auto &args    = data.at("arguments");
@@ -91,6 +91,8 @@ namespace
     EXPECT_EQ(node->get_output(1), b);
     EXPECT_EQ(a->get<int>(), 11);
     EXPECT_EQ(b->get<int>(), 21);
+    args[1].erase("port_id");
+    EXPECT_THROW(data.get<NodeObjectPtr>(), std::runtime_error);
     args[1]["port_id"] = args[0]["port_id"];
     EXPECT_THROW(data.get<NodeObjectPtr>(), std::runtime_error);
   }
@@ -115,8 +117,8 @@ TEST(NetworkPorts, RejectInvalidFeedsBeforeAnyTask)
   NodeObject::register_function(touch, {"touch_counter"});
   NodeObject::register_function(consume, {"required_input", "n"});
   Network graph;
-  graph.add_node(make_method_node("touch_counter", touch));
-  auto target = graph.add_node(make_method_node("required_input", consume));
+  graph.add_node(make_node("touch_counter"));
+  auto target = graph.add_node(make_node("required_input"));
   auto source = graph.add_node(make_node(42));
   EXPECT_NO_THROW(graph.validate());
   EXPECT_THROW(graph.run(), std::runtime_error);
@@ -133,4 +135,13 @@ TEST(NetworkPorts, RejectInvalidFeedsBeforeAnyTask)
   graph.remove_nodes_and_connections({}, {0});
   EXPECT_THROW(graph.run(), std::runtime_error);
   EXPECT_EQ(calls, 1);
+}
+
+TEST(NetworkPorts, EmptyCollectionsRoundTripAsObjects)
+{
+  coral::Network network;
+  const auto     data = network.to_json();
+  EXPECT_TRUE(data.at("workflow").at("nodes").is_object());
+  EXPECT_TRUE(data.at("workflow").at("edges").is_object());
+  EXPECT_NO_THROW(network.from_json(data));
 }

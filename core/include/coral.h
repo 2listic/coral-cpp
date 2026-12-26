@@ -111,33 +111,18 @@ namespace coral
 
 
     inline auto
-    type_identifier(const entt::meta_type &type, const std::string &suffix = "")
-      -> std::string
+    type_identifier(const entt::meta_type &type) -> std::string
     {
       if (!type)
-        return suffix;
+        return {};
 
       const auto name = type.name();
       const std::string base(name.empty() ? type.info().name() : name);
-      return base + suffix;
+      return base;
     }
 
 
 
-    /** \cond INTERNAL */
-    // Utility to detect if Arg is callable (can be wrapped by std::function).
-    template <typename Arg, typename = void>
-    struct is_callable : std::false_type
-    {};
-
-    template <typename Arg>
-    struct is_callable<
-      Arg,
-      std::void_t<decltype(std::function{std::declval<Arg>()})>>
-      : std::true_type
-    {};
-
-    /** \endcond */
   } // namespace detail
 
   namespace detail
@@ -148,7 +133,7 @@ namespace coral
      */
     template <typename T>
     inline auto
-    hash(const std::string &suffix = "") -> std::string
+    hash() -> std::string
     {
       using underlying_type = std::remove_cv_t<std::remove_reference_t<T>>;
       using stored_type     = std::shared_ptr<underlying_type>;
@@ -170,36 +155,18 @@ namespace coral
              type_identifier(resolved_underlying) :
              std::string(entt::type_id<underlying_type>().name()));
 
-      const char *base_name_ptr = store_identifier(base_identifier);
-      const char *type_name_ptr = base_name_ptr;
-      if (!suffix.empty() && base_identifier.find('(') != std::string::npos)
-        type_name_ptr = store_identifier(suffix);
+      const char *type_name_ptr = store_identifier(base_identifier);
       const auto type_id = entt::hashed_string{type_name_ptr}.value();
       entt::meta_factory<stored_type>().type(type_id, type_name_ptr);
-
-      if (suffix.empty())
-        return base_identifier;
-
-      // For function/method types, prefer the supplied suffix (usually a name)
-      // over the full signature to keep identifiers readable and stable.
-      if (base_identifier.find('(') != std::string::npos)
-        {
-          store_identifier(suffix);
-          return suffix;
-        }
-
-      const auto identifier = base_identifier + suffix;
-      store_identifier(identifier);
-      return identifier;
+      return base_identifier;
     }
 
 
 
     inline auto
-    hash(const entt::meta_any &obj, const std::string &suffix = "")
-      -> std::string
+    hash(const entt::meta_any &obj) -> std::string
     {
-      return type_identifier(obj.type(), suffix);
+      return type_identifier(obj.type());
     }
 
 
@@ -219,10 +186,9 @@ namespace coral
 
 
     inline auto
-    hash(const std::shared_ptr<entt::meta_any> &obj,
-         const std::string                     &suffix = "") -> std::string
+    hash(const std::shared_ptr<entt::meta_any> &obj) -> std::string
     {
-      return (obj && *obj) ? hash(*obj, suffix) : suffix;
+      return (obj && *obj) ? hash(*obj) : std::string{};
     }
 
 
@@ -232,85 +198,9 @@ namespace coral
      */
     template <typename T>
     inline auto
-    hash(const T && /*unused*/, const std::string &suffix = "") -> std::string
+    hash(const T && /*unused*/) -> std::string
     {
-      return hash<std::remove_cv_t<std::remove_reference_t<T>>>(suffix);
-    }
-
-
-
-    template <typename Function>
-    inline auto
-    function_registry_key(const std::string &operation) -> std::string
-    {
-      return operation + "::" + hash<Function>();
-    }
-
-
-
-    /** Normalize compiler-specific spellings in serialized function keys. */
-    inline auto
-    canonical_type_key(std::string value) -> std::string
-    {
-      for (std::size_t position = value.find("const");
-           position != std::string::npos;
-           position = value.find("const", position))
-        {
-          const auto is_identifier_character = [](const unsigned char c) {
-            return std::isalnum(c) || c == '_';
-          };
-          const bool starts_qualifier =
-            position == 0 || !is_identifier_character(
-                               static_cast<unsigned char>(value[position - 1]));
-          const auto next = position + 5;
-          const bool ends_qualifier =
-            next < value.size() &&
-            !is_identifier_character(static_cast<unsigned char>(value[next]));
-          if (starts_qualifier && ends_qualifier)
-            value.erase(position, 5);
-          else
-            position += 5;
-        }
-
-      value.erase(std::remove_if(value.begin(),
-                                 value.end(),
-                                 [](const unsigned char character) {
-                                   return std::isspace(character);
-                                 }),
-                  value.end());
-
-      for (const auto &abi_namespace : {"__cxx11::", "__1::"})
-        for (std::size_t position = value.find(abi_namespace);
-             position != std::string::npos;
-             position = value.find(abi_namespace))
-          value.erase(position, std::char_traits<char>::length(abi_namespace));
-
-      for (std::size_t position = value.find("basic_string<char");
-           position != std::string::npos;
-           position = value.find("basic_string<char", position))
-        {
-          const auto   template_start = value.find('<', position);
-          unsigned int depth          = 0;
-          auto         template_end   = template_start;
-          for (; template_end < value.size(); ++template_end)
-            if (value[template_end] == '<')
-              ++depth;
-            else if (value[template_end] == '>' && --depth == 0)
-              break;
-
-          if (template_end == value.size())
-            break;
-          value.replace(position, template_end - position + 1, "string");
-          position += 6;
-        }
-
-      const std::string monostate = ",std::monostate";
-      for (std::size_t position = value.find(monostate);
-           position != std::string::npos;
-           position = value.find(monostate))
-        value.erase(position, monostate.size());
-
-      return value;
+      return hash<std::remove_cv_t<std::remove_reference_t<T>>>();
     }
 
 
@@ -342,33 +232,11 @@ namespace coral
 
 
 
-  /**
-   * Construct a pointer to a NodeObject for a named method
-   */
-  template <typename Arg>
-  inline auto
-  make_method_node(const std::string &method_name, Arg &&) -> NodeObjectPtr
+  /** Create a string literal, even when its text is a registered node ID. */
+  inline NodeObjectPtr
+  make_string(const std::string &value)
   {
-    std::string hash = "";
-    if constexpr (detail::is_callable<Arg>::value)
-      {
-        // If Arg is callable, hash the std::function type.  Member function
-        // registrations retain their historical key, while free functions
-        // include the concrete signature so overloaded operations do not
-        // overwrite one another in the registry.
-        if constexpr (std::is_member_function_pointer_v<std::decay_t<Arg>>)
-          hash = detail::hash<Arg>(method_name);
-        else
-          {
-            using FuncType = decltype(std::function{std::declval<Arg>()});
-            hash = detail::function_registry_key<FuncType>(method_name);
-          }
-      }
-    else
-      {
-        hash = detail::hash<Arg>(method_name);
-      }
-    return std::make_shared<NodeObject>(hash);
+    return make_node(std::make_shared<std::string>(value));
   }
 
   /**
@@ -397,11 +265,6 @@ namespace coral
      */
     pass_through = 0x003,
 
-    /**
-     * Legacy marker for an object's own output. A port named "self" may
-     * also be the ordinary result slot of a free function.
-     */
-    self = 0x006,
   };
 
   /**
@@ -565,7 +428,7 @@ namespace coral
   /**
    * A port of a native operation, in the order used by its input or output
    * edges. The ID is unique within one direction. The display name may be
-   * shared by several ports. Only an object's own output has argument -1.
+   * shared by several ports.
    */
   struct PortDescriptor
   {
@@ -575,8 +438,8 @@ namespace coral
     std::string name;
     /** Registered type of the value. */
     std::string type;
-    /** Address in the native argument table, or -1 for the object itself. */
-    int argument = -1;
+    /** Index in the native argument table. */
+    unsigned int argument = 0;
     /** Transitive base types of the produced value. */
     std::vector<std::string> bases;
     /** Input ordinal sharing this output's storage, if any. */
@@ -623,15 +486,14 @@ namespace coral
     std::string class_name;
     /** Canonical logical method name for method-like registrations. */
     std::string method_name;
-    /** ID for an implicitly named function result. Empty preserves "self". */
-    std::string output_name;
+    /** Port ID for a returned value. */
+    std::string output_name = "result";
     /** Optional display labels keyed by the original argument or result ID.
      * Renaming a label leaves the persisted ID and invocation order unchanged.
      */
     std::map<std::string, std::string> port_labels;
   };
 
-  using FunctionMetadata = RegistryMetadata;
 
   /** Serialize optional operation metadata on a registry initializer. */
   inline void
@@ -642,9 +504,8 @@ namespace coral
       {
         bool found = false;
         for (auto &arg : initializer.json_serializer.at("arguments"))
-          if (!arg.contains("port_id") && arg.at("name") == id)
+          if (arg.at("port_id") == id)
             {
-              arg["port_id"] = id;
               arg["name"]    = label;
               found          = true;
             }
@@ -772,8 +633,7 @@ namespace coral
     NodeObject(std::shared_ptr<T> data);
 
     /**
-     * Try to construct a new object from a hash string. If the hash is not
-     * found, we store the actual string.
+     * Look up an exact registered ID. Use make_string() for literal text.
      */
     NodeObject(const std::string &hash_str);
 
@@ -836,7 +696,7 @@ namespace coral
     operator()() -> bool;
 
     /**
-     * Set the arguments of the node executor.
+     * Bind all input ports in descriptor order. The producer owns its results.
      */
     void
     set_arguments(const std::vector<NodeObjectPtr> &args);
@@ -847,7 +707,7 @@ namespace coral
      */
     template <typename T>
     static auto
-    register_json_header(const std::string &suffix = "")
+    register_json_header(const std::string &operation_id = "")
       -> detail::NodeObjectInitializer &;
 
     /**
@@ -857,7 +717,7 @@ namespace coral
     template <typename T, typename... Args>
     static auto
     register_json_header(const std::vector<std::string> &arg_names,
-                         const std::string              &suffix = "")
+                         const std::string              &operation_id = "")
       -> detail::NodeObjectInitializer &;
 
     /**
@@ -900,7 +760,7 @@ namespace coral
           initializer.json_serializer["value"] = json(T()).dump();
         }
 
-      initializer.json_serializer["outputs"].push_back(-1);
+      add_constructor_result(initializer);
 
       // Add value parser
       initializer.parse_string =
@@ -963,7 +823,7 @@ namespace coral
       auto &initializer                        = register_json_header<T>();
       initializer.json_serializer["node_type"] = "empty_constructor";
       initializer.node_type                    = NodeType::empty_constructor;
-      initializer.json_serializer["outputs"].push_back(-1);
+      add_constructor_result(initializer);
 
       // Add to the initializer the emtpy executor.
       initializer.executor = [](const NodeObjectPtr &,
@@ -1081,11 +941,9 @@ namespace coral
     }
 
     /**
-     * Register a free function. Use {operation, result, input...} to name
-     * the returned value or {operation, input...} to keep the legacy port
-     * ID "self". With metadata.operation, supply just the input names and
-     * optionally set metadata.output_name. Every value is constructed in
-     * its own output slot. Only mutable references are passed through.
+     * Register one operation. The first name is the unique ID, followed by
+     * the input port IDs in C++ parameter order. Metadata may group overloads
+     * under a common operation and label the result independently.
      */
     template <typename ReturnType, typename... Args>
     static void
@@ -1093,42 +951,28 @@ namespace coral
                       std::vector<std::string>           arg_names,
                       RegistryMetadata                   metadata = {})
     {
-      if (metadata.operation.empty() && arg_names.empty())
-        throw std::runtime_error("Missing function name.");
-
-      const auto operation =
-        metadata.operation.empty() ? arg_names.front() : metadata.operation;
-      const auto key = detail::function_registry_key<decltype(ptr)>(operation);
-      if (metadata.operation.empty() || arg_names.size() == sizeof...(Args) + 1)
-        arg_names.erase(arg_names.begin());
-
+      if (arg_names.size() != sizeof...(Args) + 1 || arg_names.front().empty())
+        throw std::invalid_argument(
+          "Expected operation ID and one ID per input.");
+      const auto key = arg_names.front();
+      arg_names.erase(arg_names.begin());
       if constexpr (std::is_void_v<ReturnType>)
         {
           auto &init =
             register_json_header<decltype(ptr), Args...>(arg_names, key);
           set_executor<ReturnType, Args...>(
-            init, ptr, NodeType::void_function, operation, metadata);
+            init, ptr, NodeType::void_function, key, metadata);
         }
       else
         {
-          // A legacy implicit result followed the mutable arguments in the
-          // output list. Preserve the ordinal used by saved native edges.
-          const bool implicit = arg_names.size() == sizeof...(Args);
-          if (implicit)
-            arg_names.insert(arg_names.begin(),
-                             metadata.output_name.empty() ?
-                               "self" :
-                               metadata.output_name);
+          arg_names.insert(arg_names.begin(), metadata.output_name);
           register_output_type<ReturnType>();
           auto &init =
-            register_json_header<decltype(ptr), ReturnType, Args...>(arg_names,
-                                                                     key);
+            register_json_header<decltype(ptr), ReturnType &, Args...>(
+              arg_names, key);
           set_output_only(init, 0);
-          auto &outputs = init.json_serializer["outputs"];
-          if (!implicit)
-            std::rotate(outputs.begin(), outputs.end() - 1, outputs.end());
           set_executor<ReturnType, Args...>(
-            init, ptr, NodeType::function, operation, metadata);
+            init, ptr, NodeType::function, key, metadata);
         }
     }
 
@@ -1189,38 +1033,10 @@ namespace coral
     is_passthrough_input(const unsigned int index) const;
 
     /**
-     * Returns true if the output at @p index is bound to a node.
-     */
-    bool
-    is_output_bound(const unsigned int index) const;
-
-    /**
-     * Returns true if the output at @p index can be rebound.
-     */
-    bool
-    is_bindable(const unsigned int index) const;
-
-    /**
-     * Bind the ith output to a new NodeObject.
-     *
-     * @code
-     * node->bind_output(0, output_node);
-     * @endcode
-     */
-    void
-    bind_output(const unsigned int index, const NodeObjectPtr &value);
-
-    /**
      * Returns true if any inputs are unbound.
      */
     bool
     has_unbound_inputs() const;
-
-    /**
-     * Returns true if any outputs are unbound.
-     */
-    bool
-    has_unbound_outputs() const;
 
     /**
      * Return a Pointer to the @p index -th input.
@@ -1274,10 +1090,6 @@ namespace coral
      */
     std::string
     hash() const;
-
-    /** Get the concrete type hash exposed by a selected output. */
-    std::string
-    output_hash() const;
 
     /**
      * Return true if this object can be passed where an object of type
@@ -1370,10 +1182,9 @@ namespace coral
     std::vector<ConnectionType> arguments_types;
 
     /**
-     * Track whether inputs and outputs have been explicitly bound.
+     * Track the bound inputs.
      */
     std::vector<bool> input_bound;
-    std::vector<bool> output_bound;
 
     /**
      * A list of all known types and their initializers.
@@ -1406,8 +1217,9 @@ namespace coral
                     std::vector<std::string> names,
                     const RegistryMetadata  &metadata)
     {
-      if (names.empty())
-        throw std::runtime_error("Missing method name.");
+      if (names.size() != sizeof...(Args) + 2 || names.front().empty())
+        throw std::runtime_error(
+          "Expected method ID, receiver ID and one ID per input.");
       const auto name = names.front();
       names.erase(names.begin());
       constexpr bool read_only =
@@ -1425,6 +1237,7 @@ namespace coral
         }
       else
         {
+          names.insert(names.begin() + 1, metadata.output_name);
           register_output_type<Result>();
           auto &init =
             register_json_header<Method, Receiver, Result &, Args...>(names,
@@ -1508,6 +1321,28 @@ namespace coral
       };
     }
 
+    /** Constructor results have a real port. Their storage is the object. */
+    static void
+    add_constructor_result(detail::NodeObjectInitializer &initializer)
+    {
+      auto &record = initializer.json_serializer;
+      auto &args   = record.at("arguments");
+      record.at("outputs").push_back(args.size());
+      args.push_back({{"name", "result"},
+                      {"port_id", "result"},
+                      {"type", record.at("type")},
+                      {"connection_type", "output"}});
+    }
+
+    bool
+    constructs_object() const
+    {
+      const auto kind = initializer.node_type;
+      return kind == NodeType::constructor ||
+             kind == NodeType::empty_constructor ||
+             kind == NodeType::elementary_constructor;
+    }
+
     /**
      * Mark an argument as output-only in the JSON metadata.
      */
@@ -1581,13 +1416,22 @@ namespace coral
 
   template <typename T>
   inline auto
-  NodeObject::register_json_header(const std::string &suffix)
+  NodeObject::register_json_header(const std::string &operation_id)
     -> detail::NodeObjectInitializer &
   {
-    auto hash_str = detail::hash<T>(suffix);
+    const auto hash_str =
+      operation_id.empty() ? detail::hash<T>() : operation_id;
     auto it       = initializers.find(hash_str);
     if (it != initializers.end())
       {
+        if (!operation_id.empty() ||
+            it->second.node_type == NodeType::function ||
+            it->second.node_type == NodeType::void_function ||
+            it->second.node_type == NodeType::method ||
+            it->second.node_type == NodeType::const_method ||
+            it->second.node_type == NodeType::void_method ||
+            it->second.node_type == NodeType::void_const_method)
+          throw std::invalid_argument("Duplicate operation ID: " + hash_str);
         // Reset the construction part, keep the inheritance part
         detail::NodeObjectInitializer fresh;
         fresh.ancestor_casters = std::move(it->second.ancestor_casters);
@@ -1612,10 +1456,13 @@ namespace coral
   template <typename T, typename... Args>
   inline auto
   NodeObject::register_json_header(const std::vector<std::string> &arg_names,
-                                   const std::string              &suffix)
+                                   const std::string              &operation_id)
     -> detail::NodeObjectInitializer &
   {
-    auto &initializer = register_json_header<T>(suffix);
+    if (arg_names.size() != sizeof...(Args) ||
+        std::find(arg_names.begin(), arg_names.end(), "") != arg_names.end())
+      throw std::invalid_argument("Each argument requires a nonempty ID.");
+    auto &initializer = register_json_header<T>(operation_id);
 
     // Now take care of the arguments.
     std::vector<NodeObjectPtr> args = {std::make_shared<NodeObject>(
@@ -1624,11 +1471,10 @@ namespace coral
     std::vector<ConnectionType> arg_connection_types = {
       connection_type<Args>()...};
 
-    if (args.size() != arg_names.size())
-      throw std::runtime_error("Wrong number of arguments.");
 
     for (unsigned int i = 0; i < args.size(); ++i)
       {
+        initializer.json_serializer["arguments"][i]["port_id"] = arg_names[i];
         initializer.json_serializer["arguments"][i]["name"] = arg_names[i];
         initializer.json_serializer["arguments"][i]["type"] = args[i]->hash();
         initializer.json_serializer["arguments"][i]["connection_type"] =
@@ -1751,7 +1597,7 @@ namespace coral
     auto &initializer = register_json_header<T, Args...>(arg_names);
     initializer.json_serializer["node_type"] = "constructor";
     initializer.node_type                    = NodeType::constructor;
-    initializer.json_serializer["outputs"].push_back(-1);
+    add_constructor_result(initializer);
 
     // And the executor.
     initializer.executor = [&initializer](const NodeObjectPtr &,
@@ -1869,12 +1715,10 @@ namespace coral
   {
     if (!ready())
       throw std::runtime_error("Object is not ready.");
-    if (initializer.node_type == NodeType::function)
-      return arguments.front()->get_shared<T>();
     using type = std::remove_cv_t<std::remove_reference_t<T>>;
     std::shared_ptr<type> ptr;
 
-    if (output_hash() != detail::hash<type>())
+    if (hash() != detail::hash<type>())
       {
         const auto it = initializer.ancestor_casters.find(detail::hash<type>());
         if (it == initializer.ancestor_casters.end())
@@ -1938,11 +1782,9 @@ namespace coral
   {
     if (!ready())
       throw std::runtime_error("Object is not ready.");
-    if (initializer.node_type == NodeType::function)
-      return arguments.front()->get_shared<T>();
     using type = std::remove_cv_t<std::remove_reference_t<T>>;
     std::shared_ptr<const type> ptr;
-    if (output_hash() != detail::hash<type>())
+    if (hash() != detail::hash<type>())
       {
         const auto it = initializer.ancestor_casters.find(detail::hash<type>());
         if (it == initializer.ancestor_casters.end())

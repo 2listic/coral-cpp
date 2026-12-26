@@ -1,7 +1,9 @@
 #ifndef CORAL_NETWORK_IMPLEMENTATION_H
 #define CORAL_NETWORK_IMPLEMENTATION_H
 
+#include <charconv>
 #include <fstream>
+#include <limits>
 #include <string>
 
 #include "coral_network.h"
@@ -14,7 +16,6 @@
 
 namespace coral
 {
-  // Static member definition with default value for backward compatibility
   CORAL_IMPL_INLINE std::filesystem::path Network::touch_file_base_path{"./"};
 
   CORAL_IMPL_INLINE size_t Network::n_threads =
@@ -63,7 +64,7 @@ namespace coral
   CORAL_IMPL_INLINE auto
   Connection::to_json() const -> nlohmann::json
   {
-    nlohmann::json json;
+    nlohmann::json json   = nlohmann::json::object();
     json["source"]        = source_id;
     json["target"]        = target_id;
     json["source_output"] = source_output;
@@ -76,27 +77,23 @@ namespace coral
   CORAL_IMPL_INLINE auto
   Connection::from_json(const nlohmann::json &json) -> Connection
   {
-    // Check for required fields
-    if (!json.contains("source") || !json.contains("target"))
-      {
-        throw std::runtime_error(
-          "Connection JSON must contain 'source' and 'target' fields");
-      }
+    if (!json.is_object() || json.size() != 4)
+      throw std::invalid_argument(
+        "A connection requires exactly four indices.");
+    const auto index = [&](const char *name) {
+      const auto &value = json.at(name);
+      if (!value.is_number_integer() ||
+          value.get<std::uint64_t>() > std::numeric_limits<unsigned int>::max())
+        throw std::invalid_argument(std::string("Invalid connection index: ") +
+                                    name);
+      return value.get<unsigned int>();
+    };
 
     Connection conn;
-    conn.source_id = json["source"].get<unsigned int>();
-    conn.target_id = json["target"].get<unsigned int>();
-
-    // Require source_output and target_input fields
-    if (!json.contains("source_output") || !json.contains("target_input"))
-      {
-        throw std::runtime_error(
-          "Connection JSON must contain 'source_output' and 'target_input' fields");
-      }
-
-    conn.source_output = json["source_output"].get<unsigned int>();
-    conn.target_input  = json["target_input"].get<unsigned int>();
-
+    conn.source_id     = index("source");
+    conn.target_id     = index("target");
+    conn.source_output = index("source_output");
+    conn.target_input  = index("target_input");
     return conn;
   }
 
@@ -400,7 +397,8 @@ namespace coral
       throw std::runtime_error(edge + "target has " +
                                std::to_string(target_node->n_inputs()) +
                                " input(s).");
-    if (source_node->descriptor().outputs[conn.source_output].argument == -1 &&
+    if (source_node->constructs_object() &&
+        !source_node->is_passthrough_output(conn.source_output) &&
         get_node_name(conn.source_id).empty())
       set_node_name(conn.source_id,
                     target_node->descriptor().inputs[conn.target_input].name);
@@ -517,30 +515,10 @@ namespace coral
   CORAL_IMPL_INLINE json
   Network::get_registry() const
   {
-    std::set<std::string>                active_types;
-    std::map<std::string, NodeObjectPtr> type_to_node;
-    for (const auto &[id, node] : nodes)
-      {
-        (void)id;
-        active_types.insert(node->hash());
-        if (type_to_node.find(node->hash()) == type_to_node.end())
-          type_to_node[node->hash()] = node;
-      }
-
-    json full   = NodeObject::get_registry();
+    const auto full   = NodeObject::get_registry();
     json result = json::object();
-    for (const auto &type_hash : active_types)
-      {
-        if (full.contains(type_hash))
-          result[type_hash] = full[type_hash];
-        else if (auto it = type_to_node.find(type_hash);
-                 it != type_to_node.end())
-          {
-            // Fallback to the node's own info if not present in the global
-            // registry
-            result[type_hash] = it->second->get_info();
-          }
-      }
+    for (const auto &[id, node] : nodes)
+      result[node->hash()] = full.at(node->hash());
     return result;
   }
 
@@ -558,12 +536,24 @@ namespace coral
     const auto &workflow = json_data["workflow"];
 
     // Check for required fields
-    if (!workflow.contains("nodes"))
+    if (!workflow.contains("nodes") || !workflow.at("nodes").is_object())
       {
         throw std::runtime_error("Workflow must contain 'nodes' object");
       }
 
-    // Clear any existing data
+    if (workflow.contains("edges") && !workflow.at("edges").is_object())
+      throw std::invalid_argument("Workflow edges must be an object.");
+
+    const auto parse_id = [](const std::string &key) {
+      unsigned int id     = 0;
+      const auto   end    = key.data() + key.size();
+      const auto   result = std::from_chars(key.data(), end, id);
+      if (result.ec != std::errc{} || result.ptr != end ||
+          std::to_string(id) != key)
+        throw std::invalid_argument("Invalid graph ID: " + key);
+      return id;
+    };
+
     clear_network();
 
     const auto &nodes_data = workflow["nodes"];
@@ -576,7 +566,7 @@ namespace coral
     // First pass: create all nodes
     for (const auto &[key, value] : nodes_data.items())
       {
-        int id = std::stoi(key); // Convert string key to int
+        const auto id = parse_id(key);
 
         // Prepare node data - ensure type exists for proper
         // deserialization
@@ -593,6 +583,8 @@ namespace coral
         if (node_data.contains("qualified_id"))
           {
             qualified_id = node_data["qualified_id"].get<std::string>();
+            if (qualified_id.empty())
+              throw std::invalid_argument("Empty qualified_id");
             if (!seen_qualified_ids.insert(qualified_id).second)
               {
                 throw DuplicateQualifiedIdException(qualified_id);
@@ -614,7 +606,7 @@ namespace coral
             // Track that this qualified_id was auto-generated
             auto_generated_qualified_ids.insert(qualified_id);
 
-            slog_warn("Node %d missing qualified_id, auto-generated: '%s'",
+            slog_warn("Node %u missing qualified_id, auto-generated: '%s'",
                       id,
                       qualified_id.c_str());
           }
@@ -643,7 +635,7 @@ namespace coral
             Connection conn = Connection::from_json(edge_value);
 
             // Use the edge_key as the connection ID (converted to int)
-            int conn_id = std::stoi(edge_key);
+            const auto conn_id = parse_id(edge_key);
 
             try
               {
@@ -693,7 +685,13 @@ namespace coral
     std::map<unsigned int, std::vector<unsigned int>> incoming;
     std::map<unsigned int, unsigned int>              in_degree;
     for (const auto &[node_id, node] : nodes)
-      in_degree[node_id] = 0;
+      {
+        if (node->node_type() == NodeType::abstract ||
+            node->node_type() == NodeType::output_only)
+          throw std::runtime_error("Node " + std::to_string(node_id) +
+                                   " has no constructor: " + node->hash());
+        in_degree[node_id] = 0;
+      }
     std::map<Endpoint, unsigned int> feeds;
     for (const auto &[conn_id, conn] : connections)
       {
@@ -1039,11 +1037,13 @@ namespace coral
                             const PortDescriptor &port,
                             const ConnectionType  direction) {
       auto name = port.name;
-      if (port.argument == -1 && !get_node_name(id).empty())
+      if (nodes.at(id)->constructs_object() &&
+          direction == ConnectionType::output && !get_node_name(id).empty())
         name = get_node_name(id);
       json arg = {{"name", name},
                   {"type", port.type},
-                  {"port_id", std::to_string(id) + "/" + port.id},
+                  {"port_id",
+                   json::array({std::to_string(id), port.id}).dump()},
                   {"connection_type", magic_enum::enum_name(direction)}};
       if (!port.bases.empty())
         arg["bases"] = port.bases;
@@ -1077,7 +1077,7 @@ namespace coral
 
             // A connected Base & may actually forward a Derived object.
             const auto &source = resolved.at({id, output});
-            port.type          = source->output_hash();
+            port.type          = source->hash();
             port.bases         = source->initializer.json_serializer.value(
               "bases", std::vector<std::string>{});
           }
@@ -1106,7 +1106,7 @@ namespace coral
   CORAL_IMPL_INLINE auto
   Network::connections_to_json() const -> nlohmann::json
   {
-    nlohmann::json json;
+    nlohmann::json json = nlohmann::json::object();
 
     for (const auto &[connection_id, connection] : connections)
       json[std::to_string(connection_id)] = connection.to_json();
@@ -1119,7 +1119,7 @@ namespace coral
   CORAL_IMPL_INLINE auto
   Network::nodes_to_json() const -> nlohmann::json
   {
-    nlohmann::json json;
+    nlohmann::json json = nlohmann::json::object();
 
     for (const auto &[node_id, node] : nodes)
       {
@@ -1178,7 +1178,7 @@ namespace coral
   CORAL_IMPL_INLINE auto
   Network::to_json() const -> nlohmann::json
   {
-    nlohmann::json json;
+    nlohmann::json json       = nlohmann::json::object();
     json["workflow"]["nodes"] = nodes_to_json();
     json["workflow"]["edges"] = connections_to_json();
 
@@ -1252,43 +1252,7 @@ namespace coral
     initializer.parse_string =
       [](const std::string &value) -> std::shared_ptr<entt::meta_any> {
       auto        t       = std::make_shared<Network>();
-      std::string payload = value;
-      bool        is_path = false;
-      if (!value.empty())
-        {
-          try
-            {
-              is_path = std::filesystem::exists(value);
-            }
-          catch (const std::filesystem::filesystem_error &)
-            {
-              is_path = false;
-            }
-        }
-      if (is_path)
-        {
-          std::ifstream input(value);
-          if (!input)
-            throw std::runtime_error("Failed to open network file: " + value);
-          std::ostringstream buffer;
-          buffer << input.rdbuf();
-          payload = buffer.str();
-        }
-
-
-
-      auto j = json::parse(payload);
-      if (j.is_string())
-        j = json::parse(j.get<std::string>());
-      if (!j.contains("workflow") && j.contains("value"))
-        {
-          const auto &inner = j.at("value");
-          if (inner.is_string())
-            j = json::parse(inner.get<std::string>());
-          else
-            j = inner;
-        }
-      t->from_json(j);
+      t->from_json(json::parse(value));
       return std::make_shared<entt::meta_any>(t);
     };
 
@@ -1331,10 +1295,11 @@ namespace coral
         }
       network.run();
       for (unsigned int i = 0; i < outputs.size(); ++i)
-        if (node->is_bindable(i))
+        if (!node->is_passthrough_output(i))
           {
             const auto &[id, output] = outputs[i];
-            node->bind_output(i, network.get_node(id)->get_output(output));
+            node->arguments[node->descriptor().outputs[i].argument] =
+              network.get_node(id)->get_output(output);
           }
       return detail::meta_any_ref(*node);
     };

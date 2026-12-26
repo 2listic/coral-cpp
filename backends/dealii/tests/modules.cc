@@ -22,17 +22,16 @@ namespace
     coral::Network network;
 
     auto triangulation  = coral::make_node<dealii::Triangulation<2>>();
-    auto grid_generator = coral::make_method_node(
-      "GridGenerator::generate_from_name_and_arguments<2>",
-      dealii::GridGenerator::generate_from_name_and_arguments<2, 2>);
+    auto grid_generator =
+      coral::make_node("GridGenerator::generate_from_name_and_arguments<2>");
     auto refine_global = coral::make_node("Triangulation<2>::refine_global");
 
     auto tri_id  = network.add_node(triangulation);
     auto grid_id = network.add_node(grid_generator);
     auto ref_id  = network.add_node(refine_global);
 
-    auto name_node = coral::make_node(std::string("hyper_cube"));
-    auto args_node = coral::make_node(std::string("0: 1: false"));
+    auto name_node = coral::make_string(std::string("hyper_cube"));
+    auto args_node = coral::make_string(std::string("0: 1: false"));
     auto name_id   = network.add_node(name_node);
     auto args_id   = network.add_node(args_node);
 
@@ -98,7 +97,9 @@ TEST(Modules, NetworkFileParse)
   coral::register_all_types();
 
   auto node = coral::make_node<coral::Network>();
-  node->parse_string(path);
+  std::ifstream input(path);
+  ASSERT_TRUE(input);
+  node->parse_string(nlohmann::json::parse(input).dump());
 
   ASSERT_TRUE(node->ready());
   EXPECT_GT(node->get<coral::Network>().n_nodes(), 0u);
@@ -115,7 +116,7 @@ TEST(Modules, SingleNodeNetwork)
   EXPECT_EQ(network.get_outputs().size(), 1u);
 }
 
-TEST(Modules, NetworkNodeExposesDanglingSelfOutput)
+TEST(Modules, NetworkNodeExposesDanglingResult)
 {
   coral::register_all_types();
 
@@ -142,7 +143,7 @@ TEST(Modules, NetworkNodeExposesDanglingSelfOutput)
   EXPECT_EQ(info["arguments"][0]["type"], "dealii::Triangulation<2, 2>");
 }
 
-TEST(Modules, NetworkNodeExposesDerivedSelfOutput)
+TEST(Modules, NetworkNodeExposesDerivedResult)
 {
   coral::register_all_types();
 
@@ -155,7 +156,8 @@ TEST(Modules, NetworkNodeExposesDerivedSelfOutput)
   coral::NodeObjectPtr network_node;
   coral::from_json(node_json, network_node);
 
-  // The FE_Q node also exposes its dangling fe_degree input: look for SELF.
+  // The FE_Q node also exposes its dangling fe_degree input: look for the
+  // result.
   const auto  info = network_node->get_info();
   const auto &args = info["arguments"];
   const auto  self = std::find_if(args.begin(), args.end(), [](const auto &a) {
@@ -175,8 +177,7 @@ TEST(Modules, CompleteNetworkNoIO)
 
   coral::Network network;
   auto           source_id = network.add_node(coral::make_node(1u));
-  auto           sink_id =
-    network.add_node(coral::make_method_node("consume", consume_unsigned));
+  auto           sink_id   = network.add_node(coral::make_node("consume"));
 
   network.add_connection(source_id, sink_id, 0, 0);
 

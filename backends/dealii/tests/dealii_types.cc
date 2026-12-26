@@ -98,14 +98,13 @@ TEST(dealiiTypes, TriangulationHyperCube)
   auto &tria = obj->get<Triangulation<2>>();
 
   NodeObjectPtr make_grid =
-    make_method_node("GridGenerator::generate_from_name_and_arguments<2>",
-                     GridGenerator::generate_from_name_and_arguments<2, 2>);
+    make_node("GridGenerator::generate_from_name_and_arguments<2>");
 
   EXPECT_TRUE(registry.contains(make_grid->hash()));
   EXPECT_EQ(registry[make_grid->hash()]["type"], make_grid->hash());
 
-  NodeObjectPtr name      = make_node("hyper_cube");
-  NodeObjectPtr arguments = make_node("-1.0: 1.0: false");
+  NodeObjectPtr name      = make_string("hyper_cube");
+  NodeObjectPtr arguments = make_string("-1.0: 1.0: false");
 
   make_grid->set_arguments({obj, name, arguments});
   (*make_grid)();

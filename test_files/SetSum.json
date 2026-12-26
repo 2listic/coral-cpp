@@ -3,19 +3,11 @@
     "nodes": {
       "0": {
         "type": "std::set<unsigned int>",
-        "position": {
-          "x": 235.20748070627937,
-          "y": 16.63389801607004
-        },
         "value": "[1, 2, 3, 4, 5]",
         "qualified_id": "0"
       },
       "1": {
-        "type": "sum_set::std::function<unsigned int (const std::set<unsigned int> &)>",
-        "position": {
-          "x": 727.0019134920428,
-          "y": 74.81589338742796
-        },
+        "type": "sum_set",
         "qualified_id": "1"
       }
     },

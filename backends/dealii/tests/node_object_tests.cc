@@ -102,8 +102,7 @@ TEST(NodeObject, VoidMethodRegistration)
                                      {"set_value", "my_class", "value"});
 
   coral::NodeObjectPtr obj = coral::make_node(MyClass());
-  coral::NodeObjectPtr fun =
-    coral::make_method_node("set_value", &MyClass::set_value);
+  coral::NodeObjectPtr fun = coral::make_node("set_value");
   coral::NodeObjectPtr arg = coral::make_node(42);
 
   ASSERT_EQ(obj->get<MyClass>().value, 1)
@@ -122,16 +121,15 @@ TEST(NodeObject, NonVoidMethodRegistration)
 {
   coral::NodeObject::register_type<MyClass>();
   coral::NodeObject::register_type<int>();
-  coral::NodeObject::register_method(
-    &MyClass::add_value, {"add_value", "my_class", "output", "value"});
+  coral::NodeObject::register_method(&MyClass::add_value,
+                                     {"add_value", "my_class", "value"});
 
   coral::NodeObjectPtr obj = coral::make_node(MyClass());
-  coral::NodeObjectPtr fun =
-    coral::make_method_node("add_value", &MyClass::add_value);
-  coral::NodeObjectPtr out = coral::make_node(0);
+  coral::NodeObjectPtr fun = coral::make_node("add_value");
+  coral::NodeObjectPtr out = fun->get_output(1);
   coral::NodeObjectPtr arg = coral::make_node(42);
 
-  fun->set_arguments({obj, out, arg});
+  fun->set_arguments({obj, arg});
   (*fun)();
   ASSERT_EQ(obj->get<MyClass>().value, 43);
   ASSERT_EQ(out->get<int>(), 43)
@@ -143,10 +141,9 @@ TEST(NodeObject, FunctionRegistration)
   auto my_function = [](int a, int b) { return a + b; };
 
   NodeObject::register_type<int>();
-  NodeObject::register_function(my_function,
-                                {{"my_function", "sum", "a", "b"}});
+  NodeObject::register_function(my_function, {{"my_function", "a", "b"}});
 
-  NodeObjectPtr obj = coral::make_method_node("my_function", my_function);
+  NodeObjectPtr obj = coral::make_node("my_function");
 
   // Check number of inputs and outputs
   ASSERT_EQ(obj->n_inputs(), 2);
@@ -161,17 +158,15 @@ TEST(NodeObject, LambdaNoInputIntOutput)
   auto guide = []() -> int { return 42; };
 
   NodeObject::register_elementary_type<int>();
-  NodeObject::register_function(guide,
-                                {"life_the_universe_everything", "answer"});
+  NodeObject::register_function(guide, {"life_the_universe_everything"});
 
-  NodeObjectPtr fun =
-    coral::make_method_node("life_the_universe_everything", guide);
-  NodeObjectPtr out = coral::make_node(0);
+  NodeObjectPtr fun = coral::make_node("life_the_universe_everything");
+  NodeObjectPtr out = fun->get_output(0);
 
   ASSERT_EQ(fun->n_inputs(), 0);
   ASSERT_EQ(fun->n_outputs(), 1);
 
-  fun->set_arguments({out});
+  fun->set_arguments({});
   (*fun)();
   ASSERT_TRUE(out->ready());
   ASSERT_EQ(out->get<int>(), 42);
@@ -200,13 +195,15 @@ TEST(NodeObject, NonDefaultFunctionOutputAndOverloads)
     return FiniteElementSpace(degree, components);
   };
 
-  NodeObject::register_function(make_space_1, {"degree"}, metadata);
+  NodeObject::register_function(make_space_1,
+                                {"space.scalar", "degree"},
+                                metadata);
   NodeObject::register_function(make_space_2,
-                                {"degree", "components"},
+                                {"space.vector", "degree", "components"},
                                 metadata);
 
-  auto space_1 = make_method_node("Finite element space", make_space_1);
-  auto space_2 = make_method_node("Finite element space", make_space_2);
+  auto space_1 = make_node("space.scalar");
+  auto space_2 = make_node("space.vector");
 
   ASSERT_NE(space_1->hash(), space_2->hash());
   ASSERT_EQ(space_1->n_arguments(), 2u);
@@ -217,22 +214,22 @@ TEST(NodeObject, NonDefaultFunctionOutputAndOverloads)
 
   space_1->bind_input(0, make_node(2));
   (*space_1)();
-  ASSERT_EQ(space_1->get<FiniteElementSpace>().degree, 2);
-  ASSERT_EQ(space_1->get<FiniteElementSpace>().components, 1);
+  ASSERT_EQ(space_1->get_output(0)->get<FiniteElementSpace>().degree, 2);
+  ASSERT_EQ(space_1->get_output(0)->get<FiniteElementSpace>().components, 1);
 
   auto consume_space = [](const FiniteElementSpace &space) {
     return space.degree + space.components;
   };
   NodeObject::register_function(consume_space, {"consume_space", "space"});
-  auto consumer = make_method_node("consume_space", consume_space);
+  auto consumer = make_node("consume_space");
   consumer->bind_input(0, space_1->get_output(0));
   (*consumer)();
-  ASSERT_EQ(consumer->get<int>(), 3);
+  ASSERT_EQ(consumer->get_output(0)->get<int>(), 3);
 
   space_2->bind_inputs({{make_node(3), 0}, {make_node(4), 0}});
   (*space_2)();
-  ASSERT_EQ(space_2->get<FiniteElementSpace>().degree, 3);
-  ASSERT_EQ(space_2->get<FiniteElementSpace>().components, 4);
+  ASSERT_EQ(space_2->get_output(0)->get<FiniteElementSpace>().degree, 3);
+  ASSERT_EQ(space_2->get_output(0)->get<FiniteElementSpace>().components, 4);
 
   const auto registry = NodeObject::get_registry();
   ASSERT_TRUE(registry.contains(space_1->hash()));
@@ -241,40 +238,18 @@ TEST(NodeObject, NonDefaultFunctionOutputAndOverloads)
   EXPECT_EQ(registry[space_1->hash()]["display_name"], "Finite element space");
 }
 
-TEST(NodeObject, OutputBindingRules)
+TEST(NodeObject, ResultsBelongToTheirProducer)
 {
   NodeObject::register_elementary_type<int>();
-
-  // Elementary nodes expose only self output, which is not bindable.
-  NodeObjectPtr value = make_node(7);
-  ASSERT_EQ(value->n_outputs(), 1u);
-  EXPECT_FALSE(value->is_bindable(0));
-  EXPECT_THROW(value->bind_output(0, make_node(9)), std::runtime_error);
-
-  auto add = [](int a, int b) { return a + b; };
-  NodeObject::register_function(add, {"add", "sum", "a", "b"});
-  NodeObjectPtr fun = make_method_node("add", add);
-  ASSERT_EQ(fun->n_outputs(), 1u);
-  EXPECT_TRUE(fun->is_bindable(0));
-
-  NodeObjectPtr out = make_node(0);
-  fun->bind_output(0, out);
-  EXPECT_EQ(fun->get_output(0), out);
-}
-
-TEST(NodeObject, OutputBindingErrors)
-{
-  NodeObject::register_elementary_type<int>();
-
-  NodeObjectPtr value = make_node(1);
-  EXPECT_THROW(value->is_bindable(1), std::runtime_error);
-  EXPECT_THROW(value->bind_output(1, make_node(2)), std::runtime_error);
-
-  auto add = [](int a, int b) { return a + b; };
-  NodeObject::register_function(add, {"add", "sum", "a", "b"});
-  NodeObjectPtr fun = make_method_node("add", add);
-  ASSERT_EQ(fun->n_outputs(), 1u);
-  EXPECT_THROW(fun->bind_output(0, nullptr), std::runtime_error);
+  NodeObject::register_function([](int a) { return a + 1; }, {"next", "a"});
+  auto fun    = make_node("next");
+  auto output = fun->get_output(0);
+  EXPECT_THROW(fun->set_arguments({make_node(0), make_node(2)}),
+               std::invalid_argument);
+  fun->set_arguments({make_node(2)});
+  (*fun)();
+  EXPECT_EQ(output->get<int>(), 3);
+  EXPECT_THROW(fun->get<int>(), std::runtime_error);
 }
 
 TEST(NodeObject, InputBindingErrors)
@@ -282,8 +257,8 @@ TEST(NodeObject, InputBindingErrors)
   NodeObject::register_elementary_type<int>();
 
   auto add = [](int a, int b) { return a + b; };
-  NodeObject::register_function(add, {"add", "sum", "a", "b"});
-  NodeObjectPtr fun = make_method_node("add", add);
+  NodeObject::register_function(add, {"add", "a", "b"});
+  NodeObjectPtr fun = make_node("add");
 
   ASSERT_GT(fun->n_inputs(), 0u);
   EXPECT_THROW(fun->bind_input(fun->n_inputs(), make_node(1)),
@@ -301,7 +276,7 @@ TEST(NodeObject, InputBindingWorks)
   };
   NodeObject::register_function(consume, {"consume_ints", "a", "b"});
 
-  NodeObjectPtr fun = make_method_node("consume_ints", consume);
+  NodeObjectPtr fun = make_node("consume_ints");
   NodeObjectPtr a   = make_node(10);
   NodeObjectPtr b   = make_node(20);
 
@@ -318,37 +293,31 @@ TEST(NodeObject, BindingStateQueries)
   NodeObject::register_elementary_type<int>();
 
   auto add = [](int a, int b) { return a + b; };
-  NodeObject::register_function(add, {"add", "sum", "a", "b"});
+  NodeObject::register_function(add, {"add", "a", "b"});
 
-  NodeObjectPtr fun = make_method_node("add", add);
+  NodeObjectPtr fun = make_node("add");
   ASSERT_EQ(fun->n_inputs(), 2u);
   ASSERT_EQ(fun->n_outputs(), 1u);
 
   EXPECT_FALSE(fun->is_input_bound(0));
   EXPECT_FALSE(fun->is_input_bound(1));
   EXPECT_TRUE(fun->has_unbound_inputs());
-  EXPECT_FALSE(fun->is_output_bound(0));
-  EXPECT_TRUE(fun->has_unbound_outputs());
 
   NodeObjectPtr a   = make_node(1);
   NodeObjectPtr b   = make_node(2);
-  NodeObjectPtr out = make_node(0);
+  auto          out = fun->get_output(0);
 
   fun->bind_input(0, a);
   fun->bind_input(1, b);
-  fun->bind_output(0, out);
+  (*fun)();
+  EXPECT_EQ(out->get<int>(), 3);
 
   EXPECT_TRUE(fun->is_input_bound(0));
   EXPECT_TRUE(fun->is_input_bound(1));
   EXPECT_FALSE(fun->has_unbound_inputs());
-  EXPECT_TRUE(fun->is_output_bound(0));
-  EXPECT_FALSE(fun->has_unbound_outputs());
+  EXPECT_TRUE(fun->get_output(0)->ready());
 
   NodeObjectPtr value = make_node(3);
-  EXPECT_TRUE(value->is_output_bound(0));
-  EXPECT_FALSE(value->has_unbound_outputs());
-  EXPECT_THROW(value->is_output_bound(1), std::runtime_error);
-  EXPECT_THROW(value->is_bindable(1), std::runtime_error);
   EXPECT_THROW(value->get_output(1), std::runtime_error);
   EXPECT_THROW(value->get_input(0), std::runtime_error);
   EXPECT_THROW(value->is_input_bound(0), std::runtime_error);
@@ -362,20 +331,15 @@ TEST(NodeObject, PassThroughOutputBindingState)
   auto bump = [](int &a) { ++a; };
   NodeObject::register_function(bump, {"bump", "a"});
 
-  NodeObjectPtr fun = make_method_node("bump", bump);
+  NodeObjectPtr fun = make_node("bump");
   ASSERT_EQ(fun->n_inputs(), 1u);
   ASSERT_EQ(fun->n_outputs(), 1u);
 
   EXPECT_TRUE(fun->is_passthrough_input(0));
-  EXPECT_FALSE(fun->is_bindable(0));
-  EXPECT_FALSE(fun->is_output_bound(0));
-  EXPECT_TRUE(fun->has_unbound_outputs());
 
   NodeObjectPtr value = make_node(1);
   fun->bind_input(0, value);
 
-  EXPECT_TRUE(fun->is_output_bound(0));
-  EXPECT_FALSE(fun->has_unbound_outputs());
-  EXPECT_THROW(fun->bind_output(0, make_node(2)), std::runtime_error);
+  EXPECT_EQ(fun->get_output(0), value);
   EXPECT_THROW(fun->is_passthrough_input(1), std::runtime_error);
 }

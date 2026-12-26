@@ -17,31 +17,43 @@ workers. Here is the essential part of the example.
 using namespace coral;
 NodeObject::register_elementary_type<int>();
 RegistryMetadata factory{"twice", "Double the input"};
-factory.port_labels = {{"self", "Doubled measurement"}};
-NodeObject::register_function(&contract::twice, {"input"}, factory);
+factory.port_labels = {{"result", "Doubled measurement"}};
+NodeObject::register_function(&contract::twice, {"twice", "input"}, factory);
 NodeObject::register_base<contract::Result, contract::Measurement>();
-NodeObject::register_function(&contract::check, {"value"}, {"check"});
+NodeObject::register_function(&contract::check, {"check", "value"}, {"check"});
 ```
 
-The stable local output ID is `self`. The client shows “Doubled
-measurement”. A translated label can change independently of the edge.
-Choose explicit, nonempty IDs for every new parameter. Use
-`factory.output_name = "measurement"` to choose another ID for a new
-function and use that same key in `port_labels`. Changing an ID on an
-existing plugin requires updating its saved edges.
+The stable node IDs are `twice` and `check`. The client shows “Doubled
+measurement” on the `result` port. Select each node by its registry key.
+The native table contains storage information used by the adapter. The
+public discovery reply uses the key alone to identify the definition.
 
-A free function's native registry key still includes its signature. Query
-the active registry to resolve overloads. A client should never build that
-key by guessing compiler spellings. In C++ use
-`make_method_node("twice", &contract::twice)`. In a workflow use the
-`type` returned by discovery. A port ID is unique within one node and
-direction. Different ports can share the same label.
+A minimal public definition for an integer operation could look like this.
+
+```json
+{
+  "double_integer": {
+    "node_type": "function",
+    "inputs": {
+      "input": {"name": "Input", "type": "int", "min_connections": 1}
+    },
+    "outputs": {
+      "result": {"name": "Doubled value", "type": "int"}
+    }
+  }
+}
+```
+
+Save an instance as `{"kind":"registered","type":"double_integer"}`.
+Connect to its port by ID. The editor and MCP generate the offline
+signature from discovery. The service checks used IDs and compatible
+types against the live registry before running.
 
 ## What the arguments mean
 
 | Declaration | Incoming value | Outgoing value | Ownership |
 | --- | --- | --- | --- |
-| Object constructor | Constructor parameters | `self` | The constructed node owns the object |
+| Object constructor | Constructor parameters | `result` | The constructed node owns the object |
 | Parameter by value or `const T &` | One provider | None | Read during invocation |
 | Parameter `T &` | One provider | The same object | Mutations are visible through aliases |
 | Function returning `T` | Function parameters | One result plus any mutable parameters | The result slot owns the returned object |
@@ -55,11 +67,17 @@ the registered names of a handle and its pointee distinct. A callable
 returning a raw reference needs a wrapper with explicit ownership.
 Use a mutable argument when the intended result is an alias.
 
-With the positional API use `{"twice", "result", "input"}` to name an
-explicit free-function result. Use `{"twice", "input"}` to retain the
-implicit ID `self`. With `RegistryMetadata::operation` supply just the
-parameter IDs. For methods supply the operation ID, receiver ID, result
-ID for a non-void method, then the parameter IDs.
+A free function takes the operation ID followed by one ID per parameter.
+For a method, place the receiver ID immediately after the operation ID.
+A non-void operation creates its own output slot. Set
+`metadata.output_name = "mesh"` to name the return port `mesh`. The name
+`self` is legal when declared explicitly and has no built-in semantics.
+Each ID must be unique within its direction. Display labels may repeat.
+
+Register overloads under separate keys such as `space.scalar` and
+`space.vector`. Set their `RegistryMetadata::operation` to a common
+value to group them in the palette. The operation name is descriptive.
+Graph execution always uses the exact key.
 
 ## From native registration to an edge
 
@@ -71,10 +89,10 @@ ID for a non-void method, then the parameter IDs.
    bases. An alias records the corresponding input ordinal in
    `passthrough_input`. The descriptor belongs to the node. Re-read it
    after replacing a dynamic interface.
-3. Native edges use zero-based ordinals within each direction. The
-   implicit free-function result follows mutable arguments to preserve
-   the order of historical edges. An explicitly named positional result
-   precedes mutable parameters. Always inspect the descriptor.
+3. Native edges use zero-based ordinals within each direction. Results
+   and mutable parameters appear in native argument order. Look up the
+   ordinal through the descriptor. A constructor's result refers to the
+   constructed node. The owner of a returned value is a separate slot.
 4. The service publishes maps keyed by ID. It projects the native
    pass-through ordinal to an input ID and exposes configuration fields
    such as a primitive's `value` separately. The saved workflow uses
@@ -95,7 +113,7 @@ over assembling the argument vector manually.
 
 The native interface exposes unconnected ports in ascending child ID,
 then local port ordinal, independently for inputs and outputs. A port key
-such as `4/temperature` identifies the child endpoint. Renaming a child
+such as `["4","temperature"]` identifies the child endpoint. Renaming a child
 does not change that key. Renumbering children can change it. An exposed
 mutable argument uses one storage slot referenced from both directions.
 A connected mutable input with a free output publishes the resolved
@@ -113,31 +131,36 @@ infer a dependency between independent writers.
 
 A serialized native network includes each nested workflow and its
 interface. Loading checks the directional ordinals, argument sharing,
-types and endpoint IDs where available. Older tables can list arguments
-in another order. An older output declared as a base can be supplied by
-a concrete subtype. Missing child values and inconsistent bindings fail
-during loading. The platform resolves transparent editor groups separately.
+types and endpoint IDs. A permutation of the argument table is valid
+when its directional indices still refer to the correct endpoints.
+The service resolves transparent editor groups separately.
 
-## Migrating a plugin
+## Check a graph before running it
 
-- Rebuild every plugin against the same installed headers and shared core
-  as the executable. The C++ object layout changed.
-- The native output sentinel `-1` identifies a constructed object.
-  Old function descriptions with `output_type` and `-1` are translated
-  to a result slot and checked against the registered interface. For
-  example, an old output list `[0, -1]` becomes `[1, 0]` when the result
-  is inserted at slot zero. The public edges still see the mutable
-  argument first and the result second.
-- Audit old explicit result names, especially for non-default-constructible
-  types where older registrations could discard the name. Retain the
-  published ID when updating the registration. If an old graph supplied
-  an object to a result slot, decide whether the operation should mutate
-  that object. Express observable mutation as a mutable argument. Review
-  existing edges before saving the revised graph.
-- A service can report a failure at a logical `node_path` before
-  submission. The standalone C++ loader can run constructors during
-  deserialization. Loading an untrusted plugin or graph is unsafe.
-  The native CLI currently provides registration and execution.
+```sh
+coral-cpp -p /path/to/plugin.so register --registry-path node_types.json
+coral-cpp -p /path/to/plugin.so validate graph.json
+coral-cpp -p /path/to/plugin.so run graph.json
+```
+
+The `validate` command loads the plugin, deserializes literal values,
+checks topology and types, and requires a provider for every open input.
+It does not run the graph, construct the mesh or write run markers.
+Plugin initialization can still acquire resources. A successful check
+cannot predict a numerical failure during execution.
+
+## Updating a pre-release plugin
+
+Rebuild the plugin against the installed SDK. Assign stable operation IDs
+and remove any positional return names from the registration arguments.
+Use `make_node("twice")` for operations and `make_string("mesh.vtk")`
+for string values. Bind only the inputs. Read results with `get_output`.
+
+Regenerate native graphs from the new descriptors. Every output refers to
+a real argument with an explicit ID. Negative indices, inferred returns,
+old compiler-dependent operation keys and placeholder result objects have
+no translation path. Regenerate saved workflow signatures in Coral after
+rebuilding connections. A label change alone requires no graph edits.
 
 ## Test the installed SDK
 
@@ -171,8 +194,7 @@ missing and incompatible providers. A missing plugin fails the test.
 
 ## Test discovery and execution through MCP
 
-Use the companion Coral adapter changes for connected literals and
-type-only metadata. This test needs a platform checkout with its MCP
+Use the same Coral checkout as above, with its MCP
 dependencies installed. From the same shell run
 
 ```sh
