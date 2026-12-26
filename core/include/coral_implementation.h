@@ -19,30 +19,10 @@ namespace coral
   CORAL_IMPL_INLINE
   NodeObject::NodeObject(const std::string &hash_str)
   {
-    auto initializer_it = initializers.find(hash_str);
-    if (initializer_it == initializers.end())
-      {
-        const auto canonical_hash = detail::canonical_type_key(hash_str);
-        for (auto it = initializers.begin(); it != initializers.end(); ++it)
-          if (detail::canonical_type_key(it->first) == canonical_hash)
-            {
-              initializer_it = it;
-              break;
-            }
-      }
-
-    if (initializer_it != initializers.end())
-      {
-        initializer = initializer_it->second;
-        if (initializer_it->first != hash_str)
-          initializer.json_serializer["type"] = hash_str;
-      }
-    else
-      {
-        // If we did not find the hash, this is actually an std::string
-        // object-.
-        *this = NodeObject(std::make_shared<std::string>(hash_str));
-      }
+    const auto it = initializers.find(hash_str);
+    if (it == initializers.end())
+      throw std::runtime_error("Unknown node ID: " + hash_str);
+    initializer = it->second;
     initialize_arguments();
     setup_network_if_needed();
   }
@@ -63,19 +43,19 @@ namespace coral
 
   namespace detail
   {
-    /** Apply derived metadata to a copy. Old snapshots omit these fields. */
+    /** Publish derived metadata without changing registered storage. */
     CORAL_IMPL_INLINE void
     publish_ports(json &definition, const NodeDescriptor &ports)
     {
       // Publish the result type's conversions after registration is
       // complete, including bases registered after the producer.
       for (const auto &port : ports.outputs)
-        if (port.argument >= 0 && !port.bases.empty())
+        if (!port.bases.empty())
           definition["arguments"][port.argument]["bases"] = port.bases;
       for (const auto &port : ports.inputs)
         {
           auto &arg = definition["arguments"][port.argument];
-          // The legacy adapter shares pass-through metadata in both
+          // The native argument table shares pass-through metadata in both
           // directions. A minimum there would require an output consumer.
           if (arg["connection_type"] == "input" &&
               !arg.contains("configuration_path") &&
@@ -190,6 +170,9 @@ namespace coral
   CORAL_IMPL_INLINE auto
   NodeObject::operator()() -> bool
   {
+    if (node_type() == NodeType::abstract ||
+        node_type() == NodeType::output_only)
+      throw std::runtime_error(hash() + " has no constructor.");
     std::vector<size_t> not_ready_arguments;
     for (size_t i = 0; i < arguments.size(); ++i)
       {
@@ -255,27 +238,10 @@ namespace coral
   CORAL_IMPL_INLINE void
   NodeObject::set_arguments(const std::vector<NodeObjectPtr> &args)
   {
-    if (initializer.node_type == NodeType::function &&
-        args.size() == arguments.size() &&
-        (!args.front() || args.front().get() == this))
-      throw std::invalid_argument("Invalid function result slot.");
-    // An implicit result used to live in the function object. A caller
-    // supplying only the inputs keeps the preallocated result slot.
-    if (initializer.node_type == NodeType::function &&
-        args.size() + 1 == arguments.size())
-      {
-        std::copy(args.begin(), args.end(), arguments.begin() + 1);
-        return;
-      }
-    if (args.size() != initializer.json_serializer["arguments"].size())
-      throw std::runtime_error(
-        "Wrong number of arguments: " + std::to_string(args.size()) +
-        " instead of " +
-        std::to_string(initializer.json_serializer["arguments"].size()) + ".");
-    if (arguments_types.size() !=
-        initializer.json_serializer["arguments"].size())
-      initialize_arguments();
-    this->arguments = args;
+    if (args.size() != ports.inputs.size())
+      throw std::invalid_argument("Expected one value for each input port.");
+    for (unsigned int i = 0; i < args.size(); ++i)
+      bind_input(i, args[i]);
   }
 
 
@@ -292,20 +258,18 @@ namespace coral
         std::set<std::string> ids;
         for (const int index : definition.at(input ? "inputs" : "outputs"))
           {
-            const bool self = index == -1;
-            if (index < (input ? 0 : -1) ||
-                index >= static_cast<int>(args.size()))
+            if (index < 0 || index >= static_cast<int>(args.size()))
               throw std::runtime_error(result.type +
                                        ": invalid argument index " +
                                        std::to_string(index));
-            const auto    &arg = self ? definition : args.at(index);
+            const auto    &arg = args.at(index);
             PortDescriptor port;
             port.argument = index;
-            port.name     = self ? "self" : arg.at("name").get<std::string>();
+            port.name     = arg.at("name").get<std::string>();
             port.type     = arg.at("type");
-            port.id       = self ? "self" : arg.value("port_id", port.name);
+            port.id       = arg.at("port_id").get<std::string>();
             if (port.id.empty())
-              port.id = "arg-" + std::to_string(index);
+              throw std::runtime_error(result.type + ": missing port ID");
             if (!ids.insert(port.id).second)
               throw std::runtime_error(result.type + ": duplicate port ID " +
                                        port.id);
@@ -317,7 +281,7 @@ namespace coral
                 else if (type != initializers.end())
                   port.bases = type->second.json_serializer.value(
                     "bases", std::vector<std::string>{});
-                if (!self && arg.at("connection_type") == "pass_through")
+                if (arg.at("connection_type") == "pass_through")
                   {
                     auto it = std::find_if(result.inputs.begin(),
                                            result.inputs.end(),
@@ -342,16 +306,17 @@ namespace coral
   {
     ports            = describe(initializer.json_serializer);
     const auto &args = initializer.json_serializer.at("arguments");
-    arguments.assign(args.size(), nullptr);
+    // A constructor stores the value in this node. Its final output
+    // descriptor is not an argument passed to the C++ constructor.
+    arguments.assign(args.size() - (constructs_object() ? 1 : 0), nullptr);
     arguments_types.clear();
     for (const auto &arg : args)
       arguments_types.push_back(magic_enum::enum_cast<ConnectionType>(
                                   arg.at("connection_type").get<std::string>())
                                   .value());
     input_bound.assign(ports.inputs.size(), false);
-    output_bound.assign(ports.outputs.size(), false);
     for (const auto &port : ports.outputs)
-      if (port.argument >= 0)
+      if (!constructs_object() || port.passthrough_input)
         arguments[port.argument] = std::make_shared<NodeObject>(port.type);
   }
 
@@ -399,10 +364,8 @@ namespace coral
   {
     if (!(index < ports.outputs.size()))
       throw std::runtime_error("Index out of bounds.");
-    if (ports.outputs[index].argument == -1)
-      {
-        return shared_from_this(); // Return this object for 'self'
-      }
+    if (constructs_object() && !is_passthrough_output(index))
+      return shared_from_this();
     return arguments[ports.outputs[index].argument];
   }
 
@@ -439,63 +402,10 @@ namespace coral
 
 
   CORAL_IMPL_INLINE bool
-  NodeObject::is_output_bound(const unsigned int index) const
-  {
-    if (!(index < ports.outputs.size()))
-      throw std::runtime_error("Index out of bounds.");
-    if (ports.outputs[index].argument == -1)
-      return true;
-    if (is_passthrough_output(index))
-      return is_input_bound(*ports.outputs[index].passthrough_input);
-    return output_bound[index];
-  }
-
-
-
-  CORAL_IMPL_INLINE bool
-  NodeObject::is_bindable(const unsigned int index) const
-  {
-    if (!(index < ports.outputs.size()))
-      throw std::runtime_error("Index out of bounds.");
-    return ports.outputs[index].argument != -1 && !is_passthrough_output(index);
-  }
-
-
-
-  CORAL_IMPL_INLINE void
-  NodeObject::bind_output(const unsigned int index, const NodeObjectPtr &value)
-  {
-    if (!(index < ports.outputs.size()))
-      throw std::runtime_error("Index out of bounds.");
-    if (ports.outputs[index].argument == -1)
-      throw std::runtime_error("Cannot set output for 'self'.");
-    if (is_passthrough_output(index))
-      throw std::runtime_error("Cannot bind pass-through output.");
-    if (!value)
-      throw std::runtime_error("Cannot bind output to null.");
-
-    arguments[ports.outputs[index].argument] = value;
-    output_bound[index]              = true;
-  }
-
-
-
-  CORAL_IMPL_INLINE bool
   NodeObject::has_unbound_inputs() const
   {
     for (unsigned int i = 0; i < ports.inputs.size(); ++i)
       if (!is_input_bound(i))
-        return true;
-    return false;
-  }
-
-
-
-  CORAL_IMPL_INLINE bool
-  NodeObject::has_unbound_outputs() const
-  {
-    for (unsigned int i = 0; i < ports.outputs.size(); ++i)
-      if (!is_output_bound(i))
         return true;
     return false;
   }
@@ -542,15 +452,7 @@ namespace coral
         const std::string value_str = initializer.to_string(object);
         if (initializer.node_type == NodeType::network)
           {
-            try
-              {
-                j["value"] = json::parse(value_str);
-              }
-            catch (const std::exception &)
-              {
-                // Fallback to string if parsing fails for any reason.
-                j["value"] = value_str;
-              }
+            j["value"] = json::parse(value_str);
           }
         else
           {
@@ -593,19 +495,7 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::is_compatible_with(const std::string &type) const
   {
-    if (initializer.node_type == NodeType::function)
-      return arguments.front()->is_compatible_with(type);
     return hash() == type || initializer.ancestor_casters.count(type) > 0;
-  }
-
-
-
-  CORAL_IMPL_INLINE std::string
-                    NodeObject::output_hash() const
-  {
-    if (initializer.node_type == NodeType::function)
-      return arguments.front()->hash();
-    return hash();
   }
 
 
@@ -686,7 +576,7 @@ namespace coral
   {
     const auto &port     = ports.inputs.at(index);
     const auto &expected = port.type;
-    const auto actual   = value.output_hash();
+    const auto  actual   = value.hash();
     if (actual == expected || value.is_compatible_with(expected))
       return std::nullopt;
     return "Input " + std::to_string(index) + " '" + port.name + "' of '" +
@@ -770,20 +660,10 @@ namespace coral
               throw std::runtime_error("Invalid network argument binding.");
             const auto &given    = args.at(from);
             auto       &expected = reordered_args.at(to);
-            // Old files named the static base of a connected mutable
-            // reference. The resolved subtype can still supply that base.
-            const auto bases =
-              expected.value("bases", std::vector<std::string>{});
-            const bool legacy_base =
-              !given.contains("port_id") &&
-              expected.at("connection_type") == "output" &&
-              std::find(bases.begin(),
-                        bases.end(),
-                        given.at("type").get<std::string>()) != bases.end();
-            if ((given.contains("port_id") &&
-                 given.at("port_id") != expected.at("port_id")) ||
+            if (!given.contains("port_id") ||
+                given.at("port_id") != expected.at("port_id") ||
                 given.at("connection_type") != expected.at("connection_type") ||
-                (given.at("type") != expected.at("type") && !legacy_base))
+                given.at("type") != expected.at("type"))
               throw std::runtime_error(
                 "Incompatible network port " +
                 expected.at("port_id").get<std::string>());
@@ -818,33 +698,16 @@ namespace coral
     const auto &reg        = obj->get_info();
     const bool  is_network = NodeObject::is_network_type(obj->hash());
 
-    // Before #84 an implicit function result occupied output -1 and had
-    // no argument slot. Translate only that representation. The ordinary
-    // comparison below still detects changed types, order and directions.
-    if (obj->node_type() == NodeType::function && j.contains("output_type"))
-      {
-        if (j.at("output_type") != reg.at("arguments").at(0).at("type"))
-          throw std::runtime_error("Incompatible legacy result type.");
-        auto migrated = j;
-        migrated.erase("output_type");
-        if (migrated.contains("arguments"))
-          {
-            auto &args = migrated.at("arguments");
-            args.insert(args.begin(), reg.at("arguments").at(0));
-          }
-        for (const auto side : {"inputs", "outputs"})
-          if (migrated.contains(side))
-            for (auto &index : migrated.at(side))
-              index = index.get<int>() + 1;
-        return from_json(migrated, obj);
-      }
-
     // If the input JSON contains fields that also exist in the registry
     // description, they must match exactly (except for "value" and
     // "qualified_id", which are allowed to differ when provided).
     for (const auto &[key, val] : j.items())
       {
-        if (key == "value" || key == "qualified_id")
+        if (key == "value" || key == "qualified_id" || key == "name")
+          continue;
+        if (key == "position" && val.is_object() && val.size() == 2 &&
+            val.contains("x") && val.at("x").is_number() && val.contains("y") &&
+            val.at("y").is_number())
           continue;
         if (is_network &&
             (key == "arguments" || key == "inputs" || key == "outputs"))
@@ -856,32 +719,28 @@ namespace coral
             if (published.at(key) == val)
               continue;
           }
-        if (reg.contains(key) && reg.at(key) != val)
+        if (!reg.contains(key))
+          throw std::runtime_error("Unknown node field: " + key);
+        if (reg.at(key) != val)
           throw std::runtime_error(
             "The json object field '" + key +
             "' does not match the registered value: expected " +
             reg.at(key).dump() + ", got " + val.dump());
       }
 
-    const auto node_type = reg.value("node_type", "");
-
-    if ((node_type == "elementary_constructor" ||
-         node_type == "empty_constructor") &&
-        !is_network)
-      (*obj)();
     if (j.contains("value"))
       {
         const auto &value = j.at("value");
-        if (value.is_string())
+        if (value.is_string() && !is_network)
           obj->parse_string(value.get<std::string>());
-        else if (is_network)
+        else if (is_network && value.is_object())
           {
             slog_debug("Parsing network node value as nested JSON object");
             obj->parse_string(value.dump());
           }
         else
           throw std::runtime_error(
-            "Non-network node 'value' must be a string.");
+            "Expected an object for a network or a string for a literal.");
         if (obj->ready())
           {
             // Refresh serialized value to match the parsed object.

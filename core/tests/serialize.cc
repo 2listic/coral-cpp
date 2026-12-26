@@ -38,7 +38,7 @@ TEST(Serialize, String)
 {
   using type = std::string;
   NodeObject::register_elementary_type<type>();
-  NodeObjectPtr obj = make_node(type("test"));
+  NodeObjectPtr obj = make_string("test");
   ASSERT_TRUE(obj->ready());
   ASSERT_EQ(type("test"), obj->get<type>());
   ASSERT_EQ("test", obj->to_string());
@@ -124,7 +124,7 @@ TEST(Serialize, QualifiedIdMissing)
   NodeObject::register_elementary_type<type>();
 
   // Create a proper object first to get the correct type hash
-  NodeObjectPtr temp = make_node(type("hello"));
+  NodeObjectPtr temp = make_string("hello");
   json          j    = temp; // Serialize to get correct structure
 
   // Remove qualified_id if it exists (to test missing case)
@@ -141,4 +141,23 @@ TEST(Serialize, QualifiedIdMissing)
   // Serialize back to JSON - should not have qualified_id
   json j2 = obj;
   ASSERT_FALSE(j2.contains("qualified_id"));
+}
+
+TEST(Serialize, StructuralValidationDoesNotConstructObjects)
+{
+  static int constructed = 0;
+  struct Heavy
+  {
+    Heavy()
+    {
+      ++constructed;
+    }
+  };
+  constructed = 0;
+  NodeObject::register_type<Heavy>();
+  auto node = json{{"type", detail::hash<Heavy>()}}.get<NodeObjectPtr>();
+  EXPECT_FALSE(node->ready());
+  EXPECT_EQ(constructed, 0);
+  (*node)();
+  EXPECT_EQ(constructed, 1);
 }

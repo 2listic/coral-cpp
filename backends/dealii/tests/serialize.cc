@@ -53,10 +53,12 @@ TEST(Serialize, Triangulation)
   json j = obj;
   ASSERT_TRUE(j["node_type"] == "empty_constructor");
 
-  // Deserialize from json. This will call the constructor.
+  // Loading a workflow must not construct scientific objects.
   auto obj2 = j.get<NodeObjectPtr>();
 
   ASSERT_EQ(obj->hash(), obj2->hash());
+  ASSERT_FALSE(obj2->ready());
+  (*obj2)();
   ASSERT_TRUE(obj2->ready());
 
   // The two objects are actually different objects in memory.

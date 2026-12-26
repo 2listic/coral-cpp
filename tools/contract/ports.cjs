@@ -2,6 +2,9 @@
 // No import of the Python adapter or dependency on a second runtime.
 const assert = require('node:assert/strict')
 const { test } = require('node:test')
+const { spawnSync } = require('node:child_process')
+const { mkdtempSync, rmSync, writeFileSync } = require('node:fs')
+const { tmpdir } = require('node:os')
 const { resolve, join } = require('node:path')
 const suite = resolve(process.env.CORAL_SOURCE, 'test_files/conformance')
 const { registerConformance } = require(join(suite, 'scenarios.cjs'))
@@ -40,37 +43,31 @@ for (const [id, file] of [
           const child = definition.value.registry
           validates('registry', child)
           assert.equal(child.__backend.type_matching, 'coral-cpp')
-          // Resolve concrete keys from registration, including compiler-specific signatures.
-          const operation = (name) => {
-            const keys = Object.keys(child).filter(
-              (key) => child[key].operation === name
-            )
-            assert.equal(keys.length, 1, name)
-            return keys[0]
-          }
           const types =
             id === 'contract'
-              ? ['int', operation('twice'), operation('check')]
+              ? ['int', 'twice', 'check']
               : ['std::string', 'std::ofstream']
           const ports = id === 'contract' ? ['input', 'value'] : ['file_name']
           const nodes = {}
           const edges = {}
           const signatures = {}
           for (const [i, type] of types.entries()) {
+            assert.equal(Object.hasOwn(child[type], 'type'), false)
+            assert.equal(Object.hasOwn(child[type], 'arguments'), false)
             signatures[type] = signature(child[type])
             nodes[i] = { kind: 'registered', type }
             if (i)
               edges[i] = {
-                source: { node: String(i - 1), port: 'self' },
+                source: { node: String(i - 1), port: 'result' },
                 target: { node: String(i), port: ports[i - 1] },
               }
           }
           nodes[0].value = id === 'contract' ? '21' : 'sample.txt'
           if (id === 'contract') {
             const factory = signatures[types[1]]
-            assert.equal(factory.outputs.self.name, 'Doubled measurement')
+            assert.equal(factory.outputs.result.name, 'Doubled measurement')
             assert.ok(
-              factory.outputs.self.bases.includes(
+              factory.outputs.result.bases.includes(
                 signatures[types[2]].inputs.value.type
               )
             )
@@ -132,3 +129,30 @@ for (const [id, file] of [
     }
   )
 }
+
+test('PORTS-02 native preflight checks bindings without executing tasks', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'coral-validate-'))
+  t.after(() => rmSync(cwd, { force: true, recursive: true }))
+  const graph = {
+    nodes: { 0: { type: 'int', value: '1' }, 1: { type: 'twice' }, 2: { type: 'check' } },
+    edges: {
+      0: { source: 0, target: 1, source_output: 0, target_input: 0 },
+      1: { source: 1, target: 2, source_output: 0, target_input: 0 },
+    },
+  }
+  function invoke(command, status) {
+    writeFileSync(join(cwd, 'graph.json'), JSON.stringify({ workflow: graph }))
+    const result = spawnSync(
+      resolve(process.env.CORAL_CPP_BINARY),
+      ['-p', resolve(process.env.CORAL_CONTRACT_PLUGIN), command, 'graph.json'],
+      { cwd, encoding: 'utf8' }
+    )
+    assert.ifError(result.error)
+    assert.equal(result.status, status, result.stdout + result.stderr)
+  }
+  // check() requires 42. A mere validation must never evaluate it.
+  invoke('validate', 0)
+  invoke('run', 1)
+  delete graph.edges[0]
+  invoke('validate', 1)
+})

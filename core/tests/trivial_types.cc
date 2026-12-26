@@ -30,7 +30,8 @@ TEST(TrivialTypes, String)
 {
   using type = std::string;
   NodeObject::register_elementary_type<type>();
-  NodeObject obj = std::string("Hello world!");
+  NodeObject obj = *make_string("Hello world!");
+  EXPECT_THROW(make_node("unknown::operation"), std::runtime_error);
   ASSERT_EQ("Hello world!", obj.get<type>());
   const auto &j = obj.get_info();
   std::string s = j.at("type");

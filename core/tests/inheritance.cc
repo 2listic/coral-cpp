@@ -378,20 +378,20 @@ TEST(Inheritance, FunctionTakesBase)
   auto set_c = [](C &c) { c.c = 42; };
   auto get_c = [](const C &c) { return c.c; };
   NodeObject::register_function(set_c, {"inheritance_set_c", "c"});
-  NodeObject::register_function(get_c, {"inheritance_get_c", "value", "c"});
+  NodeObject::register_function(get_c, {"inheritance_get_c", "c"});
 
   NodeObjectPtr obj = make_node<A>();
   (*obj)();
 
-  NodeObjectPtr setter = make_method_node("inheritance_set_c", set_c);
+  NodeObjectPtr setter = make_node("inheritance_set_c");
   setter->set_arguments({obj});
   (*setter)();
   EXPECT_EQ(obj->get<A>().c, 42);
   EXPECT_EQ(setter->get_output(0), obj);
 
-  NodeObjectPtr getter = make_method_node("inheritance_get_c", get_c);
-  NodeObjectPtr value  = make_node(0);
-  getter->set_arguments({value, obj});
+  NodeObjectPtr getter = make_node("inheritance_get_c");
+  NodeObjectPtr value  = getter->get_output(0);
+  getter->set_arguments({obj});
   (*getter)();
   EXPECT_EQ(value->get<int>(), 42);
 }
@@ -462,15 +462,14 @@ TEST(Inheritance, FunctionTakesBaseByValue)
     c.c += 41;
     return c.c;
   };
-  NodeObject::register_function(add_to_c,
-                                {"inheritance_add_to_c", "value", "c"});
+  NodeObject::register_function(add_to_c, {"inheritance_add_to_c", "c"});
 
   NodeObjectPtr obj = make_node<A>();
   (*obj)();
 
-  NodeObjectPtr fun   = make_method_node("inheritance_add_to_c", add_to_c);
-  NodeObjectPtr value = make_node(0);
-  fun->set_arguments({value, obj});
+  NodeObjectPtr fun   = make_node("inheritance_add_to_c");
+  NodeObjectPtr value = fun->get_output(0);
+  fun->set_arguments({obj});
   (*fun)();
   EXPECT_EQ(value->get<int>(), 42);
   EXPECT_EQ(obj->get<A>().c, 1);

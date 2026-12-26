@@ -43,10 +43,12 @@ coral_load_plugin(const char *, const CoralLogger *)
   using namespace coral;
   NodeObject::register_elementary_type<int>();
   RegistryMetadata factory{"twice", "Double the input"};
-  factory.port_labels = {{"self", "Doubled measurement"}};
-  NodeObject::register_function(&contract::twice, {"input"}, factory);
+  factory.port_labels = {{"result", "Doubled measurement"}};
+  NodeObject::register_function(&contract::twice, {"twice", "input"}, factory);
   NodeObject::register_base<contract::Result, contract::Measurement>();
-  NodeObject::register_function(&contract::check, {"value"}, {"check"});
+  NodeObject::register_function(&contract::check,
+                                {"check", "value"},
+                                {"check"});
   return 0;
 }
 

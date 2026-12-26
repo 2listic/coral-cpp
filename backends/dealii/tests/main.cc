@@ -1,9 +1,19 @@
 #include <gtest/gtest.h>
 
+#include "coral.h"
 #include "slog.h"
 
 namespace
 {
+  struct FreshRegistry : testing::EmptyTestEventListener
+  {
+    void
+    OnTestStart(const testing::TestInfo &) override
+    {
+      coral::NodeObject::clear_registry();
+    }
+  };
+
   struct SlogGuard
   {
     SlogGuard()
@@ -29,5 +39,6 @@ main(int argc, char **argv)
   (void)slog_guard;
 
   ::testing::InitGoogleTest(&argc, argv);
+  testing::UnitTest::GetInstance()->listeners().Append(new FreshRegistry());
   return RUN_ALL_TESTS();
 }

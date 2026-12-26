@@ -107,11 +107,12 @@ See [Plugin ports and Coral v1](doc/ports.md) for a complete example
 including an installed SDK plugin, native network composition, migration
 and a workflow built through MCP.
 
-An input supplies a parameter. An output owns a result. A pass-through
-exposes the same mutable object on both sides. A constructor exposes its
-own object as `self`. A free function can also publish the ID `self` for
-a result stored in a separate typed slot. Use `NodeObject::descriptor()`
-to inspect each direction in native edge order.
+An input supplies a parameter. A pass-through exposes one mutable
+object on both sides. A constructor, a literal and a function returning
+a value all publish a typed output named `result` by default. An operation
+may give its result a different ID. Inspect `NodeObject::descriptor()` to
+find the ports in native edge order. A mesh can stay in memory and flow
+by reference through several operations without a special mesh port.
 
 ## Type Registration System
 
@@ -129,11 +130,11 @@ include:
 - **register_method**: For member functions (void/non-void, const/non-const)
 - **register_function**: For free functions
 
-Free functions are identified by their operation and concrete signature, such
-as `operation::std::function<int (int)>`. Use the registry's `type` when writing
-graph JSON, or `make_method_node(operation, callable)` in C++. Plain operation
-names are not registered as aliases; graphs using them must be updated to the
-signature key. Labels remain independent of these identifiers.
+Give each callable a stable registry key, including a distinct key for
+each overload. Use that key in native `make_node(key)` and in a workflow
+instance's `type`. A shared operation name can group related overloads.
+Changing a label leaves the graph intact. Use `make_string(text)` for a
+literal string. An unknown registry key raises an error.
 
 ## Repository Layout
 
@@ -377,13 +378,14 @@ their fully qualified names for Doxygen navigation.
 #### Construction and helpers
 
 - \ref coral::make_node (value or type)
-- \ref coral::make_method_node (function or method)
+- \ref coral::make_string (literal string)
 
 ```cpp
 coral::NodeObjectPtr a = coral::make_node(42);
-coral::NodeObjectPtr b = coral::make_node<std::string>();
+coral::NodeObjectPtr b = coral::make_string("grid.vtk");
 auto sum = [](int x, int y) { return x + y; };
-coral::NodeObjectPtr f = coral::make_method_node("sum_ints", sum);
+coral::NodeObject::register_function(sum, {"sum_ints", "x", "y"});
+coral::NodeObjectPtr f = coral::make_node("sum_ints");
 ```
 
 #### Execution and value access
@@ -411,39 +413,30 @@ n->parse_string("8");
 - \ref coral::NodeObject::get_input
 - \ref coral::NodeObject::get_output
 - \ref coral::NodeObject::bind_input
-- \ref coral::NodeObject::bind_output
 - \ref coral::NodeObject::bind_inputs
 - \ref coral::connect
 
 ```cpp
 auto add = [](int a, int b) { return a + b; };
-coral::NodeObject::register_function(add, {"add_ints", "sum", "a", "b"});
-coral::NodeObjectPtr add_node = coral::make_method_node("add_ints", add);
+coral::NodeObject::register_function(add, {"add_ints", "a", "b"});
+coral::NodeObjectPtr add_node = coral::make_node("add_ints");
 coral::NodeObjectPtr a = coral::make_node(1);
 coral::NodeObjectPtr b = coral::make_node(2);
-coral::NodeObjectPtr out = coral::make_node(0);
-add_node->bind_input(0, a);
-add_node->bind_input(1, b);
-add_node->bind_output(0, out);
 coral::connect(add_node, {{a, 0}, {b, 0}});
+(*add_node)();
+const int total = add_node->get_output(0)->get<int>();
 ```
 
 #### Binding state and topology queries
 
-- \ref coral::NodeObject::is_bindable
 - \ref coral::NodeObject::is_input_bound
-- \ref coral::NodeObject::is_output_bound
 - \ref coral::NodeObject::is_passthrough_input
 - \ref coral::NodeObject::has_unbound_inputs
-- \ref coral::NodeObject::has_unbound_outputs
 
 ```cpp
-bool can_bind = add_node->is_bindable(0);
 bool in0 = add_node->is_input_bound(0);
-bool out0 = add_node->is_output_bound(0);
 bool pass0 = add_node->is_passthrough_input(0);
 bool any_in = add_node->has_unbound_inputs();
-bool any_out = add_node->has_unbound_outputs();
 ```
 
 #### Introspection and serialization
@@ -476,7 +469,6 @@ nlohmann::json registry = coral::NodeObject::get_registry();
 - \ref coral::NodeObject::register_base
 - \ref coral::NodeObject::register_function
 - \ref coral::NodeObject::register_method
-- \ref coral::NodeObject::register_json_header
 
 ```cpp
 coral::NodeObject::register_elementary_type<int>();
@@ -491,10 +483,9 @@ coral::NodeObject::register_abstract_type<Base>();
 coral::NodeObject::register_type<Derived>();
 coral::NodeObject::register_base<Derived, Base>();
 auto fn = [](int x) { return x + 1; };
-coral::NodeObject::register_function(fn, {"inc_int", "out", "in"});
+coral::NodeObject::register_function(fn, {"inc_int", "in"});
 coral::NodeObject::register_method(&Example::set_value,
                                    {"set_value", "obj", "value"});
-coral::NodeObject::register_json_header<int>("custom_int");
 ```
 
 ### Network (graph API)
@@ -509,9 +500,9 @@ coral::NodeObject::register_json_header<int>("custom_int");
 
 ```cpp
 coral::Network net;
-auto id_a = net.add_node(coral::make_node(1.0), "a");
-auto id_b = net.add_node(coral::make_node(2.0), "b");
-auto id_sum = net.add_node(coral::make_method_node("sum_ints", sum), "sum");
+auto id_a = net.add_node(coral::make_node(1), "a");
+auto id_b = net.add_node(coral::make_node(2), "b");
+auto id_sum = net.add_node(coral::make_node("sum_ints"), "sum");
 net.add_connection(id_a, id_sum, 0, 0);
 net.add_connection(id_b, id_sum, 0, 1);
 net.run();
@@ -592,21 +583,22 @@ A typical workflow using CORAL involves:
 4. Send the resulting json to the backend for execution
 5. Executing the graph to perform the computation
 
-## Prectical Usage
+## Native CLI
 
-The program `coral` has two subcommands (both require `--plugin <path>`):
+Use `coral-cpp --plugin <path>` followed by one of these commands.
 
-- `register [register_path]`: simply register all types and dump them to
-`register_path`, a json file which defaults to `node_types.json`.
-- `run [OPTIONS] input_json`: register all types and run the graph described
-in the json file `input_json`. The options are:
-  - `--register [register_path]`: dump the types to `register_path`, which
-    defaults to `nodes_type.json`;
-  - `--graph [graph_path]`: dump the dot file of the network to `graph_path`,
-    which defaults to `network.dot`.
-  - `--plugin <path>`: path to the backend plugin to load.
+- `register [input_json] --registry-path node_types.json` initializes the
+  plugin and exports its native registry. The optional JSON document supplies
+  plugin settings.
+- `validate input_json` loads and checks a closed graph without running its
+  tasks. It returns a nonzero exit code for a missing provider or an invalid
+  binding. The same checks precede a run.
+- `run input_json` executes the graph. Use `--graph` to export the task graph
+  and `--register` to export the registry during the same invocation.
 
-Of course `-h` or `--help` to get a usage guide.
+Use `coral-cpp --help` or the subcommand's `--help` for option names and
+defaults. See [Plugin ports and Coral v1](doc/ports.md) for a reproducible
+MCP test with an external plugin.
 
 ## Author
 
