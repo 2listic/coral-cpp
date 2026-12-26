@@ -1,0 +1,134 @@
+#include <gtest/gtest.h>
+
+#include "coral_network.h"
+
+namespace
+{
+  using namespace coral;
+
+  struct Base
+  {
+    int value;
+  };
+
+  struct Result : Base
+  {
+    explicit Result(int n)
+      : Base{n}
+    {}
+
+    Result(const Result &) = delete;
+    Result(Result &&)      = delete;
+  };
+
+  struct Producer
+  {
+    Result
+    read() const
+    {
+      return Result(n);
+    }
+
+    Result
+    advance()
+    {
+      return Result(++n);
+    }
+
+    int n = 20;
+  };
+
+  TEST(ResultPorts, FactoryReturnsImmobileDerivedValue)
+  {
+    NodeObject::register_elementary_type<int>();
+    const std::function<Result(int)> factory = [](int n) { return Result(n); };
+    NodeObject::register_function(factory, {"n"}, {"make_result"});
+    NodeObject::register_type<Base>();
+    NodeObject::register_base<Result, Base>();
+    auto consume = [](const Base &b) { return b.value * 2; };
+    NodeObject::register_function(consume, {"read_base", "result", "object"});
+    auto producer = make_method_node("make_result", factory);
+    auto slot     = producer->get_output(0);
+    ASSERT_NE(slot, producer);
+    EXPECT_FALSE(slot->ready());
+    EXPECT_TRUE(slot->is_compatible_with(detail::hash<Base>()));
+    EXPECT_FALSE(producer->get_info().contains("output_type"));
+    EXPECT_EQ(producer->get_info()["arguments"][0]["name"], "self");
+
+    Network graph;
+    auto    input  = graph.add_node(make_node(21));
+    auto    source = graph.add_node(producer);
+    auto    sink   = graph.add_node(make_method_node("read_base", consume));
+    graph.add_connection(source, sink, 0, 0);
+    graph.add_connection(input, source, 0, 0);
+    graph.validate();
+    graph.run();
+    EXPECT_EQ(producer->get_output(0), slot);
+    EXPECT_EQ(slot->get_shared<Base>()->value, 21);
+    EXPECT_EQ(producer->get<Result>().value, 21);
+    EXPECT_EQ(graph.get_node(sink)->get_output(0)->get<int>(), 42);
+  }
+
+  TEST(ResultPorts, MethodReceiverAndResultAreIndependent)
+  {
+    NodeObject::register_type<Producer>();
+    NodeObject::register_method(&Producer::read,
+                                {"read_result", "owner", "value"});
+    NodeObject::register_method(&Producer::advance,
+                                {"advance_result", "owner", "value"});
+    auto owner   = make_node(Producer{});
+    auto read    = make_node("read_result");
+    auto advance = make_node("advance_result");
+    ASSERT_EQ(read->n_inputs(), 1u);
+    ASSERT_EQ(read->n_outputs(), 1u);
+    ASSERT_EQ(advance->n_inputs(), 1u);
+    ASSERT_EQ(advance->n_outputs(), 2u);
+    read->bind_input(0, owner);
+    advance->bind_input(0, owner);
+    (*read)();
+    (*advance)();
+    EXPECT_EQ(read->get_output(0)->get<Result>().value, 20);
+    EXPECT_EQ(advance->get_output(0), owner);
+    EXPECT_EQ(advance->get_output(1)->get<Result>().value, 21);
+    (*advance)();
+    EXPECT_EQ(advance->get_output(1)->get<Result>().value, 22);
+  }
+
+  TEST(ResultPorts, SharedMethodChecksHandle)
+  {
+    using Handle = std::shared_ptr<Producer>;
+    detail::set_type_alias<Handle>("ResultProducerHandle");
+    NodeObject::register_type<Handle>();
+    NodeObject::register_shared_method(&Producer::advance,
+                                       {"shared_advance", "owner", "value"});
+    auto method = make_node("shared_advance");
+    auto handle = make_node<Handle>();
+    (*handle)();
+    method->bind_input(0, handle);
+    EXPECT_THROW((*method)(), std::runtime_error);
+    handle->get<Handle>() = std::make_shared<Producer>();
+    (*method)();
+    EXPECT_EQ(method->get_output(1)->get<Result>().value, 21);
+  }
+
+  TEST(ResultPorts, ReadLegacySelfWithMutableArgument)
+  {
+    NodeObject::register_elementary_type<int>();
+    const std::function<int(int &)> f = [](int &x) { return 2 * ++x; };
+    NodeObject::register_function(f, {"counter"}, {"increment_and_double"});
+    auto old    = json::parse(R"({
+      "node_type":"function", "inputs":[0], "outputs":[0,-1],
+      "arguments":[{"name":"counter","type":"int","connection_type":"pass_through"}],
+      "output_type":"int"
+    })");
+    old["type"] = make_method_node("increment_and_double", f)->hash();
+    auto node   = old.get<NodeObjectPtr>();
+    auto input  = make_node(20);
+    node->bind_input(0, input);
+    (*node)();
+    EXPECT_EQ(node->get_output(0), input);
+    EXPECT_EQ(node->get_output(1)->get<int>(), 42);
+    old["output_type"] = "double";
+    EXPECT_THROW(old.get<NodeObjectPtr>(), std::runtime_error);
+  }
+} // namespace

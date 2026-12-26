@@ -228,6 +228,14 @@ namespace coral
   CORAL_IMPL_INLINE void
   NodeObject::set_arguments(const std::vector<NodeObjectPtr> &args)
   {
+    // An implicit result used to live in the function object. A caller
+    // supplying only the inputs keeps the preallocated result slot.
+    if (initializer.node_type == NodeType::function &&
+        args.size() + 1 == arguments.size())
+      {
+        std::copy(args.begin(), args.end(), arguments.begin() + 1);
+        return;
+      }
     if (args.size() != initializer.json_serializer["arguments"].size())
       throw std::runtime_error(
         "Wrong number of arguments: " + std::to_string(args.size()) +
@@ -567,6 +575,8 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::is_compatible_with(const std::string &type) const
   {
+    if (initializer.node_type == NodeType::function)
+      return arguments.front()->is_compatible_with(type);
     return hash() == type || initializer.ancestor_casters.count(type) > 0;
   }
 
@@ -575,17 +585,8 @@ namespace coral
   CORAL_IMPL_INLINE std::string
                     NodeObject::output_hash() const
   {
-    const auto &outputs = initializer.json_serializer["outputs"];
-    const bool  has_self_output =
-      std::any_of(outputs.begin(), outputs.end(), [](const auto &output) {
-        return output.template get<int>() == -1;
-      });
-    if (has_self_output && initializer.json_serializer.contains("output_type"))
-      {
-        if (ready())
-          return detail::hash(object);
-        return initializer.json_serializer["output_type"].get<std::string>();
-      }
+    if (initializer.node_type == NodeType::function)
+      return arguments.front()->hash();
     return hash();
   }
 
@@ -873,6 +874,27 @@ namespace coral
 
     const auto &reg        = obj->get_info();
     const bool  is_network = NodeObject::is_network_type(obj->hash());
+
+    // Before #84 an implicit function result occupied output -1 and had
+    // no argument slot. Translate only that representation. The ordinary
+    // comparison below still detects changed types, order and directions.
+    if (obj->node_type() == NodeType::function && j.contains("output_type"))
+      {
+        if (j.at("output_type") != reg.at("arguments").at(0).at("type"))
+          throw std::runtime_error("Incompatible legacy result type.");
+        auto migrated = j;
+        migrated.erase("output_type");
+        if (migrated.contains("arguments"))
+          {
+            auto &args = migrated.at("arguments");
+            args.insert(args.begin(), reg.at("arguments").at(0));
+          }
+        for (const auto side : {"inputs", "outputs"})
+          if (migrated.contains(side))
+            for (auto &index : migrated.at(side))
+              index = index.get<int>() + 1;
+        return from_json(migrated, obj);
+      }
 
     // If the input JSON contains fields that also exist in the registry
     // description, they must match exactly (except for "value" and
