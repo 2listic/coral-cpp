@@ -17,6 +17,12 @@ namespace contract
     Result(Result &&)      = delete;
   };
 
+  int
+  scale(const int value, const int factor)
+  {
+    return value * factor;
+  }
+
   Result
   twice(const int &input)
   {
@@ -40,15 +46,22 @@ coral_plugin_name()
 CORAL_PLUGIN_EXPORT int
 coral_load_plugin(const char *, const CoralLogger *)
 {
-  using namespace coral;
-  NodeObject::register_elementary_type<int>();
-  RegistryMetadata factory{"twice", "Double the input"};
-  factory.port_labels = {{"result", "Doubled measurement"}};
-  NodeObject::register_function(&contract::twice, {"twice", "input"}, factory);
-  NodeObject::register_base<contract::Result, contract::Measurement>();
-  NodeObject::register_function(&contract::check,
-                                {"check", "value"},
-                                {"check"});
+  using contract::scale;
+  coral::NodeObject::register_elementary_type<int>();
+  coral::register_function("math.scale", &scale)
+    .display_name("Scale a value")
+    .description("Multiply a scalar by a constant factor")
+    .input("value", "Value to scale")
+    .input("factor", "Multiplication factor")
+    .output("result", "Scaled value")
+    .category("Mathematics");
+
+  coral::register_function("twice", &contract::twice)
+    .description("Double the input")
+    .input("input")
+    .output("result", "Doubled measurement");
+  coral::NodeObject::register_base<contract::Result, contract::Measurement>();
+  coral::register_function("check", &contract::check).input("value");
   return 0;
 }
 

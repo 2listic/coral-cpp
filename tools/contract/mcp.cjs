@@ -77,12 +77,25 @@ test(
     assert.ok(
       !nodes.some((n) => ['abstract', 'output_only'].includes(n.node_type))
     )
+    const scale = 'math.scale'
     const twice = 'twice'
     const check = 'check'
-    for (const id of [twice, check])
+    for (const id of [scale, twice, check])
       assert.ok(nodes.some((n) => n.type === id))
     const describe = async (type) =>
       (await call('describe_node', { scope, type })).definition
+    const matches = await call('search_nodes', {
+      scope,
+      query: 'multiply a scalar',
+    })
+    assert.deepEqual(matches.nodes.map((node) => node.type), [scale])
+    const operation = await describe(scale)
+    assert.equal(operation.display_name, 'Scale a value')
+    assert.equal(operation.description, 'Multiply a scalar by a constant factor')
+    assert.equal(operation.palette_section, 'Mathematics')
+    assert.equal(operation.inputs.value.name, 'Value to scale')
+    assert.equal(operation.inputs.factor.name, 'Multiplication factor')
+    assert.equal(operation.outputs.result.name, 'Scaled value')
     const output = (await describe(twice)).outputs.result
     assert.equal(output.name, 'Doubled measurement')
     assert.ok(output.bases.includes((await describe(check)).inputs.value.type))
@@ -94,8 +107,10 @@ test(
       id: 'stage',
     })
     for (const [type, id, value] of [
-      ['int', 'input', '21'],
-      ['int', 'fallback', '7'],
+      ['int', 'input', '7'],
+      ['int', 'fallback', '11'],
+      ['int', 'factor', '3'],
+      [scale, 'scale'],
       [twice, 'twice'],
       [check, 'check'],
     ]) {
@@ -106,7 +121,9 @@ test(
     }
     for (const [from, to, port] of [
       ['input', 'fallback', 'value'],
-      ['fallback', 'twice', 'input'],
+      ['fallback', 'scale', 'value'],
+      ['factor', 'scale', 'factor'],
+      ['scale', 'twice', 'input'],
       ['twice', 'check', 'value'],
     ]) {
       document = (
@@ -123,7 +140,10 @@ test(
     const stageNode = Object.values(document.workflow.nodes).find(
       (node) => node.type === stage
     )
-    const saved = document.registries[stageNode.registry][twice]
+    const registry = document.registries[stageNode.registry]
+    assert.deepEqual(registry[scale].inputs, operation.inputs)
+    assert.deepEqual(registry[scale].outputs, operation.outputs)
+    const saved = registry[twice]
     assert.equal(saved.outputs.result.type, output.type)
     assert.equal(saved.inputs.input.type, 'int')
     assert.ok(!Object.hasOwn(saved, 'type'))
