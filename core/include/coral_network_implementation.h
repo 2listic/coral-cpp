@@ -400,35 +400,10 @@ namespace coral
       throw std::runtime_error(edge + "target has " +
                                std::to_string(target_node->n_inputs()) +
                                " input(s).");
-    if (target_node->input_indices[conn.target_input] == -1)
-      throw std::runtime_error(edge + "target input is 'self'.");
-
-    try
-      {
-        auto output_ptr = source_node->get_output(conn.source_output);
-
-        if (output_ptr == source_node && get_node_name(conn.source_id).empty())
-          {
-            const auto &info = target_node->get_info();
-            if (info.contains("inputs") && info.contains("arguments") &&
-                conn.target_input < info["inputs"].size())
-              {
-                const auto arg_index =
-                  info["inputs"][conn.target_input].get<unsigned int>();
-                if (arg_index < info["arguments"].size() &&
-                    info["arguments"][arg_index].contains("name"))
-                  {
-                    set_node_name(
-                      conn.source_id,
-                      info["arguments"][arg_index]["name"].get<std::string>());
-                  }
-              }
-          }
-      }
-    catch (const std::exception &)
-      {
-        // Naming is best-effort; ignore errors
-      }
+    if (source_node->descriptor().outputs[conn.source_output].argument == -1 &&
+        get_node_name(conn.source_id).empty())
+      set_node_name(conn.source_id,
+                    target_node->descriptor().inputs[conn.target_input].name);
 
     // Recorded only: types are checked by validate(), inputs bound by run()
     connections[id] = conn;
@@ -738,10 +713,9 @@ namespace coral
         for (unsigned int o = 0; o < node->n_outputs(); ++o)
           {
             std::optional<Connection> feed;
-            if (node->is_passthrough_output(o))
-              feed = get_input_connection(node_id,
-                                          node->input_index_for_argument(
-                                            node->output_indices[o]));
+            if (const auto input =
+                  node->descriptor().outputs[o].passthrough_input)
+              feed = get_input_connection(node_id, *input);
             type[{node_id, o}] =
               feed ? type.at({feed->source_id, feed->source_output}) :
                      node->get_output(o);

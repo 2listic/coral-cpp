@@ -55,6 +55,14 @@ namespace
     EXPECT_FALSE(producer->get_info().contains("output_type"));
     EXPECT_EQ(producer->get_info()["arguments"][0]["name"], "self");
 
+    const auto &port = producer->descriptor().outputs.at(0);
+    EXPECT_EQ(port.id, "self");
+    EXPECT_EQ(port.type, detail::hash<Result>());
+    EXPECT_EQ(port.bases, std::vector<std::string>{detail::hash<Base>()});
+    const auto entry = NodeObject::get_registry().at(producer->hash());
+    EXPECT_EQ(entry.at("arguments").at(0).at("bases"), port.bases);
+    EXPECT_EQ(entry.at("arguments").at(1).at("min_connections"), 1);
+
     Network graph;
     auto    input  = graph.add_node(make_node(21));
     auto    source = graph.add_node(producer);
@@ -130,5 +138,23 @@ namespace
     EXPECT_EQ(node->get_output(1)->get<int>(), 42);
     old["output_type"] = "double";
     EXPECT_THROW(old.get<NodeObjectPtr>(), std::runtime_error);
+  }
+
+  TEST(ResultPorts, IndependentNamesAndBindings)
+  {
+    NodeObject::register_elementary_type<int>();
+    const std::function<int(int &)> change = [](int &x) { return ++x; };
+    RegistryMetadata                metadata{"count", "Advance"};
+    metadata.output_name = "total";
+    NodeObject::register_function(change, {"counter"}, metadata);
+    auto        node  = make_method_node("count", change);
+    const auto &ports = node->descriptor();
+    ASSERT_EQ(ports.outputs.size(), 2u);
+    EXPECT_EQ(ports.outputs[0].id, "counter");
+    EXPECT_EQ(ports.outputs[0].passthrough_input, 0u);
+    EXPECT_EQ(ports.outputs[1].id, "total");
+    EXPECT_FALSE(ports.outputs[1].passthrough_input);
+    EXPECT_EQ(ports.inputs[0].argument, ports.outputs[0].argument);
+    EXPECT_NE(ports.outputs[0].argument, ports.outputs[1].argument);
   }
 } // namespace

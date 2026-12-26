@@ -561,6 +561,33 @@ namespace coral
     /** \endcond */
   } // namespace detail
 
+  /**
+   * A port of a native operation, in the order used by its input or output
+   * edges. The ID is unique within one direction. The display name may be
+   * shared by several ports. Only an object's own output has argument -1.
+   */
+  struct PortDescriptor
+  {
+    std::string id;
+    std::string name;
+    std::string type;
+    int         argument;
+    /** Transitive base types of the produced value. */
+    std::vector<std::string> bases;
+    /** Input ordinal sharing this output's storage, if any. */
+    std::optional<unsigned int> passthrough_input;
+  };
+
+  /** The resolved native interface. Configuration inputs such as a
+   * literal's value are materialized by the service before execution.
+   */
+  struct NodeDescriptor
+  {
+    std::string                 type;
+    std::vector<PortDescriptor> inputs;
+    std::vector<PortDescriptor> outputs;
+  };
+
   /** Optional registry metadata for a function or method operation. */
   struct RegistryMetadata
   {
@@ -737,6 +764,15 @@ namespace coral
      */
     static auto
     get_registry() -> json;
+
+    /** Inspect this instance, including any nested network bindings.
+     * The reference is valid until the interface is replaced.
+     */
+    const NodeDescriptor &
+    descriptor() const
+    {
+      return ports;
+    }
 
     /** Release registered plugin callbacks before unloading the backend. */
     static void
@@ -1280,12 +1316,6 @@ namespace coral
     is_passthrough_output(const unsigned int index) const;
 
     /**
-     * Find the input index that maps to a given argument index.
-     */
-    unsigned int
-    input_index_for_argument(const int argument_index) const;
-
-    /**
      * Return "Input <i> '<name>' of '<hash>' expects '<expected>', got
      * '<value hash>'." if @p value cannot feed input @p index, std::nullopt
      * otherwise. @p index must be a valid input that is not 'self'.
@@ -1458,28 +1488,11 @@ namespace coral
     set_output_only(detail::NodeObjectInitializer &initializer,
                     unsigned int                   arg_index);
 
-    /**
-     * Input indices mapping to arguments.
-     */
-    std::vector<int> input_indices;
+    /** Resolve slot indices once and use them throughout execution. */
+    NodeDescriptor ports;
 
-    /**
-     * Output indices mapping to arguments. If the content is -1, then we
-     * return the object itself.
-     */
-    std::vector<int> output_indices;
-
-    /**
-     * Initialize input index mappings from JSON metadata.
-     */
-    void
-    initialize_inputs();
-
-    /**
-     * Initialize output index mappings from JSON metadata.
-     */
-    void
-    initialize_outputs();
+    static NodeDescriptor
+    describe(const json &definition);
 
     /**
      * Initialize argument list and connection types from JSON metadata.
@@ -1534,8 +1547,6 @@ namespace coral
           std::string(typeid(T).name()) + ">(...) functions.");
       }
     initialize_arguments();
-    initialize_inputs();
-    initialize_outputs();
     setup_network_if_needed();
   }
 

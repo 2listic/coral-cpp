@@ -44,8 +44,6 @@ namespace coral
         *this = NodeObject(std::make_shared<std::string>(hash_str));
       }
     initialize_arguments();
-    initialize_inputs();
-    initialize_outputs();
     setup_network_if_needed();
   }
 
@@ -69,7 +67,24 @@ namespace coral
     json registry;
     for (const auto &[hash_str, initializer] : NodeObject::initializers)
       {
-        registry[hash_str] = initializer.json_serializer;
+        auto &definition = registry[hash_str];
+        definition       = initializer.json_serializer;
+        const auto ports = describe(definition);
+        // Publish the result type's conversions after registration is
+        // complete, including bases registered after the producer.
+        for (const auto &port : ports.outputs)
+          if (port.argument >= 0 && !port.bases.empty())
+            definition["arguments"][port.argument]["bases"] = port.bases;
+        for (const auto &port : ports.inputs)
+          {
+            auto &arg = definition["arguments"][port.argument];
+            // The legacy adapter shares pass-through metadata in both
+            // directions. A minimum there would require an output consumer.
+            if (arg["connection_type"] == "input" &&
+                !arg.contains("configuration_path") &&
+                !arg.contains("min_connections"))
+              arg["min_connections"] = 1;
+          }
       }
     return registry;
   }
@@ -110,8 +125,6 @@ namespace coral
     initializer.json_serializer["inputs"]    = inputs;
     initializer.json_serializer["outputs"]   = outputs;
     initialize_arguments();
-    initialize_inputs();
-    initialize_outputs();
   }
 
 
@@ -249,70 +262,79 @@ namespace coral
 
 
 
-  CORAL_IMPL_INLINE void
-  NodeObject::initialize_inputs()
+  CORAL_IMPL_INLINE NodeDescriptor
+  NodeObject::describe(const json &definition)
   {
-    const auto &json_inputs = initializer.json_serializer["inputs"];
-    input_indices.resize(json_inputs.size());
-    input_bound.assign(json_inputs.size(), false);
-    for (unsigned int i = 0; i < json_inputs.size(); ++i)
+    NodeDescriptor result;
+    result.type      = definition.at("type");
+    const auto &args = definition.at("arguments");
+    for (const bool input : {true, false})
       {
-        input_indices[i] = json_inputs[i].get<unsigned int>();
-        input_bound[i]   = (input_indices[i] == -1);
-      }
-  }
-
-
-
-  CORAL_IMPL_INLINE void
-  NodeObject::initialize_outputs()
-  {
-    const auto &json_outputs = initializer.json_serializer["outputs"];
-    output_indices.resize(json_outputs.size());
-    output_bound.assign(json_outputs.size(), false);
-    for (unsigned int i = 0; i < json_outputs.size(); ++i)
-      {
-        output_indices[i] = json_outputs[i].get<int>();
-        if (output_indices[i] != -1)
+        auto                 &ports = input ? result.inputs : result.outputs;
+        std::set<std::string> ids;
+        for (const int index : definition.at(input ? "inputs" : "outputs"))
           {
-            // Throw and exception if the output index is not valid.
-            if (output_indices[i] >=
-                static_cast<int>(
-                  initializer.json_serializer["arguments"].size()))
-              throw std::runtime_error(
-                "Output index " + std::to_string(output_indices[i]) +
-                " is out of bounds for the number of arguments: " +
-                std::to_string(
-                  initializer.json_serializer["arguments"].size()) +
-                ".");
-            arguments[output_indices[i]] = std::make_shared<NodeObject>(
-              initializer
-                .json_serializer["arguments"][output_indices[i]]["type"]
-                .get<std::string>());
-          }
-        else
-          {
-            output_bound[i] = true;
+            const bool self = index == -1;
+            if (index < (input ? 0 : -1) ||
+                index >= static_cast<int>(args.size()))
+              throw std::runtime_error(result.type +
+                                       ": invalid argument index " +
+                                       std::to_string(index));
+            const auto    &arg = self ? definition : args.at(index);
+            PortDescriptor port;
+            port.argument = index;
+            port.name     = self ? "self" : arg.at("name").get<std::string>();
+            port.type     = arg.at("type");
+            port.id       = self ? "self" : arg.value("port_id", port.name);
+            if (port.id.empty())
+              port.id = "arg-" + std::to_string(index);
+            if (!ids.insert(port.id).second)
+              throw std::runtime_error(result.type + ": duplicate port ID " +
+                                       port.id);
+            if (!input)
+              {
+                const auto type = initializers.find(port.type);
+                if (arg.contains("bases"))
+                  port.bases = arg.at("bases").get<std::vector<std::string>>();
+                else if (type != initializers.end())
+                  port.bases = type->second.json_serializer.value(
+                    "bases", std::vector<std::string>{});
+                if (!self && arg.at("connection_type") == "pass_through")
+                  {
+                    auto it = std::find_if(result.inputs.begin(),
+                                           result.inputs.end(),
+                                           [index](const auto &p) {
+                                             return p.argument == index;
+                                           });
+                    if (it == result.inputs.end())
+                      throw std::runtime_error(result.type +
+                                               ": missing pass-through input " +
+                                               port.id);
+                    port.passthrough_input = it - result.inputs.begin();
+                  }
+              }
+            ports.push_back(std::move(port));
           }
       }
+    return result;
   }
-
-
 
   CORAL_IMPL_INLINE void
   NodeObject::initialize_arguments()
   {
-    const auto &json_args = initializer.json_serializer["arguments"];
-    arguments.resize(json_args.size());
-    arguments_types.resize(json_args.size(), ConnectionType::none);
-    for (unsigned int i = 0; i < json_args.size(); ++i)
-      {
-        if (json_args[i].contains("connection_type"))
-          arguments_types[i] =
-            magic_enum::enum_cast<ConnectionType>(
-              json_args[i].at("connection_type").get<std::string>())
-              .value();
-      }
+    ports            = describe(initializer.json_serializer);
+    const auto &args = initializer.json_serializer.at("arguments");
+    arguments.assign(args.size(), nullptr);
+    arguments_types.clear();
+    for (const auto &arg : args)
+      arguments_types.push_back(magic_enum::enum_cast<ConnectionType>(
+                                  arg.at("connection_type").get<std::string>())
+                                  .value());
+    input_bound.assign(ports.inputs.size(), false);
+    output_bound.assign(ports.outputs.size(), false);
+    for (const auto &port : ports.outputs)
+      if (port.argument >= 0)
+        arguments[port.argument] = std::make_shared<NodeObject>(port.type);
   }
 
 
@@ -343,10 +365,10 @@ namespace coral
   NodeObject::bind_inputs(
     const std::vector<std::pair<NodeObjectPtr, unsigned int>> &inputs)
   {
-    if (inputs.size() != input_indices.size())
+    if (inputs.size() != ports.inputs.size())
       throw std::runtime_error(
         "Wrong number of inputs: " + std::to_string(inputs.size()) +
-        " instead of " + std::to_string(input_indices.size()) + ".");
+        " instead of " + std::to_string(ports.inputs.size()) + ".");
 
     for (unsigned int i = 0; i < inputs.size(); ++i)
       bind_input(i, inputs[i].first->get_output(inputs[i].second));
@@ -357,13 +379,13 @@ namespace coral
   CORAL_IMPL_INLINE NodeObjectPtr
   NodeObject::get_output(const unsigned int index)
   {
-    if (!(index < output_indices.size()))
+    if (!(index < ports.outputs.size()))
       throw std::runtime_error("Index out of bounds.");
-    if (output_indices[index] == -1)
+    if (ports.outputs[index].argument == -1)
       {
         return shared_from_this(); // Return this object for 'self'
       }
-    return arguments[output_indices[index]];
+    return arguments[ports.outputs[index].argument];
   }
 
 
@@ -371,13 +393,11 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::is_input_bound(const unsigned int index) const
   {
-    if (!(index < input_indices.size()))
+    if (!(index < ports.inputs.size()))
       throw std::runtime_error(
         "Index out of bounds: you asked for input " + std::to_string(index) +
-        ", but there are " + std::to_string(input_indices.size()) +
+        ", but there are " + std::to_string(ports.inputs.size()) +
         " inputs: " + initializer.json_serializer.dump(2));
-    if (input_indices[index] == -1)
-      return true;
     return input_bound[index];
   }
 
@@ -386,14 +406,12 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::is_passthrough_input(const unsigned int index) const
   {
-    if (!(index < input_indices.size()))
+    if (!(index < ports.inputs.size()))
       throw std::runtime_error(
         "Index out of bounds: you asked for input " + std::to_string(index) +
-        ", but there are " + std::to_string(input_indices.size()) +
+        ", but there are " + std::to_string(ports.inputs.size()) +
         " inputs: " + initializer.json_serializer.dump(2));
-    if (input_indices[index] == -1)
-      return false;
-    const auto arg_id = input_indices[index];
+    const auto arg_id = ports.inputs[index].argument;
     if (!(arg_id >= 0 && arg_id < static_cast<int>(arguments_types.size())))
       throw std::runtime_error("Input argument index out of bounds.");
     return (arguments_types[arg_id] & ConnectionType::pass_through) ==
@@ -405,12 +423,12 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::is_output_bound(const unsigned int index) const
   {
-    if (!(index < output_indices.size()))
+    if (!(index < ports.outputs.size()))
       throw std::runtime_error("Index out of bounds.");
-    if (output_indices[index] == -1)
+    if (ports.outputs[index].argument == -1)
       return true;
     if (is_passthrough_output(index))
-      return is_input_bound(input_index_for_argument(output_indices[index]));
+      return is_input_bound(*ports.outputs[index].passthrough_input);
     return output_bound[index];
   }
 
@@ -419,9 +437,9 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::is_bindable(const unsigned int index) const
   {
-    if (!(index < output_indices.size()))
+    if (!(index < ports.outputs.size()))
       throw std::runtime_error("Index out of bounds.");
-    return output_indices[index] != -1 && !is_passthrough_output(index);
+    return ports.outputs[index].argument != -1 && !is_passthrough_output(index);
   }
 
 
@@ -429,16 +447,16 @@ namespace coral
   CORAL_IMPL_INLINE void
   NodeObject::bind_output(const unsigned int index, const NodeObjectPtr &value)
   {
-    if (!(index < output_indices.size()))
+    if (!(index < ports.outputs.size()))
       throw std::runtime_error("Index out of bounds.");
-    if (output_indices[index] == -1)
+    if (ports.outputs[index].argument == -1)
       throw std::runtime_error("Cannot set output for 'self'.");
     if (is_passthrough_output(index))
       throw std::runtime_error("Cannot bind pass-through output.");
     if (!value)
       throw std::runtime_error("Cannot bind output to null.");
 
-    arguments[output_indices[index]] = value;
+    arguments[ports.outputs[index].argument] = value;
     output_bound[index]              = true;
   }
 
@@ -447,7 +465,7 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::has_unbound_inputs() const
   {
-    for (unsigned int i = 0; i < input_indices.size(); ++i)
+    for (unsigned int i = 0; i < ports.inputs.size(); ++i)
       if (!is_input_bound(i))
         return true;
     return false;
@@ -458,7 +476,7 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::has_unbound_outputs() const
   {
-    for (unsigned int i = 0; i < output_indices.size(); ++i)
+    for (unsigned int i = 0; i < ports.outputs.size(); ++i)
       if (!is_output_bound(i))
         return true;
     return false;
@@ -469,21 +487,12 @@ namespace coral
   CORAL_IMPL_INLINE NodeObjectPtr
   NodeObject::get_input(const unsigned int index)
   {
-    if (!(index < input_indices.size()))
+    if (!(index < ports.inputs.size()))
       throw std::runtime_error(
         "Index out of bounds: you asked for input " + std::to_string(index) +
-        ", but there are " + std::to_string(input_indices.size()) +
+        ", but there are " + std::to_string(ports.inputs.size()) +
         " inputs: " + initializer.json_serializer.dump(2));
-    if (input_indices[index] == -1)
-      return shared_from_this(); // Return this object for 'self'
-    auto arg_id = input_indices[index];
-    if (!(arg_id < static_cast<int>(arguments.size())))
-      throw std::runtime_error(
-        "Internal error! Input you asked for input " + std::to_string(index) +
-        ", which points to argument number " + std::to_string(arg_id) +
-        ", but there are only " + std::to_string(arguments.size()) +
-        " arguments to pick from.");
-    return arguments[input_indices[index]];
+    return arguments[ports.inputs[index].argument];
   }
 
 
@@ -491,25 +500,16 @@ namespace coral
   CORAL_IMPL_INLINE void
   NodeObject::bind_input(const unsigned int index, const NodeObjectPtr &value)
   {
-    if (!(index < input_indices.size()))
+    if (!(index < ports.inputs.size()))
       throw std::runtime_error(
         "Index out of bounds: you asked for input " + std::to_string(index) +
-        ", but there are " + std::to_string(input_indices.size()) +
+        ", but there are " + std::to_string(ports.inputs.size()) +
         " inputs: " + initializer.json_serializer.dump(2));
-    if (input_indices[index] == -1)
-      throw std::runtime_error("Cannot set input for 'self'.");
     if (!value)
       throw std::runtime_error("Cannot bind input to null.");
-    auto arg_id = input_indices[index];
-    if (!(arg_id < static_cast<int>(arguments.size())))
-      throw std::runtime_error(
-        "Internal error! You asked to set input " + std::to_string(index) +
-        ", which points to argument number " + std::to_string(arg_id) +
-        ", but there are only " + std::to_string(arguments.size()) +
-        " arguments to pick from.");
     if (const auto mismatch = input_type_mismatch(index, *value))
       throw TypeMismatchException(*mismatch);
-    arguments[input_indices[index]] = value;
+    arguments[ports.inputs[index].argument] = value;
     input_bound[index]              = true;
   }
 
@@ -621,7 +621,7 @@ namespace coral
   CORAL_IMPL_INLINE size_t
   NodeObject::n_inputs() const
   {
-    return initializer.json_serializer["inputs"].size();
+    return ports.inputs.size();
   }
 
 
@@ -629,7 +629,7 @@ namespace coral
   CORAL_IMPL_INLINE size_t
   NodeObject::n_outputs() const
   {
-    return initializer.json_serializer["outputs"].size();
+    return ports.outputs.size();
   }
 
 
@@ -655,26 +655,9 @@ namespace coral
   CORAL_IMPL_INLINE bool
   NodeObject::is_passthrough_output(const unsigned int index) const
   {
-    if (!(index < output_indices.size()))
+    if (!(index < ports.outputs.size()))
       throw std::runtime_error("Index out of bounds.");
-    if (output_indices[index] == -1)
-      return false;
-    const auto arg_id = output_indices[index];
-    if (!(arg_id >= 0 && arg_id < static_cast<int>(arguments_types.size())))
-      throw std::runtime_error("Output argument index out of bounds.");
-    return (arguments_types[arg_id] & ConnectionType::pass_through) ==
-           ConnectionType::pass_through;
-  }
-
-
-
-  CORAL_IMPL_INLINE unsigned int
-  NodeObject::input_index_for_argument(const int argument_index) const
-  {
-    for (unsigned int i = 0; i < input_indices.size(); ++i)
-      if (input_indices[i] == argument_index)
-        return i;
-    throw std::runtime_error("Argument is not exposed as an input.");
+    return ports.outputs[index].passthrough_input.has_value();
   }
 
 
@@ -683,15 +666,13 @@ namespace coral
                     NodeObject::input_type_mismatch(const unsigned int index,
                                   const NodeObject  &value) const
   {
-    const auto &arg_entry =
-      initializer.json_serializer.at("arguments")[input_indices[index]];
-    const auto expected = arg_entry.at("type").get<std::string>();
+    const auto &port     = ports.inputs.at(index);
+    const auto &expected = port.type;
     const auto actual   = value.output_hash();
     if (actual == expected || value.is_compatible_with(expected))
       return std::nullopt;
-    return "Input " + std::to_string(index) + " '" +
-           arg_entry.value("name", "") + "' of '" + hash() + "' expects '" +
-           expected + "', got '" + actual + "'.";
+    return "Input " + std::to_string(index) + " '" + port.name + "' of '" +
+           hash() + "' expects '" + expected + "', got '" + actual + "'.";
   }
 
 
