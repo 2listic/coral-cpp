@@ -114,25 +114,23 @@ namespace coral
     NodeObject::register_type<DoFHandler<dim, spacedim>,
                               Triangulation<dim, spacedim>>("triangulation");
 
-    NodeObject::register_function(
-      GridGenerator::generate_from_name_and_arguments<dim, spacedim>,
-      {"GridGenerator::generate_from_name_and_arguments<" +
-         Utilities::dim_string(dim, spacedim) + ">",
-       "triangulation",
-       "grid_generator_function_name",
-       "grid_generator_function_arguments"});
+    const auto dimensions = Utilities::dim_string(dim, spacedim);
+    coral::register_function(
+      "GridGenerator::generate_from_name_and_arguments<" + dimensions + ">",
+      &GridGenerator::generate_from_name_and_arguments<dim, spacedim>)
+      .input("triangulation")
+      .input("grid_generator_function_name")
+      .input("grid_generator_function_arguments");
 
-    NodeObject::register_function(read_grid<dim, spacedim>,
-                                  {"dealii::read_grid<" +
-                                     Utilities::dim_string(dim, spacedim) + ">",
-                                   "file_name",
-                                   "triangulation"});
+    coral::register_function("dealii::read_grid<" + dimensions + ">",
+                             &read_grid<dim, spacedim>)
+      .input("file_name")
+      .input("triangulation");
 
     NodeObject::
       register_method<Triangulation<dim, spacedim>, void, unsigned int>(
         &Triangulation<dim, spacedim>::refine_global,
-        {"Triangulation<" + Utilities::dim_string(dim, spacedim) +
-           ">::refine_global",
+        {"Triangulation<" + dimensions + ">::refine_global",
          "triangulation",
          "n_refinements"});
 
@@ -141,7 +139,7 @@ namespace coral
                                 const Triangulation<dim, spacedim> &,
                                 std::ostream &>(
       &GridOut::write_vtk<dim, spacedim>,
-      {"GridOut::write_vtk<" + Utilities::dim_string(dim, spacedim) + ">",
+      {"GridOut::write_vtk<" + dimensions + ">",
        "grid_out",
        "triangulation",
        "output_file"});
@@ -170,8 +168,7 @@ namespace coral
 
     NodeObject::register_method<PoissonSolver<dim, spacedim>, void>(
       &PoissonSolver<dim, spacedim>::solve,
-      {"PoissonSolver::solve<" + Utilities::dim_string(dim, spacedim) + ">",
-       "poisson_solver"});
+      {"PoissonSolver::solve<" + dimensions + ">", "poisson_solver"});
 
     NodeObject::register_type<LaplaceProblem<dim>>();
     NodeObject::register_method<LaplaceProblem<dim>,
@@ -180,8 +177,7 @@ namespace coral
                                 const std::string &,
                                 unsigned int>(
       &LaplaceProblem<dim>::make_grid_from_generator,
-      {"LaplaceProblem::make_grid_from_generator<" +
-         Utilities::dim_string(dim, spacedim) + ">",
+      {"LaplaceProblem::make_grid_from_generator<" + dimensions + ">",
        "laplace_problem",
        "generator_name",
        "generator_arguments",
@@ -191,8 +187,7 @@ namespace coral
                                 const std::string &,
                                 unsigned int>(
       &LaplaceProblem<dim>::make_grid_from_file,
-      {"LaplaceProblem::make_grid_from_file<" +
-         Utilities::dim_string(dim, spacedim) + ">",
+      {"LaplaceProblem::make_grid_from_file<" + dimensions + ">",
        "laplace_problem",
        "file_name",
        "n_refinements"});
@@ -201,14 +196,14 @@ namespace coral
                                 unsigned int,
                                 const std::string &,
                                 const std::string &,
-                                const std::string &>(
-      &LaplaceProblem<dim>::run,
-      {"LaplaceProblem::run<" + Utilities::dim_string(dim, spacedim) + ">",
-       "laplace_problem",
-       "n_cycles",
-       "rhs",
-       "preconditioner_name",
-       "output_dir"});
+                                const std::string &>(&LaplaceProblem<dim>::run,
+                                                     {"LaplaceProblem::run<" +
+                                                        dimensions + ">",
+                                                      "laplace_problem",
+                                                      "n_cycles",
+                                                      "rhs",
+                                                      "preconditioner_name",
+                                                      "output_dir"});
   }
 
 

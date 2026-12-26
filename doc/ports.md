@@ -91,6 +91,30 @@ For an overloaded symbol, select the C++ signature explicitly, for example
 `NodeObject::register_function` for generated registrations delegates to
 this API and can attach overload metadata.
 
+### Forward a mesh without copying it
+
+The [deal.II plugin](../backends/dealii/include/register_types.h) registers
+the grid generator for each supported pair of dimensions. For a 2D mesh
+in 2D the declaration reduces to the following code, after registration
+of the triangulation and string types.
+
+```cpp
+coral::register_function(
+  "GridGenerator::generate_from_name_and_arguments<2>",
+  &dealii::GridGenerator::generate_from_name_and_arguments<2, 2>)
+  .input("triangulation")
+  .input("grid_generator_function_name")
+  .input("grid_generator_function_arguments");
+```
+
+Connect the triangulation constructor's `result` to `triangulation`.
+The generator takes the mesh by mutable reference and returns `void`.
+The SDK describes the forwarded mesh as an output with
+`passthrough_input: "triangulation"`. Wire that output to the next
+operation to order the mutation before the read. The mesh remains in
+the process that owns it. MCP sees its type and the connection, without
+serializing mesh data or requiring a special node class for large objects.
+
 ## What the arguments mean
 
 | Declaration | Incoming value | Outgoing value | Ownership |

@@ -900,8 +900,8 @@ namespace coral
 
     /**
      * Register a mutating member function. Supply the operation and receiver
-     * names, the result name for a non-void method, then the parameter names.
-     * The receiver is passed through. Its identity survives the call.
+     * IDs followed by the parameter IDs. A non-void method names its return
+     * port with RegistryMetadata::output_name. The receiver is passed through.
      */
     template <typename T, typename ReturnType, typename... Args>
     static void

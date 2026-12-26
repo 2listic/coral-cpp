@@ -407,7 +407,7 @@ their fully qualified names for Doxygen navigation.
 coral::NodeObjectPtr a = coral::make_node(42);
 coral::NodeObjectPtr b = coral::make_string("grid.vtk");
 auto sum = [](int x, int y) { return x + y; };
-coral::NodeObject::register_function(sum, {"sum_ints", "x", "y"});
+coral::register_function("sum_ints", sum).input("x").input("y");
 coral::NodeObjectPtr f = coral::make_node("sum_ints");
 ```
 
@@ -441,7 +441,7 @@ n->parse_string("8");
 
 ```cpp
 auto add = [](int a, int b) { return a + b; };
-coral::NodeObject::register_function(add, {"add_ints", "a", "b"});
+coral::register_function("add_ints", add).input("a").input("b");
 coral::NodeObjectPtr add_node = coral::make_node("add_ints");
 coral::NodeObjectPtr a = coral::make_node(1);
 coral::NodeObjectPtr b = coral::make_node(2);
@@ -490,7 +490,8 @@ nlohmann::json registry = coral::NodeObject::get_registry();
 - \ref coral::NodeObject::register_type
 - \ref coral::NodeObject::register_abstract_type
 - \ref coral::NodeObject::register_base
-- \ref coral::NodeObject::register_function
+- \ref coral::register_function and \ref coral::FunctionRegistration
+- \ref coral::NodeObject::register_function for generated registrations
 - \ref coral::NodeObject::register_method
 
 ```cpp
@@ -506,7 +507,8 @@ coral::NodeObject::register_abstract_type<Base>();
 coral::NodeObject::register_type<Derived>();
 coral::NodeObject::register_base<Derived, Base>();
 auto fn = [](int x) { return x + 1; };
-coral::NodeObject::register_function(fn, {"inc_int", "in"});
+coral::register_function("inc_int", fn).input("in");
+coral::NodeObject::register_type<Example>();
 coral::NodeObject::register_method(&Example::set_value,
                                    {"set_value", "obj", "value"});
 ```
