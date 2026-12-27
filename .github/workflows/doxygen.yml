@@ -14,6 +14,11 @@ jobs:
       run: |
         wget https://www.dealii.org/developer/doxygen/deal.tag
         
+    - name: Include the examples linked from the README
+      run: |
+        mkdir -p doc/html/doc/examples
+        cp doc/examples/*.json doc/html/doc/examples/
+
     - name: Build Doxygen documentation
       uses: mattnotmitt/doxygen-action@v1.1.0
       with:

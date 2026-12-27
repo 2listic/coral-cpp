@@ -35,7 +35,10 @@
 #include "utils.h"
 
 /**
- * Refer to README.md for a comprehensive overview of the CORAL library.
+ * @file
+ * Coral C++ node, port and registration APIs.
+ * See the [plugin guide](https://github.com/2listic/coral-cpp/blob/main/doc/ports.md)
+ * for the mapping from C++ declarations to named workflow ports.
  */
 
 using json = nlohmann::json;
@@ -287,17 +290,17 @@ namespace coral
     output_only,
 
     /**
-     * Trivially copyable and constructible types
+     * Literal with a configurable value and a typed output.
      */
     elementary_constructor,
 
     /**
-     * Non trivially copyable, but trivially constructible types
+     * Registered constructor without parameters.
      */
     empty_constructor,
 
     /**
-     * Non trivially copyable, and non trivially constructible types
+     * Registered constructor with one or more parameters.
      */
     constructor,
 
@@ -555,9 +558,9 @@ namespace coral
    * actual type stored in std::shared_ptr<entt::meta_any> is a shared pointer
    * to the object.
    *
-   * The object is built only when calling the operator() function. This allows
-   * you to connect arguments to this object, in case the building of the object
-   * requires other objects.
+   * Bind inputs before invoking operator() on a constructor or operation.
+   * A literal can already hold a value. Read a callable's return value
+   * through get_output() using its position in descriptor().outputs.
    *
    * @code
    * coral::NodeObject::register_elementary_type<int>();
@@ -578,7 +581,7 @@ namespace coral
     NodeObject() = default;
 
     /**
-     * Construct a new object from trivially constructible and copyable types.
+     * Copy a value of a registered type into a new node.
      */
     template <typename T>
     NodeObject(const T &data);
@@ -602,14 +605,14 @@ namespace coral
     NodeObject(const std::string &hash_str);
 
     /**
-     * Build a NodeObject from a hash string.
+     * Look up an exact registered ID. Use make_string() for literal text.
      */
     NodeObject(const char *hash_str);
 
     /**
-     * Return the registry of all types known to this class. If you try to
-     * instantiate a class that is not in the registry, an exception will be
-     * thrown.
+     * Return the native registry keyed by type ID. Each definition lists
+     * its arguments and the argument indices in input and output order.
+     * The backend publishes named port maps to workflow clients.
      */
     static auto
     get_registry() -> json;
@@ -623,7 +626,7 @@ namespace coral
       return ports;
     }
 
-    /** Release registered plugin callbacks before unloading the backend. */
+    /** Release registered plugin callbacks before unloading the plugin. */
     static void
     clear_registry();
 
@@ -650,11 +653,10 @@ namespace coral
     to_string() const -> std::string;
 
     /**
-     * Run the executor function of the object->
-     *
-     * @return true If the executor function was run successfully.
-     * @return false If the executor function failed to run (i.e.,
-     * if it failed when running or if some of the arguments were not ready.)
+     * Invoke the registered executor with the bound inputs.
+     * @return Whether the executor supplied storage for this node.
+     * @throws std::runtime_error for an unavailable constructor, missing
+     * shared ownership or an unready input. Executor exceptions propagate.
      */
     auto
     operator()() -> bool;
@@ -683,10 +685,10 @@ namespace coral
     register_output_type() -> detail::NodeObjectInitializer &;
 
     /**
-     * Register an elementary type. This is a type that does not require any
-     * arguments to be constructed, it is trivially copyable, and its values
-     * can be deduced from a string using
-     * dealii::Patterns::Tools::parse_string().
+     * Register a default-constructible literal with a result output.
+     * Strings retain their text. Other types use nlohmann::json to parse
+     * and serialize the value. The backend exposes the literal value as
+     * a configuration input in its public registry.
      */
     template <typename T>
     static auto
@@ -802,7 +804,7 @@ namespace coral
     register_base();
 
     /**
-     * Get a shared pointer of the stored object->
+     * Share ownership of the stored object or a registered base.
      *
      * Will throw if the object is not ready, or if the stored object is not
      * of the requested type.
@@ -812,21 +814,23 @@ namespace coral
     get_shared() -> std::shared_ptr<T>;
 
     /**
-     * Get a writeable reference to the stored object->
+     * Get a writable reference to the stored object.
      */
     template <typename T>
     T &
     get();
 
     /**
-     * Get a const reference to the stored object->
+     * Get a const reference to the stored object.
      */
     template <typename T>
     const T &
     get() const;
 
     /**
-     * Return a Pointer to the ith output.
+     * Return the output at position @p index in descriptor().outputs.
+     * A constructor returns its own node. An operation can expose a result
+     * slot before its value is ready or forward a mutable input.
      */
     NodeObjectPtr
     get_output(const unsigned int index);
@@ -850,7 +854,7 @@ namespace coral
     has_unbound_inputs() const;
 
     /**
-     * Return a Pointer to the @p index -th input.
+     * Return the input at position @p index in descriptor().inputs.
      */
     NodeObjectPtr
     get_input(const unsigned int index);
@@ -897,15 +901,14 @@ namespace coral
     get_info() const;
 
     /**
-     * Get the hash of the stored object->
+     * Return the registered type ID, including the operation ID for a callable.
      */
     std::string
     hash() const;
 
     /**
-     * Return true if this object can be passed where an object of type
-     * `type` (a hash string) is expected: `type` is this object's own type,
-     * or one of its ancestors (see register_base).
+     * Return true if @p type identifies this object's own type or one of
+     * its registered ancestors (see register_base).
      *
      * Uses the same ancestor table as get_shared(), so a type accepted here
      * is also accepted by get_shared() at run time.
@@ -1281,13 +1284,13 @@ namespace coral
 
 
   /**
-   * json serialization of a Nodeobject->
+   * Serialize a node to its native JSON representation.
    */
   void
   to_json(json &j, const NodeObjectPtr &obj);
 
   /**
-   * json deserialization of a Nodeobject->
+   * Reconstruct a node from native JSON using the current registry.
    */
   void
   from_json(const json &j, NodeObjectPtr &obj);
@@ -1337,9 +1340,8 @@ namespace coral
   /**
    * Connect the inputs of a node.
    *
-   * This function sets the inputs of @p node to the output connectors of
-   * nodes in @p inputs, in particular, it sets the input of the node to
-   * @p inputs[i].first->outputs[inputs[i].second].
+   * Bind each input of @p node in descriptor order. Each pair identifies
+   * an upstream node and the ordinal passed to its get_output() method.
    *
    * @param node The node to connect
    * @param inputs The pair input/output connector of the node

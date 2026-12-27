@@ -42,7 +42,9 @@ namespace coral
   };
 
   /**
-   * Directed edge between two nodes and their ports.
+   * Native edge between two numeric node IDs. The source output and target
+   * input are zero-based positions in the corresponding NodeDescriptor
+   * vectors. The workflow backend maps named v1 endpoints to these positions.
    */
   class Connection
   {
@@ -67,7 +69,8 @@ namespace coral
   };
 
   /**
-   * Graph of nodes and connections with Taskflow execution.
+   * Native graph of nodes and connections with Taskflow execution.
+   * Open ports form the interface when composing nested networks.
    */
   class Network
   {
@@ -193,9 +196,12 @@ namespace coral
     nlohmann::json
     get_registry() const;
 
+    /** Load a native workflow with numeric endpoints and call validate(). */
     void
     from_json(const nlohmann::json &json_data);
 
+    /** Serialize the native graph. Coral's workflow service handles scoped
+     * registry signatures and named connections in saved v1 documents. */
     [[nodiscard]] auto
     to_json() const -> nlohmann::json;
 

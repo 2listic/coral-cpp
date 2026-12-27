@@ -1,3 +1,7 @@
+> **Historical debugging notes.** This investigation predates the current
+> Coral C++ registration API. See the [plugin guide](doc/ports.md) for
+> current binding, validation and execution behavior.
+
 # Debugging Plan: Task 26 Not Executing
 
 ## 🎯 ROOT CAUSE SUMMARY

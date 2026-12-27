@@ -1,10 +1,71 @@
-# Plugin ports and Coral v1
+# Coral C++ plugins and the workflow contract v1
 
-The [external plugin](../tools/contract/plugin.cc) multiplies two integers,
-then doubles the product in two ways. A function and a method each
-pass their result to a consumer accepting a base class. The result has no default, copy or move constructor. The consumer
-throws unless it sees 42. This small example checks invocation, inheritance,
-discovery and execution without depending on a numerical solver.
+The [workflow contract v1](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md)
+defines what Coral Platform and MCP clients exchange with a backend.
+A C++ plugin implements operations inside the native runtime. The
+backend's adapter publishes those operations in the delegated stage's
+child registry and translates a validated graph for `coral-cpp`.
+
+## Follow one connection from the editor to C++
+
+Build the [README example](../README.md) to inspect the two formats.
+The [external plugin](https://github.com/2listic/coral-cpp/blob/main/tools/contract/plugin.cc)
+declares `twice`, which returns a `contract::Result`, and `check`, which
+takes a `const contract::Measurement &`. The plugin registers the latter
+as a base of the former. The returned object has no default, copy or move
+constructor. The consumer throws unless it sees 42.
+
+**Saved workflow.** In `doc/examples/workflow-v1.json`, open the
+stage's child workflow. Node `"1"` has
+`{"kind":"registered","type":"twice"}` and node `"2"` has
+`{"kind":"registered","type":"check"}`. This entry in the child
+workflow's `edges` connects the result to the consumer.
+
+```json
+{
+  "source": {"node": "1", "port": "result"},
+  "target": {"node": "2", "port": "value"}
+}
+```
+
+**Native graph.** The file `doc/examples/native.json` records the same
+connection using numeric positions.
+
+```json
+{"source": 1, "source_output": 0, "target": 2, "target_input": 0}
+```
+
+The two zeros select the first output of `twice` and the first input
+of `check`. The distinction between a port position and an argument
+index matters on the preceding edge. In the native registry, `twice`
+has `inputs: [1]` and `outputs: [0]`. Its first input therefore has
+`target_input: 0` even though its argument index is 1. The result
+occupies argument 0.
+
+**Registry scope.** The stage has `kind: "delegated"`. Its type
+`orchestrator::Sample` belongs to the `root` registry. The stage's
+`registry: "sample"` selects the child registry for the three inner nodes.
+The editor saves their signatures in `registries.sample`. A transparent
+group keeps the surrounding scope. During validation and submission the
+backend checks used endpoints against live definitions. A saved signature
+allows offline inspection even when a plugin is unavailable.
+
+Compare the [public registry schema](https://github.com/2listic/coral/blob/main/schemas/registry.schema.json)
+and [saved workflow schema](https://github.com/2listic/coral/blob/main/schemas/workflow-v1.schema.json)
+with the [native registry schema](https://github.com/2listic/coral/blob/main/schemas/native-registry.schema.json).
+The [integration test](https://github.com/2listic/coral/blob/main/backends/conformance/coral-cpp/ports.cjs)
+builds the complete v1 document from discovery, submits it, checks the
+child states and exercises missing and incompatible providers.
+
+### Choose compatible types
+
+Follow the contract's [type IDs and ports](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#type-ids-and-ports)
+and [type matching rules](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#type-matching).
+The C++ child scope advertises `__backend.type_matching: "coral-cpp"`.
+It accepts equivalent C++ spellings and declared base types. An `int`
+cannot supply a `double` input without an explicit conversion operation.
+Abstract and output-only types participate in these checks even when
+hidden from the palette.
 
 ## Register the scientific operation once
 
@@ -49,10 +110,11 @@ by its description. A selection of the public discovery fields follows.
 }
 ```
 
-Save an instance as `{"kind":"registered","type":"math.scale"}`.
-Connect to its port by ID. The editor and MCP generate the offline
-signature from discovery. The service checks used IDs and compatible
-types against the live registry before running.
+This fragment comes from the public representation. In the native
+`register` output, look for `arguments` and each argument's `port_id`.
+The public definition uses its registry key as the type ID. Only the
+placed instance repeats that key as `type`, for example
+`{"kind":"registered","type":"math.scale"}`.
 
 ### What the declaration checks
 
@@ -199,7 +261,7 @@ The registry owns the executor after the declaration goes out of scope.
 
 ### Forward a mesh without copying it
 
-The [deal.II plugin](../backends/dealii/include/register_types.h) registers
+The [deal.II plugin](https://github.com/2listic/coral-cpp/blob/main/backends/dealii/include/register_types.h) registers
 the grid generator for each supported pair of dimensions. For a 2D mesh
 in 2D the declaration reduces to the following code, after registration
 of the triangulation and string types.
@@ -215,7 +277,7 @@ coral::register_function(
 
 Connect the triangulation constructor's `result` to `triangulation`.
 The generator takes the mesh by mutable reference and returns `void`.
-The SDK describes the forwarded mesh as an output with
+The backend describes the forwarded mesh as an output with
 `passthrough_input: "triangulation"`. Wire that output to the next
 operation to order the mutation before the read. The mesh remains in
 the process that owns it. MCP sees its type and the connection, without
@@ -294,25 +356,40 @@ clears the previous provider. Order multiple mutations of the same
 object explicitly through pass-through edges. The scheduler does not
 infer a dependency between independent writers.
 
-A serialized native network includes each nested workflow and its
+A serialized native network includes each nested network and its
 interface. Loading checks the directional ordinals, argument sharing,
 types and endpoint IDs. A permutation of the argument table is valid
 when its directional indices still refer to the correct endpoints.
-The service resolves transparent editor groups separately.
+Coral resolves [transparent groups](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#transparent-group)
+and linked workflows at the workflow service boundary.
 
-## Check a graph before running it
+## Discover and run the plugin through MCP
 
-```sh
-coral-cpp -p /path/to/plugin.so register --registry-path node_types.json
-coral-cpp -p /path/to/plugin.so validate graph.json
-coral-cpp -p /path/to/plugin.so run graph.json
-```
+Use the [Coral MCP test](https://github.com/2listic/coral/blob/main/backends/conformance/coral-cpp/mcp.cjs)
+as a working client. Coral's MCP server uses the configured backend.
+The plugin needs only the native registration above.
 
-The `validate` command loads the plugin, deserializes literal values,
-checks topology and types, and requires a provider for every open input.
-It does not run the graph, construct the mesh or write run markers.
-Plugin initialization can still acquire resources. A successful check
-cannot predict a numerical failure during execution.
+1. Configure a local target with the executable, plugin path and
+   `plugin_id` set to `contract`. In the test profile the stage type is
+   `orchestrator::Sample`.
+2. Call `describe_node` for that stage. Use its `child_scope` with
+   `search_nodes` and `describe_node` to find the operations and ports.
+3. Place the stage with `add_workflow_node`. Its instance ID supplies
+   the editing path. For example, the test uses `["stage"]` to add
+   nodes and `connect_workflow_ports` inside the child.
+4. Connect 7 to the `value` input of an integer with local value 11.
+   The adapter resolves this [literal input](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#elementary-values)
+   before execution. Multiply by 3 with `math.scale`. Send the product
+   to both `twice` and `math.apply` with a multiplier of 2. Connect
+   each result to a separate `check`. Using the fallback would give 66.
+5. Call `validate_workflow`, `submit_workflow` and `inspect_workflow_run`.
+   Both checks must see 42. The [run status](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#observe-and-control)
+   identifies child instances by `node_path`. Treat a backend's
+   `qualified_id` as opaque.
+
+For a scientific application, compare a small reference run with the
+delegated workflow. Include the same input files, units and solver
+settings. Check numerical outputs with appropriate tolerances.
 
 ## Updating a pre-release plugin
 
@@ -329,25 +406,19 @@ a real argument with an explicit ID. Negative indices, inferred returns,
 old compiler-dependent operation keys and placeholder result objects have
 no translation path. Regenerate saved workflow signatures in Coral after
 rebuilding connections. A label change alone requires no graph edits.
+Reordering ports while preserving their IDs and types can keep a v1
+workflow compatible even when the native graph needs new indices.
 
 ## Test the installed SDK
 
-Build the external plugin against the installed package, as in
-[CI](../.github/workflows/tests.yml). Run these commands from the
-coral-cpp source directory.
+Follow the [build and test commands](../README.md) to build the plugin
+outside the core build. The [native preflight test](https://github.com/2listic/coral-cpp/blob/main/tools/contract/preflight.cmake)
+deliberately uses 1 as input. Validation succeeds, execution fails the
+consumer's check and removing the input edge then fails validation.
+The README uses 21 to exercise a successful run.
 
-```sh
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build build
-CORAL_KEEP_LONG_TESTS=1 ctest --test-dir build --output-on-failure
-cmake --install build --prefix "$PWD/sdk"
-cmake -S tools/contract -B build-contract -G Ninja \
-  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$PWD/sdk"
-cmake --build build-contract
-ctest --test-dir build-contract --output-on-failure --no-tests=error
-```
-
-The native test checks that `validate` accepts valid bindings without
-running tasks, that `run` evaluates them and that a missing provider
-fails validation. Coral runs the [workflow and MCP integration tests](https://github.com/2listic/coral/tree/main/backends/conformance/coral-cpp)
-against the latest coral-cpp main branch.
+The [Coral C++ CI job](https://github.com/2listic/coral-cpp/blob/main/.github/workflows/tests.yml)
+runs the native tests independently. Coral's
+[integration suite](https://github.com/2listic/coral/tree/main/backends/conformance/coral-cpp)
+builds the SDK and both plugins from the current `coral-cpp` main branch
+and exercises the public workflow and MCP interfaces.

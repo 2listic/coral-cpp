@@ -1,0 +1,13 @@
+{
+  "workflow": {
+    "nodes": {
+      "0": {"qualified_id": "literal", "type": "int", "value": "21"},
+      "1": {"qualified_id": "double", "type": "twice"},
+      "2": {"qualified_id": "verify", "type": "check"}
+    },
+    "edges": {
+      "0": {"source": 0, "source_output": 0, "target": 1, "target_input": 0},
+      "1": {"source": 1, "source_output": 0, "target": 2, "target_input": 0}
+    }
+  }
+}

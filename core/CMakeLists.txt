@@ -35,7 +35,7 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     -Wno-array-bounds -Wno-uninitialized -Wno-self-assign-overloaded)
 endif()
 
-# Main CLI (loads backend plugins, dumps registries, runs graphs).
+# Coral C++ CLI (loads a plugin, exports its registry and runs native graphs).
 add_executable(coral
   source/backend_main.cc)
 set_target_properties(coral PROPERTIES OUTPUT_NAME coral-cpp)

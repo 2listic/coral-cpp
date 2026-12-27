@@ -1,97 +1,44 @@
-# Test Output Directory Management
+# Inspect the deal.II plugin test output
 
-## Overview
+After configuring the deal.II build described in the
+[Coral C++ README](../../../README.md), run this example from the
+repository root. It builds a mesh, refines it and keeps the node status
+files even when the test passes.
 
-Tests automatically create output directories under `./test_output/` to isolate test artifacts (status files, etc.). These directories are managed by the `ScopedTestOutputDir` RAII class.
-
-## Default Behavior
-
-- **Test passes** ✅: Output directory is automatically deleted
-- **Test fails** ❌: Output directory is kept for debugging
-
-## Environment Variables
-
-You can customize the cleanup behavior using environment variables:
-
-### `CORAL_KEEP_SUCCEEDED_OUTPUT`
-
-Keep output directories even for tests that pass.
-
-**Usage:**
-```bash
-CORAL_KEEP_SUCCEEDED_OUTPUT=1 ./build/gtests/coral_gtests
+```sh
+cmake --build build-dealii --target dealii_backend_tests
+(
+  cd build-dealii/backends/dealii/tests
+  CORAL_KEEP_SUCCEEDED_OUTPUT=1 ./dealii_backend_tests \
+    --gtest_filter=dealiiExamples.NetworkStep00
+  ls -la test_output/dealiiExamples_NetworkStep00
+)
 ```
 
-**Use case:** Inspect output files from successful tests for verification or analysis.
+The test writes markers such as `.running`, `.succeeded` and `.failed`
+for native nodes. For a workflow submitted through Coral, use the
+[backend's run status and node paths](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#observe-and-control)
+to locate the corresponding stage and child nodes.
 
-### `CORAL_DELETE_FAILED_OUTPUT`
+## Keep or remove files
 
-Delete output directories even for tests that fail.
+Tests that use `ScopedTestOutputDir` create `test_output/<test_name>`
+relative to the test process's working directory. CTest runs the deal.II
+tests from the build directory shown above. A direct invocation uses
+your current directory. Each test clears its own directory on entry.
+Copy any files you need before repeating the test.
 
-**Usage:**
-```bash
-CORAL_DELETE_FAILED_OUTPUT=1 ./build/gtests/coral_gtests
-```
+| Variables present in the environment | On success | On failure |
+| --- | --- | --- |
+| Neither | Remove | Keep |
+| `CORAL_KEEP_SUCCEEDED_OUTPUT` | Keep | Keep |
+| `CORAL_DELETE_FAILED_OUTPUT` | Remove | Remove |
+| Both | Keep | Remove |
 
-**Use case:** Keep the test environment clean during CI/CD runs.
+The helper checks whether each variable exists. Unset it to restore
+the default, since even `0` counts as present. Set `CORAL_KEEP_LONG_TESTS=1`
+separately to include cases marked as long.
 
-### Combining Both
-
-You can combine both flags:
-```bash
-# Keep all output (never delete)
-CORAL_KEEP_SUCCEEDED_OUTPUT=1 ./build/gtests/coral_gtests
-
-# Delete all output (always delete)
-CORAL_DELETE_FAILED_OUTPUT=1 ./build/gtests/coral_gtests
-
-# Invert behavior: keep failed, delete succeeded (default is opposite)
-# This doesn't make sense, so don't use both together
-```
-
-## Examples
-
-### Debug a failing test
-```bash
-# Run tests normally - failed test output is preserved
-./build/gtests/coral_gtests --gtest_filter=Modules.VtkGen3
-
-# Check the output directory
-ls -la ./test_output/Modules_VtkGen3/
-```
-
-### Keep all test output for inspection
-```bash
-# Keep output from all tests
-CORAL_KEEP_SUCCEEDED_OUTPUT=1 ./build/gtests/coral_gtests
-
-# Inspect any test's output
-ls -la ./test_output/
-```
-
-### Clean CI/CD runs
-```bash
-# Delete everything, even failed tests (for clean CI builds)
-CORAL_DELETE_FAILED_OUTPUT=1 ./build/gtests/coral_gtests
-```
-
-## Directory Structure
-
-Test output directories follow this pattern:
-```
-./test_output/
-├── Modules_HyperCubeNetworkConnectedRun/
-├── Modules_VtkGen1/
-├── Network_BareMinimal/
-└── dealiiExamples_NetworkStep00/
-```
-
-Each directory contains:
-- `.running` files - Created when a node starts running
-- `.succeeded` files - Created when a node completes successfully
-- `.failed` files - Created when a node fails
-- Other test-specific output files
-
-## Implementation
-
-See `gtests/test_utils.h` for the `ScopedTestOutputDir` class implementation.
+See [the directory helper](https://github.com/2listic/coral-cpp/blob/main/backends/dealii/tests/test_utils.h)
+and [the MPI wrapper](https://github.com/2listic/coral-cpp/blob/main/backends/dealii/tests/dealii_mpi.cc).
+Only rank zero manages shared directories in the MPI wrapper.
