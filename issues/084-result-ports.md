@@ -36,10 +36,10 @@ Execution checks open inputs before launching any task.
 - The core and deal.II tests cover const and mutable receivers, aliases,
   base conversions, nested workflows, legacy output indices, duplicate
   inputs, disconnected values and failure before execution.
-- The [SDK test](../tools/contract/ports.cjs) uses Coral's public service
-  scenarios from `main` with two loadable modules. The consumer
+- The [SDK test](https://github.com/2listic/coral/blob/main/backends/conformance/coral-cpp/ports.cjs) runs in Coral against coral-cpp `main`
+  with two loadable modules. The consumer
   checks the numerical result in C++.
-- The [MCP test](../tools/contract/mcp.cjs) uses the companion service
+- The [MCP test](https://github.com/2listic/coral/blob/main/backends/conformance/coral-cpp/mcp.cjs) uses the companion service
   changes. It exercises discovery, named edges, a connected literal with
   a fallback, submission and terminal state over stdio.
 

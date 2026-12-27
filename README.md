@@ -105,7 +105,7 @@ The `NodeObject` class is the central component of CORAL. Each NodeObject:
 
 See [Plugin ports and Coral v1](doc/ports.md) for a complete example
 including an installed SDK plugin, native network composition, migration
-and a workflow built through MCP.
+and a native CLI test.
 
 An input supplies a parameter. A pass-through exposes one mutable
 object on both sides. A constructor, a literal and a function returning
@@ -134,7 +134,7 @@ Coral infers types and directions from the C++ signature. Give each
 parameter an ID in declaration order. The second string labels the port
 in the editor and in MCP discovery. For a non-void function, omitting
 `.output()` keeps the default ID and label `result`. The
-[external plugin](tools/contract/plugin.cc) and its [MCP test](tools/contract/mcp.cjs)
+[external plugin](tools/contract/plugin.cc) and its [MCP test](https://github.com/2listic/coral/blob/main/backends/conformance/coral-cpp/mcp.cjs)
 show how a configured Coral server discovers and runs this operation.
 
 If several operations use the same non-thread-safe library state, add
@@ -633,7 +633,7 @@ Use `coral-cpp --plugin <path>` followed by one of these commands.
 
 Use `coral-cpp --help` or the subcommand's `--help` for option names and
 defaults. See [Plugin ports and Coral v1](doc/ports.md) for a reproducible
-MCP test with an external plugin.
+native test with an external plugin.
 
 ## Author
 

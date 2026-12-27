@@ -332,11 +332,9 @@ rebuilding connections. A label change alone requires no graph edits.
 
 ## Test the installed SDK
 
-Use Coral's `main` branch for both the service and its conformance suite,
-as in [CI](../.github/workflows/tests.yml). Use Node 22 and a Python
-environment containing the service requirements. The following
-commands start in the coral-cpp source directory. Use an absolute
-`CORAL_SOURCE` pointing at the platform checkout.
+Build the external plugin against the installed package, as in
+[CI](../.github/workflows/tests.yml). Run these commands from the
+coral-cpp source directory.
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -346,53 +344,10 @@ cmake --install build --prefix "$PWD/sdk"
 cmake -S tools/contract -B build-contract -G Ninja \
   -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$PWD/sdk"
 cmake --build build-contract
-export PYTHON="$(command -v python3)"
-"$PYTHON" -m pip install -r "$CORAL_SOURCE/backend/requirements.txt"
-npm ci --ignore-scripts --prefix "$CORAL_SOURCE"
-export CORAL_CPP_BINARY="$PWD/sdk/bin/Debug/coral-cpp"
-export CORAL_DEALII_PLUGIN="$PWD/sdk/lib/Debug/libcoral_backend_dealii.so"
-export CORAL_CONTRACT_PLUGIN="$PWD/build-contract/libcontract.so"
-node --test --test-name-pattern='^dealii /|PORTS-' tools/contract/ports.cjs
+ctest --test-dir build-contract --output-on-failure --no-tests=error
 ```
 
-The test uses the real orchestrator, a disposable local profile and
-the public schema validators. It discovers the installed plugins, checks
-the returned type, submits a workflow, reconnects to its status and tries
-missing and incompatible providers. A missing plugin fails the test.
-
-## Test discovery and execution through MCP
-
-Use the same Coral checkout as above, with its MCP
-dependencies installed. From the same shell run
-
-```sh
-npm run build:mcp --prefix "$CORAL_SOURCE"
-node --test tools/contract/mcp.cjs
-```
-
-The test creates a temporary profile with a single local executable,
-plugin path and plugin ID. The standard Coral server reads the registry
-through the orchestrator. There is no separate C++ MCP server or
-per-operation tool registration.
-
-1. `describe_node` returns the delegated stage's `child_scope`.
-   `search_nodes` lists operations in that scope. Abstract types and
-   output-only types remain available for type checking.
-2. `add_workflow_node` inserts the stage. Its instance ID supplies the
-   editing `path`. Use the type scope for discovery and the instance
-   path for editing.
-3. `connect_workflow_ports` links the literal 7 to an input with local
-   fallback 11. The connected value enters `math.scale` with factor 3.
-   The product feeds both `twice` and `math.apply`. The latter reads
-   a multiplier constructed with factor 2. Each path ends at its own
-   `check` node.
-4. `validate_workflow`, `submit_workflow` and `inspect_workflow_run`
-   verify execution. A successful check requires 7 × 3 × 2 = 42.
-   Using the fallback would produce 11 × 3 × 2 = 66.
-
-For a new application, first identify its entry point, inputs, outputs
-and a small reproducible reference run. Register wrappers around the
-actual operations, build the plugin, configure the target and use this
-same discovery sequence. Replace the numerical assertion with a comparison
-against the reference output, including tolerances where appropriate.
-This procedure still requires a C++ adapter and a configured executable.
+The native test checks that `validate` accepts valid bindings without
+running tasks, that `run` evaluates them and that a missing provider
+fails validation. Coral runs the [workflow and MCP integration tests](https://github.com/2listic/coral/tree/main/backends/conformance/coral-cpp)
+against the latest coral-cpp main branch.
