@@ -39,8 +39,7 @@ var NAVTREE =
       [ "Composing native networks", "md_doc_2ports.html#autotoc_md9", null ],
       [ "Check a graph before running it", "md_doc_2ports.html#autotoc_md10", null ],
       [ "Updating a pre-release plugin", "md_doc_2ports.html#autotoc_md11", null ],
-      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md12", null ],
-      [ "Test discovery and execution through MCP", "md_doc_2ports.html#autotoc_md13", null ]
+      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md12", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -80,16 +79,16 @@ var NAVTREEINDEX =
 "annotated.html",
 "classcoral_1_1_node_object.html#aa63d8ced53d017b1f051dccd10ab664a",
 "group__Exceptions.html#gabe4e3f9de5916871b1aa8b4dc36b43c7",
-"namespaceColorEnriched_1_1internal.html#a770ffb0d7796d7368167410321906ec1",
-"namespaceFETools.html#a860d229b5510b389a562ed701ad83811",
-"namespaceGridTools.html#abb75c70b1760c88a852413a1a9fae107",
-"namespaceMemoryConsumption.html#a1202e6a981bdc8c58a28bf545bea37cf",
-"namespacePlasticityLab.html#ac9bb6151aedb4082fc979cfb9d172d78",
-"namespaceUtilities.html#a18246c5d00bf120a058cd0f1c3c31e47",
-"namespaceVectorTools.html#a363b651e28ef8eb4312ea9ebcea5b33a",
-"namespaceinternal.html#a43cf1cfad93eeae23c894d39f93bf2c7",
-"namespaceinternal_1_1QGaussRadau.html",
-"structcoral_1_1_registry_metadata.html"
+"namespaceColorEnriched_1_1internal.html#aa51d54b69f36a4f0ce50f32d747fc62b",
+"namespaceFETools.html#a88b0fbfad93e11649be719c2aed1ee4d",
+"namespaceGridTools.html#abd7bf8282bea105b308606f89107405a",
+"namespaceMemoryConsumption.html#a3169b806266ca169ac2bcb57dcd13695",
+"namespacePlasticityLab.html#acb0e233b953053dd56a2d215303023ba",
+"namespaceUtilities.html#a1e7b53ed9c24a8dbec9f2305e908c5ff",
+"namespaceVectorTools.html#a3bf66912f4871c9e1fcf32b87553f3dc",
+"namespaceinternal.html#a43d17ad28db4a56fb7b8be1a1b348669",
+"namespaceinternal_1_1QGaussRadau.html#a6cdf1725972f949732eb55c98037ac22",
+"structcoral_1_1_registry_metadata.html#a1e59504ed77ed0d0b095cc987e935732"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

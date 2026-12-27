@@ -262,7 +262,7 @@ Updating a pre-release plugin</h1>
 <p>Regenerate native graphs from the new descriptors. Every output refers to a real argument with an explicit ID. Negative indices, inferred returns, old compiler-dependent operation keys and placeholder result objects have no translation path. Regenerate saved workflow signatures in Coral after rebuilding connections. A label change alone requires no graph edits.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md12"></a>
 Test the installed SDK</h1>
-<p>Use Coral's <span class="tt"><a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/ALE__Finite__Strain__Plasticity_8h.html#a5054dfd6a3fb738ef2134b8b282e359c">main</a></span> branch for both the service and its conformance suite, as in <a href="../.github/workflows/tests.yml">CI</a>. Use Node 22 and a Python environment containing the service requirements. The following commands start in the coral-cpp source directory. Use an absolute <span class="tt">CORAL_SOURCE</span> pointing at the platform checkout.</p>
+<p>Build the external plugin against the installed package, as in <a href="../.github/workflows/tests.yml">CI</a>. Run these commands from the coral-cpp source directory.</p>
 <div class="fragment"><div class="line">cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug</div>
 <div class="line">cmake --build build</div>
 <div class="line">CORAL_KEEP_LONG_TESTS=1 ctest --test-dir build --output-on-failure</div>
@@ -270,27 +270,8 @@ Test the installed SDK</h1>
 <div class="line">cmake -S tools/contract -B build-contract -G Ninja \</div>
 <div class="line">  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=&quot;$PWD/sdk&quot;</div>
 <div class="line">cmake --build build-contract</div>
-<div class="line">export PYTHON=&quot;$(command -v python3)&quot;</div>
-<div class="line">&quot;$PYTHON&quot; -m pip install -r &quot;$CORAL_SOURCE/backend/requirements.txt&quot;</div>
-<div class="line">npm ci --ignore-scripts --prefix &quot;$CORAL_SOURCE&quot;</div>
-<div class="line">export CORAL_CPP_BINARY=&quot;$PWD/sdk/bin/Debug/coral-cpp&quot;</div>
-<div class="line">export CORAL_DEALII_PLUGIN=&quot;$PWD/sdk/lib/Debug/libcoral_backend_dealii.so&quot;</div>
-<div class="line">export CORAL_CONTRACT_PLUGIN=&quot;$PWD/build-contract/libcontract.so&quot;</div>
-<div class="line">node --test --test-name-pattern=&#39;^dealii /|PORTS-&#39; tools/contract/ports.cjs</div>
-</div><!-- fragment --><p>The test uses the real orchestrator, a disposable local profile and the public schema validators. It discovers the installed plugins, checks the returned type, submits a workflow, reconnects to its status and tries missing and incompatible providers. A missing plugin fails the test.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md13"></a>
-Test discovery and execution through MCP</h1>
-<p>Use the same Coral checkout as above, with its MCP dependencies installed. From the same shell run</p>
-<div class="fragment"><div class="line">npm run build:mcp --prefix &quot;$CORAL_SOURCE&quot;</div>
-<div class="line">node --test tools/contract/mcp.cjs</div>
-</div><!-- fragment --><p>The test creates a temporary profile with a single local executable, plugin path and plugin ID. The standard Coral server reads the registry through the orchestrator. There is no separate C++ MCP server or per-operation tool registration.</p>
-<ol type="1">
-<li><span class="tt">describe_node</span> returns the delegated stage's <span class="tt">child_scope</span>. <span class="tt">search_nodes</span> lists operations in that scope. Abstract types and output-only types remain available for type checking.</li>
-<li><span class="tt">add_workflow_node</span> inserts the stage. Its instance ID supplies the editing <span class="tt">path</span>. Use the type scope for discovery and the instance path for editing.</li>
-<li><span class="tt">connect_workflow_ports</span> links the literal 7 to an input with local fallback 11. The connected value enters <span class="tt">math.scale</span> with factor 3. The product feeds both <span class="tt">twice</span> and <span class="tt">math.apply</span>. The latter reads a multiplier constructed with factor 2. Each path ends at its own <span class="tt">check</span> node.</li>
-<li><span class="tt">validate_workflow</span>, <span class="tt">submit_workflow</span> and <span class="tt">inspect_workflow_run</span> verify execution. A successful check requires 7 × 3 × 2 = 42. Using the fallback would produce 11 × 3 × 2 = 66.</li>
-</ol>
-<p>For a new application, first identify its entry point, inputs, outputs and a small reproducible reference run. Register wrappers around the actual operations, build the plugin, configure the target and use this same discovery sequence. Replace the numerical assertion with a comparison against the reference output, including tolerances where appropriate. This procedure still requires a C++ adapter and a configured executable. </p>
+<div class="line">ctest --test-dir build-contract --output-on-failure --no-tests=error</div>
+</div><!-- fragment --><p>The native test checks that <span class="tt">validate</span> accepts valid bindings without running tasks, that <span class="tt">run</span> evaluates them and that a missing provider fails validation. Coral runs the <a href="https://github.com/2listic/coral/tree/main/backends/conformance/coral-cpp">workflow and MCP integration tests</a> against the latest coral-cpp main branch. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

@@ -1,6 +1,5 @@
 var NAVTREEINDEX8 =
 {
-"namespaceUtilities.html#a18246c5d00bf120a058cd0f1c3c31e47":[2,0,111,42],
 "namespaceUtilities.html#a1e7b53ed9c24a8dbec9f2305e908c5ff":[2,0,111,58],
 "namespaceUtilities.html#a21aa22d290ce783e37587b6c879b926c":[2,0,111,13],
 "namespaceUtilities.html#a2710626bb38ca169232a2d11571ddb4c":[2,0,111,44],
@@ -249,5 +248,6 @@ var NAVTREEINDEX8 =
 "namespaceVectorTools.html#a21eb62d70953182dcc2b15c4e14dd533":[2,0,112,3],
 "namespaceVectorTools.html#a23a1c99072ea425f33b06d908b6f4283":[2,0,112,86],
 "namespaceVectorTools.html#a281b15d5f86e71fc14d4a1a73a8a29d0":[2,0,112,53],
-"namespaceVectorTools.html#a331275c1c2ebfe58daa7d3beef974b55":[2,0,112,19]
+"namespaceVectorTools.html#a331275c1c2ebfe58daa7d3beef974b55":[2,0,112,19],
+"namespaceVectorTools.html#a363b651e28ef8eb4312ea9ebcea5b33a":[2,0,112,85]
 };

@@ -1,6 +1,5 @@
 var NAVTREEINDEX12 =
 {
-"structcoral_1_1_registry_metadata.html":[3,0,0,7],
 "structcoral_1_1_registry_metadata.html#a1e59504ed77ed0d0b095cc987e935732":[2,0,13,8,0],
 "structcoral_1_1_registry_metadata.html#a1e59504ed77ed0d0b095cc987e935732":[3,0,0,7,0],
 "structcoral_1_1_registry_metadata.html#a6c586a671c459cbf5b206067ae78c6fe":[2,0,13,8,4],

@@ -95,18 +95,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md__r_e_a_d_m_e"></a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md14"></a>
 Introduction</h1>
 <p>CORAL is a C++ library for building, connecting, and executing computational graphs. It provides a flexible framework for representing computational workflows as directed graphs where nodes represent data or operations, and edges represent dependencies. The library is designed with parallel scientific computing in mind.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md15"></a>
 Getting coral-cpp</h1>
 <p>For the desktop editor and workflow documentation, see <a href="https://github.com/2listic/coral">Coral</a> and the <a href="https://2listic.github.io/coral/">Coral documentation</a>.</p>
 <div class="fragment"><div class="line">git clone --recurse-submodules https://github.com/2listic/coral-cpp.git</div>
 </div><!-- fragment --><p>For an existing C++ checkout, update its remote before fetching or pushing.</p>
 <div class="fragment"><div class="line">git remote set-url origin https://github.com/2listic/coral-cpp.git</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md16"></a>
 Design Philosophy</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md18"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md17"></a>
 Functional approach</h2>
 <p>In CORAL, every node is designed to be interpreted as a function, represented by its <span class="tt">operator()</span>. This functional philosophy ensures that nodes are not merely containers of data or operations but are active participants in the computational graph. The execution of a node's function is determined by its type, which defines its behavior and role within the graph.</p>
 <ul>
@@ -122,7 +122,7 @@ Functional approach</h2>
 <li><b>Input and Output Management</b>: Each node manages its inputs and outputs through a type-safe system. Inputs are connected to other nodes' outputs, and the execution of the node ensures that the outputs are updated accordingly.</li>
 </ul>
 <p>This functional approach ensures that nodes in CORAL are versatile and adaptable, capable of representing a wide range of computational tasks. By interpreting nodes as functions, CORAL provides a consistent and intuitive framework for building and executing complex computational workflows.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md18"></a>
 Key Features</h2>
 <p>The core design principles of CORAL are:</p>
 <ul>
@@ -132,9 +132,9 @@ Key Features</h2>
 <li><b><a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/classLazy.html">Lazy</a> Evaluation</b>: Computation nodes are only executed when explicitly requested or when their outputs are needed by other nodes, allowing for efficient execution.</li>
 <li><b>Serialization</b>: All nodes can be serialized to and from JSON, enabling workflow persistence and reconstruction, and interfacing with graphical node editors and libraries.</li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md19"></a>
 Core Architecture</h1>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md20"></a>
 NodeObject Class</h2>
 <p>The <span class="tt">NodeObject</span> class is the central component of CORAL. Each NodeObject:</p>
 <ul>
@@ -143,11 +143,11 @@ NodeObject Class</h2>
 <li>Provides inputs and outputs for connecting to other nodes</li>
 <li>Can execute computation through its operator() method</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md21"></a>
 Connections and Networks</h2>
-<p>See <a class="el" href="md_doc_2ports.html" title="Plugin ports and Coral v1">Plugin ports and Coral v1</a> for a complete example including an installed SDK plugin, native network composition, migration and a workflow built through MCP.</p>
+<p>See <a class="el" href="md_doc_2ports.html" title="Plugin ports and Coral v1">Plugin ports and Coral v1</a> for a complete example including an installed SDK plugin, native network composition, migration and a native CLI test.</p>
 <p>An input supplies a parameter. A pass-through exposes one mutable object on both sides. A constructor, a literal and a function returning a value all publish a typed output named <span class="tt">result</span> by default. An operation may give its result a different ID. Inspect <span class="tt">NodeObject::descriptor()</span> to find the ports in native edge order. A mesh can stay in memory and flow by reference through several operations without a special mesh port.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md22"></a>
 Declare a function in a plugin</h1>
 <p>For an existing <span class="tt">int scale(int value, int factor)</span>, register the parameter type and declare the operation inside <span class="tt"><a class="el" href="coral__plugin_8h.html#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin</a></span>.</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="classcoral_1_1_node_object.html#add7659cd4922486187670cc61d3a78ef">coral::NodeObject::register_elementary_type&lt;int&gt;</a>();</div>
@@ -166,9 +166,9 @@ Declare a function in a plugin</h1>
 <div class="ttc" id="aclasscoral_1_1_registration_html_ae822590a6ac9c609ac36b23fab1a65aa"><div class="ttname"><a href="classcoral_1_1_registration.html#ae822590a6ac9c609ac36b23fab1a65aa">coral::Registration::category</a></div><div class="ttdeci">Registration &amp; category(const std::string &amp;name)</div><div class="ttdoc">Select a palette section independently of the overload family.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l01462">coral.h:1462</a></div></div>
 <div class="ttc" id="anamespaceGridTools_html_a0967563badadd81f77f62622dd8bc2cd"><div class="ttname"><a href="http://www.dealii.org/developer/doxygen/deal.II/namespaceGridTools.html#a0967563badadd81f77f62622dd8bc2cd">scale</a></div><div class="ttdeci">void scale(const double scaling_factor, Triangulation&lt; dim, spacedim &gt; &amp;triangulation)</div></div>
 <div class="ttc" id="anamespacecoral_html_a6ceac163d4aafac0ab5ccd9e97dc9f79"><div class="ttname"><a href="namespacecoral.html#a6ceac163d4aafac0ab5ccd9e97dc9f79">coral::register_function</a></div><div class="ttdeci">Registration register_function(const std::string &amp;id, Callable callable)</div><div class="ttdoc">Deduce a free function, non-generic lambda or std::function signature.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l01736">coral.h:1736</a></div></div>
-</div><!-- fragment --><p>Coral infers types and directions from the C++ signature. Give each parameter an ID in declaration order. The second string labels the port in the editor and in MCP discovery. For a non-void function, omitting <span class="tt">.<a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/group__output.html">Graphical output</a></span> keeps the default ID and label <span class="tt">result</span>. The <a href="tools/contract/plugin.cc">external plugin</a> and its <a href="tools/contract/mcp.cjs">MCP test</a> show how a configured Coral server discovers and runs this operation.</p>
+</div><!-- fragment --><p>Coral infers types and directions from the C++ signature. Give each parameter an ID in declaration order. The second string labels the port in the editor and in MCP discovery. For a non-void function, omitting <span class="tt">.<a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/group__output.html">Graphical output</a></span> keeps the default ID and label <span class="tt">result</span>. The <a href="tools/contract/plugin.cc">external plugin</a> and its <a href="https://github.com/2listic/coral/blob/main/backends/conformance/coral-cpp/mcp.cjs">MCP test</a> show how a configured Coral server discovers and runs this operation.</p>
 <p>If several operations use the same non-thread-safe library state, add <span class="tt">.mutex("library.resource")</span> to each declaration. The shared core serializes those calls across plugins in one process. See the <a class="el" href="md_doc_2ports.html" title="Plugin ports and Coral v1">plugin guide</a> for reentrancy, lifetime and ordering constraints.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
 Type Registration System</h1>
 <p>Choose the entry point from the C++ declaration. Each one returns a <span class="tt"><a class="el" href="classcoral_1_1_registration.html" title="Name ports and describe an operation during single-threaded registration.">coral::Registration</a></span>. Declare parameter IDs in C++ order.</p>
 <table class="markdownTable">
@@ -186,10 +186,10 @@ Type Registration System</h1>
 <p>Register the literal types first with <span class="tt">NodeObject::register_elementary_type&lt;T&gt;()</span>. Use <span class="tt">NodeObject::register_abstract_type&lt;T&gt;()</span> for interfaces and <span class="tt">NodeObject::register_base&lt;Derived, Base&gt;()</span> for inheritance.</p>
 <p>A constructor sets the type ID for its instances. Register it before using the type elsewhere. A mutable receiver or argument automatically forwards the same object. Use <span class="tt">.<a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/group__output.html">Graphical output</a></span> only for a constructed object or a return value. The <a class="el" href="md_doc_2ports.html" title="Plugin ports and Coral v1">plugin guide</a> covers generated declarations, shared ownership and runtime checks.</p>
 <p>Give each callable a stable registry key, including a distinct key for each overload. Use that key in native <span class="tt">make_node(key)</span> and in a workflow instance's <span class="tt">type</span>. Group variants with <span class="tt">.overload("Measure", "Double")</span>. Changing a label leaves the graph intact. Use <span class="tt">make_string(text)</span> for a literal string. An unknown registry key raises an error.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
 Repository Layout</h1>
 <p>The codebase is intentionally split so the <b>core graph library</b> can be built without any particular “backend” (e.g. deal.II), and UIs can be built without linking backend types. Backends provide types at runtime via a small plugin ABI and/or by dumping a <span class="tt">registry.json</span> for UI authoring.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md25"></a>
 Top-level directories</h2>
 <ul>
 <li><span class="tt">core/</span><ul>
@@ -209,7 +209,7 @@ Top-level directories</h2>
 </ul>
 </li>
 </ul>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md27"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md26"></a>
 Build System (CMake)</h1>
 <p>The top-level <span class="tt">CMakeLists.txt</span> composes independent subprojects:</p>
 <ul>
@@ -217,7 +217,7 @@ Build System (CMake)</h1>
 <li><span class="tt">coral_backend_dealii</span>: deal.II backend plugin under <span class="tt">backends/dealii/</span></li>
 <li><span class="tt"><a class="el" href="namespacecoral.html">coral</a></span>: main CLI under <span class="tt">core/</span></li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md28"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md27"></a>
 Options</h2>
 <p>These options are enabled by default:</p>
 <ul>
@@ -244,13 +244,13 @@ Options</h2>
 <div class="line">add_library(coral_backend_my_backend MODULE plugin_my_backend.cc)</div>
 <div class="line">target_link_libraries(coral_backend_my_backend PRIVATE coral::core)</div>
 </div><!-- fragment --><p>The package exports <span class="tt">coral::core</span>; plugins should be built as shared libraries and use the headers installed under <span class="tt">include/</span>. Keeping <span class="tt">CORAL_BUILD_SHARED_CORE=ON</span> ensures that the plugin and the host use the same CORAL type registry at runtime.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md29"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md28"></a>
 Warning-free builds</h2>
 <p>External libraries (and translation units that include a lot of external headers, such as deal.II-heavy code) are built with warnings disabled to keep output clean by default.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md30"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md29"></a>
 Backend Plugins and Registries</h1>
 <p>Each backend declares its own types and operations inside <span class="tt"><a class="el" href="coral__plugin_8h.html#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin</a></span>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md31"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md30"></a>
 Creating a new plugin</h2>
 <p>To add a new backend plugin (e.g. <span class="tt">my_backend</span>), create a new subdirectory and provide two pieces: (1) a C++ function containing the declarations above, and (2) a shared library that exports the CORAL plugin ABI from <span class="tt"><a class="el" href="coral__plugin_8h.html">core/include/coral_plugin.h</a></span>.</p>
 <p>Suggested layout:</p>
@@ -298,7 +298,7 @@ Creating a new plugin</h2>
 <p>CMake should build a shared library and link it against <span class="tt">coral_core</span> plus any backend dependencies. The plugin must <b>not</b> link against slog directly:</p>
 <div class="fragment"><div class="line">add_library(coral_backend_my_backend SHARED ...)</div>
 <div class="line">target_link_libraries(coral_backend_my_backend PRIVATE coral_core ...)</div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md31"></a>
 Logging inside a plugin</h2>
 <p>Plugins must not initialise or link slog themselves. Instead they use <span class="tt">core/include/coral_log.h</span>, which provides macros that forward log calls to the host's slog instance through the <span class="tt">CoralLogger</span> pointer received in <span class="tt"><a class="el" href="coral__plugin_8h.html#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin()</a></span>.</p>
 <p>Available macros (mirror the slog levels):</p>
@@ -323,12 +323,12 @@ Logging inside a plugin</h2>
 <td class="markdownTableBodyNone"><span class="tt">coral_log_fatal(fmt, ...)</span>  </td><td class="markdownTableBodyNone"><span class="tt">SLOG_FATAL</span> (includes <span class="tt">[<a href="file:line">file:line</a>]</span>)  </td></tr>
 </table>
 <p>Every message is automatically prefixed with <span class="tt">[&lt;plugin_name&gt;]</span> using the value returned by <span class="tt"><a class="el" href="coral__plugin_8h.html#ac4bd464b6428a903bb9aef35faa8515b">coral_plugin_name()</a></span>. All macros are safe no-ops if <span class="tt">coral_active_logger</span> is null (i.e. before <span class="tt"><a class="el" href="coral__plugin_8h.html#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin()</a></span> is called).</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md32"></a>
 Dump a registry from a plugin</h2>
 <p>Use <span class="tt">coral-cpp register</span> (built under <span class="tt">core/</span>) to load a plugin and write the registry JSON:</p>
 <div class="fragment"><div class="line">./build/core/coral-cpp --plugin ./build/backends/dealii/libcoral_backend_dealii.(dylib|so|dll) register plugin_init.json --registry-path registry.json</div>
 </div><!-- fragment --><p>Here in <span class="tt">plugin_init.json</span> the field <span class="tt">plugin</span>, if present, is passed as json to plugin for initialization. Coral is transparent to this initialization.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md34"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md33"></a>
 Tests</h1>
 <p>Core tests live in <span class="tt">core/tests/</span>. Backend-specific tests live next to the backend (<span class="tt">backends/dealii/tests/</span>). Instead of using <span class="tt">ctest</span>, the build provides a fast path to run the gtest executable directly:</p>
 <div class="fragment"><div class="line">cmake --build build --target run_dealii_backend_tests</div>
@@ -337,7 +337,7 @@ Tests</h1>
 </div><!-- fragment --><p>Or run the binary yourself:</p>
 <div class="fragment"><div class="line">./build/backends/dealii/tests/dealii_backend_tests</div>
 </div><!-- fragment --><div class="fragment"><div class="line">./build/core/tests/coral_core_tests</div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md35"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md34"></a>
 Execution Model</h1>
 <p>The execution model is based on the Taskflow library:</p>
 <ol type="1">
@@ -346,7 +346,7 @@ Execution Model</h1>
 <li>When execution is requested, tasks are run in the correct order (potentially in parallel)</li>
 <li>Results flow through the network as tasks complete</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md36"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md35"></a>
 JSON Serialization</h1>
 <p>The library provides comprehensive JSON serialization for:</p>
 <ul>
@@ -356,12 +356,12 @@ JSON Serialization</h1>
 <li>Method and function registrations</li>
 </ul>
 <p>This enables workflows to be saved, loaded, and shared between applications.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md37"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md36"></a>
 API Reference (User-Facing)</h1>
 <p>This section lists the public entry points, grouped by class and purpose. Each entry is shown with a short example. All symbols are referenced with their fully qualified names for Doxygen navigation.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md38"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md37"></a>
 NodeObject (core node API)</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md39"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md38"></a>
 Construction and helpers</h3>
 <ul>
 <li><a class="el" href="namespacecoral.html#a9426e4a0f9f090e55049bfba670e3c16" title="coral::make_node">coral::make_node</a> (value or type)</li>
@@ -376,7 +376,7 @@ Construction and helpers</h3>
 <div class="ttc" id="anamespacecoral_html_a2adc9d68b22c23598e08ee5d1eee27c4"><div class="ttname"><a href="namespacecoral.html#a2adc9d68b22c23598e08ee5d1eee27c4">coral::make_string</a></div><div class="ttdeci">NodeObjectPtr make_string(const std::string &amp;value)</div><div class="ttdoc">Create a string literal, even when its text is a registered node ID.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l00234">coral.h:234</a></div></div>
 <div class="ttc" id="anamespacecoral_html_a9426e4a0f9f090e55049bfba670e3c16"><div class="ttname"><a href="namespacecoral.html#a9426e4a0f9f090e55049bfba670e3c16">coral::make_node</a></div><div class="ttdeci">auto make_node(Args &amp;&amp;...args) -&gt; NodeObjectPtr</div><div class="ttdoc">Construct a pointer to a NodeObject from the arguments of the constructor.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l00213">coral.h:213</a></div></div>
 <div class="ttc" id="anamespacecoral_html_adb673966abf56ec47b2c826e992c4d7f"><div class="ttname"><a href="namespacecoral.html#adb673966abf56ec47b2c826e992c4d7f">coral::NodeObjectPtr</a></div><div class="ttdeci">std::shared_ptr&lt; NodeObject &gt; NodeObjectPtr</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l00051">coral.h:51</a></div></div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md40"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md39"></a>
 Execution and value access</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_node_object.html#aad87ee8c200b30bd89fa03e6c7df61bc" title="coral::NodeObject::operator()()">coral::NodeObject::operator()()</a></li>
@@ -394,7 +394,7 @@ Execution and value access</h3>
 <div class="line"><span class="keyword">auto</span> ptr = n-&gt;get_shared&lt;<span class="keywordtype">int</span>&gt;();</div>
 <div class="line">std::string as_text = n-&gt;to_string();</div>
 <div class="line">n-&gt;parse_string(<span class="stringliteral">&quot;8&quot;</span>);</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md41"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md40"></a>
 Wiring: inputs and outputs</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_node_object.html#a8271f319500079c0f662d72818f53c90" title="coral::NodeObject::get_input">coral::NodeObject::get_input</a></li>
@@ -412,7 +412,7 @@ Wiring: inputs and outputs</h3>
 <div class="line">(*add_node)();</div>
 <div class="line"><span class="keyword">const</span> <span class="keywordtype">int</span> total = add_node-&gt;get_output(0)-&gt;get&lt;<span class="keywordtype">int</span>&gt;();</div>
 <div class="ttc" id="anamespacecoral_html_a1341a8134c74614a80c197df24374a48"><div class="ttname"><a href="namespacecoral.html#a1341a8134c74614a80c197df24374a48">coral::connect</a></div><div class="ttdeci">void connect(NodeObjectPtr &amp;node, const std::vector&lt; std::pair&lt; NodeObjectPtr, unsigned int &gt; &gt; &amp;inputs={})</div><div class="ttdoc">Connect the inputs of a node.</div></div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md42"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md41"></a>
 Binding state and topology queries</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_node_object.html#a7e059a6c5807f6d6725ea0ba91e6dd41" title="coral::NodeObject::is_input_bound">coral::NodeObject::is_input_bound</a></li>
@@ -422,7 +422,7 @@ Binding state and topology queries</h3>
 <div class="fragment"><div class="line"><span class="keywordtype">bool</span> in0 = add_node-&gt;is_input_bound(0);</div>
 <div class="line"><span class="keywordtype">bool</span> pass0 = add_node-&gt;is_passthrough_input(0);</div>
 <div class="line"><span class="keywordtype">bool</span> any_in = add_node-&gt;has_unbound_inputs();</div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md43"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md42"></a>
 Introspection and serialization</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_node_object.html#ac5db48400995b9de2d216d5fe434c96e" title="coral::NodeObject::hash">coral::NodeObject::hash</a></li>
@@ -444,7 +444,7 @@ Introspection and serialization</h3>
 <div class="line">nlohmann::json registry = <a class="code hl_function" href="classcoral_1_1_node_object.html#a74687b5b87d6f370409357e6cf77247e">coral::NodeObject::get_registry</a>();</div>
 <div class="ttc" id="aclasscoral_1_1_node_object_html_a74687b5b87d6f370409357e6cf77247e"><div class="ttname"><a href="classcoral_1_1_node_object.html#a74687b5b87d6f370409357e6cf77247e">coral::NodeObject::get_registry</a></div><div class="ttdeci">static auto get_registry() -&gt; json</div><div class="ttdoc">Return the registry of all types known to this class.</div></div>
 <div class="ttc" id="anamespacecoral_html_a28b9a276ed3a04787d899304a5e49536"><div class="ttname"><a href="namespacecoral.html#a28b9a276ed3a04787d899304a5e49536">coral::NodeType</a></div><div class="ttdeci">NodeType</div><div class="ttdoc">The different types of nodes.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l00270">coral.h:271</a></div></div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md44"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md43"></a>
 Type registration</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_node_object.html#add7659cd4922486187670cc61d3a78ef" title="coral::NodeObject::register_elementary_type">coral::NodeObject::register_elementary_type</a></li>
@@ -479,9 +479,9 @@ Type registration</h3>
 <div class="ttc" id="anamespacecoral_html_a14dc000fe631817ebc62a220399729bb"><div class="ttname"><a href="namespacecoral.html#a14dc000fe631817ebc62a220399729bb">coral::register_constructor</a></div><div class="ttdeci">Registration register_constructor(const std::string &amp;id)</div><div class="ttdoc">Register the constructor for T.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l01720">coral.h:1720</a></div></div>
 <div class="ttc" id="anamespacecoral_html_add960757f09d2982355c6daeb9a78246"><div class="ttname"><a href="namespacecoral.html#add960757f09d2982355c6daeb9a78246">coral::register_method</a></div><div class="ttdeci">Registration register_method(const std::string &amp;id, R(T::*ptr)(Args...))</div><div class="ttdoc">Invoke a mutating member and forward its receiver.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l01744">coral.h:1744</a></div></div>
 <div class="ttc" id="anamespacecoral_html_ae4a423e3296829723c26ae978ba08399"><div class="ttname"><a href="namespacecoral.html#ae4a423e3296829723c26ae978ba08399">coral::register_constructor</a></div><div class="ttdeci">Registration register_constructor()</div><div class="ttdoc">Construct a type with its existing canonical ID.</div><div class="ttdef"><b>Definition</b> <a href="coral_8h_source.html#l01728">coral.h:1728</a></div></div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md45"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md44"></a>
 Network (graph API)</h2>
-<h3 class="doxsection"><a class="anchor" id="autotoc_md46"></a>
+<h3 class="doxsection"><a class="anchor" id="autotoc_md45"></a>
 Construction, mutation, execution</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_network.html#a58a0f1aefb3a6e13e0f7ee671f176667" title="coral::Network::add_node">coral::Network::add_node</a></li>
@@ -501,7 +501,7 @@ Construction, mutation, execution</h3>
 <div class="ttc" id="aclasscoral_1_1_network_html_a33b9189deb9a72b515c4f39d1f8cfbf8"><div class="ttname"><a href="classcoral_1_1_network.html#a33b9189deb9a72b515c4f39d1f8cfbf8">coral::Network::run</a></div><div class="ttdeci">void run()</div><div class="ttdoc">Validate the graph and require a ready value on every open input before scheduling any task.</div></div>
 <div class="ttc" id="aclasscoral_1_1_network_html_a58a0f1aefb3a6e13e0f7ee671f176667"><div class="ttname"><a href="classcoral_1_1_network.html#a58a0f1aefb3a6e13e0f7ee671f176667">coral::Network::add_node</a></div><div class="ttdeci">void add_node(unsigned int id, const NodeObjectPtr &amp;node, const std::string &amp;node_name=&quot;&quot;)</div></div>
 <div class="ttc" id="aclasscoral_1_1_network_html_a93837c78c92b45bb8094becd3319760d"><div class="ttname"><a href="classcoral_1_1_network.html#a93837c78c92b45bb8094becd3319760d">coral::Network::add_connection</a></div><div class="ttdeci">void add_connection(unsigned int id, const Connection &amp;conn)</div><div class="ttdoc">Record the edge conn with id id.</div></div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md46"></a>
 Inputs/outputs and inspection</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_network.html#a5cbb07dffe50775ee70f57df09cff55c" title="coral::Network::get_inputs">coral::Network::get_inputs</a></li>
@@ -537,7 +537,7 @@ Inputs/outputs and inspection</h3>
 <div class="ttc" id="aclasscoral_1_1_network_html_ace32f6af08a6059202ddd052a81e4b33"><div class="ttname"><a href="classcoral_1_1_network.html#ace32f6af08a6059202ddd052a81e4b33">coral::Network::is_connected</a></div><div class="ttdeci">auto is_connected(unsigned int inId, unsigned int outId) const -&gt; bool</div></div>
 <div class="ttc" id="aclasscoral_1_1_network_html_ad1f478af7fee33cf09bcd269091324bf"><div class="ttname"><a href="classcoral_1_1_network.html#ad1f478af7fee33cf09bcd269091324bf">coral::Network::set_node_name</a></div><div class="ttdeci">void set_node_name(unsigned int id, const std::string &amp;name)</div></div>
 <div class="ttc" id="aclasscoral_1_1_network_html_af2bda7cba3817863da651daebad9ccc0"><div class="ttname"><a href="classcoral_1_1_network.html#af2bda7cba3817863da651daebad9ccc0">coral::Network::get_node_connections</a></div><div class="ttdeci">auto get_node_connections(unsigned int nodeId) const -&gt; std::vector&lt; Connection &gt;</div></div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md47"></a>
 Serialization and debug helpers</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_network.html#a872684604be7487b9d34d7d744e7bcbd" title="coral::Network::from_json">coral::Network::from_json</a></li>
@@ -550,14 +550,14 @@ Serialization and debug helpers</h3>
 <div class="line">net.<a class="code hl_function" href="classcoral_1_1_network.html#a75d9cc18d435f3c37fdbc439f41ca59c">output_dot</a>(<span class="stringliteral">&quot;network.dot&quot;</span>);</div>
 <div class="ttc" id="aclasscoral_1_1_network_html_a5f5a5bbd6d32795fc18d07edc5c2c856"><div class="ttname"><a href="classcoral_1_1_network.html#a5f5a5bbd6d32795fc18d07edc5c2c856">coral::Network::to_json</a></div><div class="ttdeci">auto to_json() const -&gt; nlohmann::json</div></div>
 <div class="ttc" id="aclasscoral_1_1_network_html_a75d9cc18d435f3c37fdbc439f41ca59c"><div class="ttname"><a href="classcoral_1_1_network.html#a75d9cc18d435f3c37fdbc439f41ca59c">coral::Network::output_dot</a></div><div class="ttdeci">void output_dot(const std::filesystem::path &amp;filepath) const</div></div>
-</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
+</div><!-- fragment --><h3 class="doxsection"><a class="anchor" id="autotoc_md48"></a>
 Network node registration</h3>
 <ul>
 <li><a class="el" href="classcoral_1_1_network.html#ab8754fa01c639350e4e2fb3442c767d9" title="coral::Network::register_node">coral::Network::register_node</a></li>
 </ul>
 <div class="fragment"><div class="line"><a class="code hl_function" href="classcoral_1_1_network.html#ab8754fa01c639350e4e2fb3442c767d9">coral::Network::register_node</a>();</div>
 <div class="ttc" id="aclasscoral_1_1_network_html_ab8754fa01c639350e4e2fb3442c767d9"><div class="ttname"><a href="classcoral_1_1_network.html#ab8754fa01c639350e4e2fb3442c767d9">coral::Network::register_node</a></div><div class="ttdeci">static void register_node()</div></div>
-</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md50"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md49"></a>
 Register* helpers (type bundles)</h2>
 <ul>
 <li><a class="el" href="namespacecoral.html#ac0a93248e4f3c01e12240a573debbd1e" title="coral::register_non_dimensional_types">coral::register_non_dimensional_types</a></li>
@@ -570,7 +570,7 @@ Register* helpers (type bundles)</h2>
 <div class="ttc" id="anamespacecoral_html_a8a727a04a0a181eb30a962949718b629"><div class="ttname"><a href="namespacecoral.html#a8a727a04a0a181eb30a962949718b629">coral::register_all_types</a></div><div class="ttdeci">void register_all_types()</div><div class="ttdef"><b>Definition</b> <a href="register__types_8h_source.html#l00196">register_types.h:196</a></div></div>
 <div class="ttc" id="anamespacecoral_html_aa364f2f2bd0df69cc7c99db3df22543f"><div class="ttname"><a href="namespacecoral.html#aa364f2f2bd0df69cc7c99db3df22543f">coral::register_dimensional_types</a></div><div class="ttdeci">void register_dimensional_types()</div><div class="ttdef"><b>Definition</b> <a href="register__types_8h_source.html#l00089">register_types.h:89</a></div></div>
 <div class="ttc" id="anamespacecoral_html_ac0a93248e4f3c01e12240a573debbd1e"><div class="ttname"><a href="namespacecoral.html#ac0a93248e4f3c01e12240a573debbd1e">coral::register_non_dimensional_types</a></div><div class="ttdeci">void register_non_dimensional_types()</div><div class="ttdef"><b>Definition</b> <a href="register__types_8h_source.html#l00057">register_types.h:57</a></div></div>
-</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md51"></a>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="autotoc_md50"></a>
 Example Usage</h1>
 <p>A typical workflow using CORAL involves:</p>
 <ol type="1">
@@ -580,7 +580,7 @@ Example Usage</h1>
 <li>Send the resulting json to the backend for execution</li>
 <li>Executing the graph to perform the computation</li>
 </ol>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md52"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md51"></a>
 Native CLI</h1>
 <p>Use <span class="tt">coral-cpp --plugin &lt;path&gt;</span> followed by one of these commands.</p>
 <ul>
@@ -588,11 +588,11 @@ Native CLI</h1>
 <li><span class="tt">validate input_json</span> loads and checks a closed graph without running its tasks. It returns a nonzero exit code for a missing provider or an invalid binding. The same checks precede a run.</li>
 <li><span class="tt">run input_json</span> executes the graph. Use <span class="tt">--graph</span> to export the task graph and <span class="tt">--register</span> to export the registry during the same invocation.</li>
 </ul>
-<p>Use <span class="tt">coral-cpp --help</span> or the subcommand's <span class="tt">--help</span> for option names and defaults. See <a class="el" href="md_doc_2ports.html" title="Plugin ports and Coral v1">Plugin ports and Coral v1</a> for a reproducible MCP test with an external plugin.</p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md53"></a>
+<p>Use <span class="tt">coral-cpp --help</span> or the subcommand's <span class="tt">--help</span> for option names and defaults. See <a class="el" href="md_doc_2ports.html" title="Plugin ports and Coral v1">Plugin ports and Coral v1</a> for a reproducible native test with an external plugin.</p>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md52"></a>
 Author</h1>
 <p>Luca Heltai <a href="mai'+'lto:+'luc'+'a.'+'hel'+'ta'+'i@u'+'ni'+'pi.'+'it'">luca.<span class="obfuscator">.nosp@m.</span>helt<span class="obfuscator">.nosp@m.</span>ai@un<span class="obfuscator">.nosp@m.</span>ipi.<span class="obfuscator">.nosp@m.</span>it</a></p>
-<h1 class="doxsection"><a class="anchor" id="autotoc_md54"></a>
+<h1 class="doxsection"><a class="anchor" id="autotoc_md53"></a>
 Container image</h1>
 <p>The container workflow publishes the Coral CLI and shared-core CMake SDK to GitHub Container Registry for Linux AMD64 and ARM64. To use the Release CLI:</p>
 <div class="fragment"><div class="line">docker run --rm ghcr.io/2listic/coral-cpp:main --help</div>
