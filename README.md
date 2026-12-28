@@ -97,10 +97,10 @@ Use the same CLI and plugin with either the
 orchestrator. Follow the [local setup guide](https://github.com/2listic/coral/blob/main/docs/run-coral-local.md)
 to create a local host with writable working and run directories.
 
-1. In **Backend Settings**, add an executable named `Sample`. Set `node_id`
-   to `Sample`, `target` to the host name and `plugin_id` to `contract`.
-   Set `binary` and `plugin` to the absolute paths in `$cli` and `$plugin`
-   above. Check and save the profile.
+1. In **Backend Settings → Programs**, add a **V1 compatible backend**
+   named `Sample`. Choose the local execution environment and CLI transport.
+   Set the executable to the path in `$cli` and add `CORAL_PLUGIN` to the
+   program environment with the path in `$plugin`. Check and save the profile.
 2. Choose **File → Import Graph** and open
    [doc/examples/workflow-v1.json](doc/examples/workflow-v1.json).
    Open the `orchestrator::Sample` stage. Its child canvas contains an
@@ -109,6 +109,15 @@ to create a local host with writable working and run directories.
 3. Return to the root, validate and run. The stage and all three children
    should succeed. The saved workflow contains the public port signatures.
    The profile supplies the machine-specific paths.
+
+To check discovery independently, run
+`echo '{"version":1,"operation":"describe"}' | CORAL_PLUGIN="$plugin" "$cli" exchange`.
+Each invocation reads one JSON request from stdin and writes one reply to
+stdout. The runtime validates and submits flat graphs of registered nodes
+with named ports. Submission runs synchronously. A later `status` request
+can read the terminal state from `$XDG_STATE_HOME/coral-cpp/runs` or
+`~/.local/state/coral-cpp/runs`. On non-Apple platforms the CLI build
+requires the OpenSSL Crypto development library.
 
 You can also use the workflow backend's CLI. From the Coral C++ checkout,
 set `backend` to the absolute path of the selected `bin/coral-backend`
