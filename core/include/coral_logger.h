@@ -1,6 +1,6 @@
 #pragma once
 
-// C ABI logger interface for coral plugins.
+// C ABI logger interface for Coral C++ plugins.
 //
 // The host fills a CoralLogger with a pointer to its slog_display() instance
 // and passes it to the plugin as the second argument of coral_load_plugin().

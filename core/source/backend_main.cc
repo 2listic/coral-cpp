@@ -172,7 +172,7 @@ namespace
     {
       coral::NodeObject::clear_registry();
       m_unload_fn();
-      // This CLI loads one backend per process. Its dependencies may register
+      // This CLI loads one plugin per process. Its dependencies may register
       // exit handlers during MPI initialization, so keep their code mapped
       // until process teardown has finished.
     }
@@ -399,7 +399,7 @@ main(int argc, char *argv[])
 
   // Parse command line arguments
 
-  CLI::App app{"coral-cpp. Load, dump, and run a backend."};
+  CLI::App app{"Coral C++ runtime for native computational graphs."};
 
   app.failure_message([&](const CLI::App *app, const CLI::Error &error) {
     slog_error("Error: %s", error.what());
@@ -415,7 +415,7 @@ main(int argc, char *argv[])
   app
     .add_option("-p,--plugin",
                 plugin_path,
-                "Backend plugin path (.so/.dylib/.dll)")
+                "C++ plugin path (.so/.dylib/.dll)")
     ->required()
     ->check(CLI::ExistingPath.description(""))
     ->type_name("PATH");
@@ -510,19 +510,23 @@ main(int argc, char *argv[])
     slog_cli.color_format,
     "Color format: disable, tag, full (default: keep slog default)");
 
-  CLI::App *register_sub = app.add_subcommand("register", "Register node type");
+  CLI::App *register_sub =
+    app.add_subcommand("register",
+                       "Export the native registry of the loaded plugin");
 
   fs::path register_path{"node_types.json"};
   fs::path input_json{};
   register_sub
-    ->add_option("input_json", input_json, "Input json to initialize plugin")
+    ->add_option("input_json",
+                 input_json,
+                 "Optional JSON document with plugin settings")
     ->check(CLI::ExistingPath.description(""))
     ->type_name("PATH");
 
   register_sub
     ->add_option("--registry-path",
                  register_path,
-                 "Output path of node registry json")
+                 "Output path for the native registry JSON")
     ->capture_default_str()
     ->type_name("PATH");
 
@@ -540,7 +544,7 @@ main(int argc, char *argv[])
   run_sub
     ->add_option("input_json",
                  input_json,
-                 "Input json to initialize the plugin and run the graph.")
+                 "Native graph with optional plugin settings")
     ->required()
     ->check(CLI::ExistingPath.description(""))
     ->type_name("PATH");
@@ -548,7 +552,7 @@ main(int argc, char *argv[])
   run_sub
     ->add_option("--register",
                  register_path,
-                 "Output path of node registry json")
+                 "Output path for the native registry JSON")
     ->capture_default_str()
     ->type_name("PATH")
     ->expected(0, 1)
@@ -624,12 +628,12 @@ main(int argc, char *argv[])
     }
   catch (const std::exception &e)
     {
-      slog_error("Failed to load backend plugin '%s': %s",
+      slog_error("Failed to load C++ plugin '%s': %s",
                  plugin_path.string().c_str(),
                  e.what());
       return EXIT_FAILURE;
     }
-  slog_info("Loaded backend plugin '%s'.", backend->name().c_str());
+  slog_info("Loaded C++ plugin '%s'.", backend->name().c_str());
 
   if (dump_reg)
     {

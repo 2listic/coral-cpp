@@ -15,10 +15,10 @@ include(GNUInstallDirs)
 
 set(CORAL_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/coral")
 
-option(CORAL_BUILD_BACKEND_DEALII "Build the deal.II backend (plugin + CLI)." ON)
-option(CORAL_BUILD_TESTS "Build tests (backend-specific where applicable)." ON)
+option(CORAL_BUILD_BACKEND_DEALII "Build the optional deal.II plugin for Coral C++." ON)
+option(CORAL_BUILD_TESTS "Build core and available plugin tests." ON)
 option(CORAL_BUILD_SHARED_CORE "Build coral_core as a shared library (recommended for plugins)." ON)
-option(CORAL_INSTALL "Install CORAL libraries, headers, and CMake package files." ON)
+option(CORAL_INSTALL "Install the Coral C++ runtime, plugins, headers and CMake package." ON)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -65,8 +65,8 @@ if(CORAL_INSTALL)
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}/$<CONFIG>
     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/coral)
 
-  # CORAL's public headers include the bundled header-only dependencies.  Keep
-  # the same include layout in the installation prefix so that both CORAL
+  # The public headers include the bundled header-only dependencies.  Keep
+  # the same include layout in the installation prefix so that both Coral C++
   # headers and their transitive includes remain self-contained.
   install(
     DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/core/include/

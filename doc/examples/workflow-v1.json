@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "registry": "root",
+  "registries": {
+    "root": {
+      "orchestrator::Sample": {
+        "inputs": {},
+        "outputs": {},
+        "dynamic_ports": {
+          "inputs": {
+            "type": "orchestrator::file",
+            "label": "Input file",
+            "binding": "alias"
+          },
+          "outputs": {
+            "type": "orchestrator::file",
+            "label": "Output file",
+            "binding": "alias"
+          }
+        }
+      }
+    },
+    "sample": {
+      "int": {
+        "inputs": {
+          "value": {
+            "name": "value",
+            "type": "int",
+            "configuration_path": [
+              "value"
+            ]
+          }
+        },
+        "outputs": {
+          "result": {
+            "name": "result",
+            "type": "int"
+          }
+        }
+      },
+      "twice": {
+        "inputs": {
+          "input": {
+            "name": "input",
+            "type": "int",
+            "min_connections": 1
+          }
+        },
+        "outputs": {
+          "result": {
+            "name": "Doubled measurement",
+            "type": "contract::Result",
+            "bases": [
+              "contract::Measurement"
+            ]
+          }
+        }
+      },
+      "check": {
+        "inputs": {
+          "value": {
+            "name": "value",
+            "type": "contract::Measurement",
+            "min_connections": 1
+          }
+        },
+        "outputs": {}
+      }
+    }
+  },
+  "workflow": {
+    "nodes": {
+      "0": {
+        "kind": "delegated",
+        "type": "orchestrator::Sample",
+        "registry": "sample",
+        "workflow": {
+          "nodes": {
+            "0": {
+              "kind": "registered",
+              "type": "int",
+              "value": "21",
+              "position": {
+                "x": 0,
+                "y": 0
+              }
+            },
+            "1": {
+              "kind": "registered",
+              "type": "twice",
+              "position": {
+                "x": 336,
+                "y": 0
+              }
+            },
+            "2": {
+              "kind": "registered",
+              "type": "check",
+              "position": {
+                "x": 672,
+                "y": 0
+              }
+            }
+          },
+          "edges": {
+            "0": {
+              "source": {
+                "node": "0",
+                "port": "result"
+              },
+              "target": {
+                "node": "1",
+                "port": "input"
+              }
+            },
+            "1": {
+              "source": {
+                "node": "1",
+                "port": "result"
+              },
+              "target": {
+                "node": "2",
+                "port": "value"
+              }
+            }
+          }
+        },
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    "edges": {}
+  }
+}

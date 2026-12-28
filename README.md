@@ -1,123 +1,176 @@
-# coral-cpp — Computational Object-oriented Representation And Library
+# Coral C++
 
-## Introduction
+[Coral manual](https://2listic.github.io/coral/manual/components/cpp/) · [Workflow contract v1](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md) · [Plugin guide](doc/ports.md) · [C++ API](https://2listic.github.io/coral-cpp/)
 
-CORAL is a C++ library for building, connecting, and executing computational
-graphs. It provides a flexible framework for representing computational
-workflows as directed graphs where nodes represent data or operations, and
-edges represent dependencies. The library is designed with parallel
-scientific computing in mind.
+**Coral C++** runs typed computational graphs and provides an SDK for
+exposing C++ libraries as nodes in [Coral](https://github.com/2listic/coral).
+For example, one node can construct a deal.II triangulation, a second can
+refine it in place and a third can write the mesh to a VTK file. The mesh
+stays in memory between calls.
 
-## Getting coral-cpp
+- **Coral Platform** provides the editor and dashboard. The editor and
+  Coral's Model Context Protocol (MCP) tools use the same workflow contract.
+- A **backend** publishes the available operations and runs workflows.
+  Coral's [Python and Node.js orchestrators](https://github.com/2listic/coral/tree/main/backends)
+  can delegate a child graph to a configured C++ target.
+- **Coral C++** supplies the native runtime, the `coral-cpp` executable
+  and the `coral::core` CMake target. A **plugin** supplies the types and
+  operations for one installation. You can also use the runtime directly.
 
-For the desktop editor and workflow documentation, see [Coral](https://github.com/2listic/coral) and the [Coral documentation](https://2listic.github.io/coral/).
+For a complete scientific workflow, follow the
+[deal.II and ImmersX Poisson tutorial](https://github.com/2listic/coral/tree/main/backends/node/examples/poisson).
+To try the SDK without a solver, build the small plugin below.
 
+## Build system (CMake)
+
+Use a C++20 compiler, CMake 3.20 or newer for this example and Ninja.
+Install GoogleTest to include the core tests. The recursive checkout
+includes EnTT. In an existing checkout run `git submodule update --init --recursive`.
+
+```sh
+git clone --recurse-submodules https://github.com/2listic/coral-cpp.git
+cd coral-cpp
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  -DCORAL_BUILD_BACKEND_DEALII=OFF
+cmake --build build
+cmake --install build --prefix "$PWD/build/sdk"
+cmake -S tools/contract -B build/contract -G Ninja \
+  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$PWD/build/sdk"
+cmake --build build/contract
 ```
-  git clone --recurse-submodules https://github.com/2listic/coral-cpp.git
+
+The last two commands build an [external plugin](https://github.com/2listic/coral-cpp/blob/main/tools/contract/plugin.cc)
+using only the installed headers and CMake package. Use the same compiler,
+dependencies, SDK revision and build configuration for the plugin and CLI.
+
+| CMake option | Default | Effect |
+| --- | --- | --- |
+| `CORAL_BUILD_BACKEND_DEALII` | `ON` | Build the deal.II plugin if CMake finds deal.II 9.5 or newer. |
+| `CORAL_BUILD_SHARED_CORE` | `ON` | Share one registry between the host and its plugins. Keep this enabled for plugins. |
+| `CORAL_BUILD_TESTS` | `ON` | Build the available GoogleTest suites. |
+| `CORAL_INSTALL` | `ON` | Install the CLI, library, headers, CMake package and any built deal.II plugin. |
+
+If you omit the build type with a single-configuration generator, CMake
+defaults to Release. With Ninja Multi-Config, build and install each
+required configuration separately
+using `--config Debug` and `--config Release`. A prefix can contain both
+`bin/Debug` and `bin/Release` with corresponding library directories.
+
+<!-- Keep the legacy inbound link from Coral's component reference. -->
+<a id="prectical-usage"></a>
+
+## Native CLI
+
+Run the [native graph](doc/examples/native.json) from the repository root.
+The example uses the module filename produced by Ninja on Linux and macOS.
+
+```sh
+cli="$PWD/build/sdk/bin/Debug/coral-cpp"
+plugin="$PWD/build/contract/libcontract.so"
+graph="$PWD/doc/examples/native.json"
+mkdir -p build/run
+"$cli" -p "$plugin" register --registry-path build/run/node_types.json
+"$cli" -p "$plugin" validate "$graph"
+"$cli" -p "$plugin" run "$graph" --graph build/run/network.dot --touch-dir build/run
 ```
 
-For an existing C++ checkout, update its remote before fetching or pushing.
+1. **Register** loads the plugin and writes the native registry. Look up
+   `twice` and inspect the `port_id` fields of its arguments.
+2. **Validate** checks that the graph has compatible connections and a
+   provider for every input. Loading a plugin can initialize resources.
+   Validation skips the computational tasks.
+3. **Run** sends the integer 21 to `twice`. Its `result` feeds `check`,
+   which throws unless the measurement is 42. Expect a zero exit status
+   and a `build/run/verify.succeeded` marker. Change 21 to 20 in a
+   copy and validation still succeeds, but execution fails.
 
-```bash
-git remote set-url origin https://github.com/2listic/coral-cpp.git
+Use `-p` or `--plugin` before the subcommand. An optional JSON file after
+`register` can supply the same top-level `plugin` settings as a native
+graph. The default registry path is `node_types.json`. Use `run --help`
+for options including `--register`, `--graph` and `--touch-dir`.
+
+## Run through Coral Platform
+
+Use the same CLI and plugin with either the
+[Python](https://github.com/2listic/coral/tree/main/backends/python) or
+[Node.js](https://github.com/2listic/coral/tree/main/backends/node)
+orchestrator. Follow the [local setup guide](https://github.com/2listic/coral/blob/main/docs/run-coral-local.md)
+to create a local host with writable working and run directories.
+
+1. In **Backend Settings**, add an executable named `Sample`. Set `node_id`
+   to `Sample`, `target` to the host name and `plugin_id` to `contract`.
+   Set `binary` and `plugin` to the absolute paths in `$cli` and `$plugin`
+   above. Check and save the profile.
+2. Choose **File → Import Graph** and open
+   [doc/examples/workflow-v1.json](doc/examples/workflow-v1.json).
+   Open the `orchestrator::Sample` stage. Its child canvas contains an
+   integer with value 21, `twice` and `check`. Follow `int.result` to
+   `twice.input`, then `twice.result` to `check.value`.
+3. Return to the root, validate and run. The stage and all three children
+   should succeed. The saved workflow contains the public port signatures.
+   The profile supplies the machine-specific paths.
+
+You can also use the workflow backend's CLI. From the Coral C++ checkout,
+set `backend` to the absolute path of the selected `bin/coral-backend`
+launcher and `profile` to the saved backend configuration file.
+
+```sh
+"$backend" --configuration "$profile" validate doc/examples/workflow-v1.json
+"$backend" --configuration "$profile" run doc/examples/workflow-v1.json
 ```
 
-## Design Philosophy
+### JSON serialization
 
-### Functional approach
+Choose the document that matches the program reading it.
 
-In CORAL, every node is designed to be interpreted as a function, represented
-by its `operator()`. This functional philosophy ensures that nodes are not
-merely containers of data or operations but are active participants in the
-computational graph. The execution of a node's function is determined by its
-type, which defines its behavior and role within the graph.
+| | Coral workflow v1 | Native C++ graph |
+| --- | --- | --- |
+| Reader | Editor, MCP tools and workflow backend | `coral-cpp` and `coral::Network::from_json()` |
+| Registry | `describe` publishes a scoped registry with named ports | `register` writes argument tables and ordered port indices |
+| Saved graph | `version: 1`, root `registry`, scoped signatures in `registries` and a `workflow` | `Network::to_json()` writes `workflow.nodes` and `workflow.edges` |
+| Connection | Each endpoint specifies a node ID and a port ID | Each edge specifies numeric node IDs and zero-based output and input positions |
 
-- **Node as a Function**: Each node encapsulates a callable function through
-  its `operator()`. When invoked, the node performs its designated operation,
-  which may include constructing an object, modifying inputs, or producing
-  outputs.
+Pass a saved v1 workflow to the backend for
+[validation and submission](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#validate-and-submit).
+The adapter translates the delegated graph for the runtime. Pass only
+the native graph to `coral-cpp validate` or `coral-cpp run`.
+The [plugin guide](doc/ports.md) traces one edge through both formats.
+See the [saved workflow rules](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md#saved-workflow)
+and the [backend integration guide](https://github.com/2listic/coral/blob/main/docs/backend-integration.md)
+for the public exchange.
 
-- **Type-Driven Behavior**: The behavior of a node during execution is
-  controlled by its type. For example:
-  - **Constructor Nodes**: These nodes create new objects when executed.
-  - **Pass-Through Nodes**: These nodes modify their inputs and pass them
-    to their outputs.
-  - **Method Nodes**: These nodes invoke a specific method on an object,
-    potentially modifying its state or producing a result.
-  - **Function Nodes**: These nodes execute a free function, using their
-    inputs as arguments and producing outputs.
+## Backend plugins and registries
 
-- **Execution order**. The network checks its inputs and schedules the
-  graph according to its dependencies. Sinks can perform work even if they
-  produce no outputs.
+A C++ plugin extends the runtime used by a backend. Use the
+[external CMake project](https://github.com/2listic/coral-cpp/blob/main/tools/contract/CMakeLists.txt)
+as a template for a module that links to the installed package.
 
-- **Input and Output Management**: Each node manages its inputs and outputs
-  through a type-safe system. Inputs are connected to other nodes' outputs,
-  and the execution of the node ensures that the outputs are updated
-  accordingly.
+```cmake
+find_package(coral CONFIG REQUIRED)
+add_library(my_plugin MODULE plugin.cc)
+target_link_libraries(my_plugin PRIVATE coral::core)
+```
 
-This functional approach ensures that nodes in CORAL are versatile and
-adaptable, capable of representing a wide range of computational tasks.
-By interpreting nodes as functions, CORAL provides a consistent and
-intuitive framework for building and executing complex computational
-workflows.
+Include `coral.h` and `coral_plugin.h`. Export the three functions declared
+in [the plugin ABI](https://github.com/2listic/coral-cpp/blob/main/core/include/coral_plugin.h)
+with `CORAL_PLUGIN_EXPORT`.
 
-### Key Features
+| Function | Responsibility |
+| --- | --- |
+| `coral_plugin_name()` | Return the plugin name, such as `"contract"`. |
+| `coral_load_plugin(subjson, logger)` | Read the JSON settings, register the types and operations and return zero on success. |
+| `coral_unload_plugin()` | Release plugin resources after the host clears the registry. |
 
-The core design principles of CORAL are:
+For logging, include `coral_log.h`, assign `coral_active_logger = logger`
+and `coral_active_plugin_name = coral_plugin_name()` during loading, then
+call `coral_log_info`, `coral_log_warn` or the other
+[logging macros](https://github.com/2listic/coral-cpp/blob/main/core/include/coral_log.h).
+The host owns the logger. Avoid linking or initializing slog in the module.
 
-- **Type Safety**: An output can feed an input of its own type or of one of
-  its base types (see `register_base`). A network is checked as a whole by
-  `Network::validate()`, which `from_json` and `run()` call before any node
-  runs: it follows pass-through arguments whatever the order in which edges
-  were added, and throws one `coral::TypeMismatchException` listing every bad
-  edge. `connect()` and `bind_inputs` check each input when they bind it, so
-  they depend on the order of the calls.
+### Type registration system
 
-- **Reflection System**: The library implements a runtime reflection system
-  that allows for introspection of types, methods, and functions, without
-  requiring compiler support for C++ reflection.
-
-- **Polymorphism Support**: The system properly handles inheritance
-  hierarchies, allowing derived types to be used where base types are
-  expected.
-
-- **Lazy Evaluation**: Computation nodes are only executed when explicitly
-  requested or when their outputs are needed by other nodes, allowing for
-  efficient execution.
-
-- **Serialization**: All nodes can be serialized to and from JSON, enabling
-  workflow persistence and reconstruction, and interfacing with graphical
-  node editors and libraries.
-
-## Core Architecture
-
-### NodeObject Class
-
-The `NodeObject` class is the central component of CORAL. Each NodeObject:
-
-- Wraps any C++ type using entt::meta_any and shared pointers
-- Maintains type information through a hash-based type system
-- Provides inputs and outputs for connecting to other nodes
-- Can execute computation through its operator() method
-
-### Connections and Networks
-
-See [Plugin ports and Coral v1](doc/ports.md) for a complete example
-including an installed SDK plugin, native network composition, migration
-and a native CLI test.
-
-An input supplies a parameter. A pass-through exposes one mutable
-object on both sides. A constructor, a literal and a function returning
-a value all publish a typed output named `result` by default. An operation
-may give its result a different ID. Inspect `NodeObject::descriptor()` to
-find the ports in native edge order. A mesh can stay in memory and flow
-by reference through several operations without a special mesh port.
-
-## Declare a function in a plugin
-
-For an existing `int scale(int value, int factor)`, register the parameter
-type and declare the operation inside `coral_load_plugin`.
+For a function `int scale(int value, int factor)`, register the literal
+type first, then name its inputs in declaration order.
 
 ```cpp
 coral::NodeObject::register_elementary_type<int>();
@@ -130,541 +183,141 @@ coral::register_function("math.scale", &scale)
   .category("Mathematics");
 ```
 
-Coral infers types and directions from the C++ signature. Give each
-parameter an ID in declaration order. The second string labels the port
-in the editor and in MCP discovery. For a non-void function, omitting
-`.output()` keeps the default ID and label `result`. The
-[external plugin](tools/contract/plugin.cc) and its [MCP test](https://github.com/2listic/coral/blob/main/backends/conformance/coral-cpp/mcp.cjs)
-show how a configured Coral server discovers and runs this operation.
+The signature determines types and directions. The operation ID
+`math.scale` and port IDs such as `factor` persist in workflows. The
+optional second string labels the port. Give each overload a distinct
+operation ID and use `.overload(group, variant)` to group related choices.
 
-If several operations use the same non-thread-safe library state, add
-`.mutex("library.resource")` to each declaration. The shared core serializes
-those calls across plugins in one process. See the [plugin guide](doc/ports.md)
-for reentrancy, lifetime and ordering constraints.
-
-## Type Registration System
-
-Choose the entry point from the C++ declaration. Each one returns a
-`coral::Registration`. Declare parameter IDs in C++ order.
-
-| C++ declaration | Registration | Inputs to name |
+| C++ declaration | Registration | Ports to name |
 | --- | --- | --- |
 | Function or typed lambda | `coral::register_function(id, fn)` | One `.input()` per parameter |
 | Constructor | `coral::register_constructor<T, Args...>(id)` | One `.input()` per parameter |
-| Member function | `coral::register_method(id, &T::fn)` | `.receiver()` then the parameters |
-| Member on a shared handle | `coral::register_shared_method(id, &T::fn)` | `.receiver()` for the handle then the parameters |
+| Member function | `coral::register_method(id, &T::fn)` | `.receiver()` before parameters |
+| Member on a shared handle | `coral::register_shared_method(id, &T::fn)` | `.receiver()` for the handle before parameters |
 
-Register the literal types first with `NodeObject::register_elementary_type<T>()`.
-Use `NodeObject::register_abstract_type<T>()` for interfaces and
-`NodeObject::register_base<Derived, Base>()` for inheritance.
+Constructors, literals and return values default to an output named
+`result`. Use `.output()` to customize a constructor or return port.
+A mutable reference automatically forwards the same object. See
+[plugin ports and ownership](doc/ports.md) for examples with methods,
+base classes, generated registrations and shared resources.
 
-A constructor sets the type ID for its instances. Register it before
-using the type elsewhere. A mutable receiver or argument automatically
-forwards the same object. Use `.output()` only for a constructed object
-or a return value. The [plugin guide](doc/ports.md) covers generated
-declarations, shared ownership and runtime checks.
+### Build the deal.II plugin
 
-Give each callable a stable registry key, including a distinct key for
-each overload. Use that key in native `make_node(key)` and in a workflow
-instance's `type`. Group variants with `.overload("Measure", "Double")`.
-Changing a label leaves the graph intact. Use `make_string(text)` for a
-literal string. An unknown registry key raises an error.
+With deal.II installed, configure a separate build. Set `DEAL_II_DIR`
+if CMake needs help locating the installation.
 
-## Repository Layout
-
-The codebase is intentionally split so the **core graph library** can be built
-without any particular “backend” (e.g. deal.II), and UIs can be built without
-linking backend types. Backends provide types at runtime via a small plugin ABI
-and/or by dumping a `registry.json` for UI authoring.
-
-### Top-level directories
-
-- `core/`
-  - `core/include/`: CORAL public headers (NodeObject, Network, JSON, etc.)
-  - `core/source/`: CORAL core implementation + CLI sources
-  - `core/include/coral_plugin.h`: minimal C ABI that backend plugins export
-- `backends/`
-  - `backends/dealii/`: one backend implementation (deal.II)
-    - `backends/dealii/src/plugin_dealii.cc`: backend plugin (`coral_backend_dealii`)
-    - `backends/dealii/include/register_types.h`: deal.II type registration
-    - `backends/dealii/tests/`: backend-specific gtests
-  - `core/source/backend_main.cc`: main CLI (`coral`)
-
-## Build System (CMake)
-
-The top-level `CMakeLists.txt` composes independent subprojects:
-
-- `coral_core` (always): the core library under `core/`
-- `coral_backend_dealii`: deal.II backend plugin under `backends/dealii/`
-- `coral`: main CLI under `core/`
-
-### Options
-
-These options are enabled by default:
-
-- `CORAL_BUILD_BACKEND_DEALII=ON` (auto-skips if `deal.II` is not found)
-- `CORAL_BUILD_TESTS=ON`
-- `CORAL_INSTALL=ON`
-
-Example:
-
-```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j 8
+```sh
+cmake -S . -B build-dealii -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-dealii --target coral coral_backend_dealii
+build-dealii/core/coral-cpp -p build-dealii/backends/dealii/libcoral_backend_dealii.so \
+  register --registry-path build-dealii/node_types.json
 ```
 
-To install CORAL for use by another CMake project, choose an installation
-prefix.  The following multi-configuration build installs actual Debug and
-Release binaries side by side, and exports both configurations for consumers
-that build both variants:
+The build target `coral` produces the executable `coral-cpp`.
+The [deal.II plugin](https://github.com/2listic/coral-cpp/blob/main/backends/dealii/src/plugin_dealii.cc)
+calls `coral::register_all_types()` to register the
+[available operations](https://github.com/2listic/coral-cpp/blob/main/backends/dealii/include/register_types.h).
 
-```bash
-cmake -S . -B build -G "Ninja Multi-Config" \
-  -DCORAL_BUILD_BACKEND_DEALII=OFF \
-  -DCORAL_BUILD_TESTS=OFF \
-  -DCMAKE_INSTALL_PREFIX=$HOME/.local
-cmake --build build --config Debug
-cmake --build build --config Release
-cmake --install build --config Debug
-cmake --install build --config Release
-```
+## Core architecture
 
-The installed libraries and executables are placed under configuration-specific
-directories such as `lib/Debug`, `lib/Release`, `bin/Debug`, and `bin/Release`.
-A Release-only installation intentionally does not advertise a Debug target,
-because using a Release library for a Debug plugin could cause an ABI mismatch.
+A `coral::NodeObject` represents a value, a callable or a nested network.
+Its descriptor lists the inputs and outputs in native edge order.
+A `coral::Network` records nodes and connections and exposes unconnected
+ports for composition.
 
-A plugin project can then consume the installed package without checking out
-the CORAL repository:
+### Example usage
 
-```cmake
-find_package(coral CONFIG REQUIRED)
-
-add_library(coral_backend_my_backend MODULE plugin_my_backend.cc)
-target_link_libraries(coral_backend_my_backend PRIVATE coral::core)
-```
-
-The package exports `coral::core`; plugins should be built as shared libraries
-and use the headers installed under `include/`.  Keeping
-`CORAL_BUILD_SHARED_CORE=ON` ensures that the plugin and the host use the same
-CORAL type registry at runtime.
-
-### Warning-free builds
-
-External libraries (and translation units that include a lot of external
-headers, such as deal.II-heavy code) are built with warnings disabled
-to keep output clean by default.
-
-## Backend Plugins and Registries
-
-Each backend declares its own types and operations inside `coral_load_plugin`.
-
-### Creating a new plugin
-
-To add a new backend plugin (e.g. `my_backend`), create a new subdirectory and
-provide two pieces: (1) a C++ function containing the declarations above, and (2) a shared library that exports the CORAL
-plugin ABI from `core/include/coral_plugin.h`.
-
-Suggested layout:
-
-- `backends/my_backend/include/register_types.h` (declares `void register_types();`)
-- `backends/my_backend/src/register_types.cc` (implements `register_types()`)
-- `backends/my_backend/src/plugin_my_backend.cc` (exports the plugin ABI)
-- `backends/my_backend/CMakeLists.txt` (builds the shared library target)
-
-Minimal plugin entry points (`backends/my_backend/src/plugin_my_backend.cc`):
+This standalone program uses the same SDK as a plugin. Link the
+executable to `coral::core` and run it in a writable directory.
 
 ```cpp
-#include "coral_log.h"    // instead of slog.h — do NOT link slog
-#include "coral_plugin.h"
-#include "register_types.h"
+#include <coral.h>
+#include <coral_network.h>
+#include <iostream>
 
-CORAL_PLUGIN_EXPORT const char *
-coral_plugin_name()
+int main()
 {
-  return "my_backend";
-}
+  coral::NodeObject::register_elementary_type<int>();
+  coral::register_function("double_int", [](int x) { return 2 * x; })
+    .input("value");
 
-CORAL_PLUGIN_EXPORT int
-coral_load_plugin(const char *subjson, const CoralLogger *logger)
-{
-  // Store the host logger so that coral_log_XXX macros become active.
-  coral_active_logger      = logger;
-  coral_active_plugin_name = coral_plugin_name();
-
-  coral_log_info("Loading plugin.");
-  register_types();
-  return 0; // non-zero signals failure to the host
-}
-
-CORAL_PLUGIN_EXPORT void
-coral_unload_plugin()
-{
-  coral_log_info("Unloading plugin.");
+  coral::Network network;
+  const auto source = network.add_node(coral::make_node(21));
+  const auto twice = network.add_node(coral::make_node("double_int"));
+  network.add_connection(source, twice, 0, 0);
+  network.run();
+  std::cout << network.get_node(twice)->get_output(0)->get<int>() << '\n';
 }
 ```
 
-The host passes the optional JSON initialisation string and its own
-`CoralLogger` to `coral_load_plugin()`. A non-zero return value is treated as
-a load failure by the host.
+### Execution model
 
-CMake should build a shared library and link it against `coral_core` plus any
-backend dependencies. The plugin must **not** link against slog directly:
+`Network::validate()` checks topology and types across the complete graph.
+Open inputs are allowed for composition. `run()` requires a ready value
+for each open input before scheduling tasks. Taskflow can run independent
+nodes concurrently, including sinks that produce no output. Use edges
+to order mutations. Use `.mutex("library.resource")` to prevent concurrent
+calls into shared library state within a process.
 
-```cmake
-add_library(coral_backend_my_backend SHARED ...)
-target_link_libraries(coral_backend_my_backend PRIVATE coral_core ...)
-```
+With `plugin.MPI.enabled` set to true in the native input, the CLI uses
+one Taskflow worker per rank. The deal.II plugin initializes MPI in this
+mode. The backend or external launcher starts the ranks.
 
-### Logging inside a plugin
+### API reference (user-facing)
 
-Plugins must not initialise or link slog themselves. Instead they use
-`core/include/coral_log.h`, which provides macros that forward log calls to
-the host's slog instance through the `CoralLogger` pointer received in
-`coral_load_plugin()`.
+| Task | Entry points |
+| --- | --- |
+| Create nodes | `coral::make_node(value)`, `coral::make_node(operation_id)`, `coral::make_string(text)` for literal strings |
+| Describe a node | `descriptor()`, `get_info()`, `NodeObject::get_registry()` |
+| Register inheritance | `NodeObject::register_abstract_type<T>()`, `NodeObject::register_base<Derived, Base>()` |
+| Bind inputs directly | `coral::connect`, `bind_input()`, `bind_inputs()` check types as each input is bound |
+| Read results | `get_output(i)`, `ready()`, `get<T>()`, `get_shared<T>()` |
+| Compose networks | `Network::register_node()`, `get_inputs()`, `get_outputs()`, `add_node()`, `add_connection()` |
+| Save or inspect a network | `to_json()`, `from_json()`, `output_dot()` |
 
-Available macros (mirror the slog levels):
-
-| Macro | slog level |
-|---|---|
-| `coral_log(fmt, ...)` | `SLOG_NOTAG` |
-| `coral_log_note(fmt, ...)` | `SLOG_NOTE` |
-| `coral_log_info(fmt, ...)` | `SLOG_INFO` |
-| `coral_log_warn(fmt, ...)` | `SLOG_WARN` |
-| `coral_log_debug(fmt, ...)` | `SLOG_DEBUG` |
-| `coral_log_error(fmt, ...)` | `SLOG_ERROR` |
-| `coral_log_trace(fmt, ...)` | `SLOG_TRACE` (includes `[file:line]`) |
-| `coral_log_fatal(fmt, ...)` | `SLOG_FATAL` (includes `[file:line]`) |
-
-Every message is automatically prefixed with `[<plugin_name>]` using the value
-returned by `coral_plugin_name()`. All macros are safe no-ops if
-`coral_active_logger` is null (i.e. before `coral_load_plugin()` is called).
-
-### Dump a registry from a plugin
-
-Use `coral-cpp register` (built under `core/`) to load a plugin and write the
-registry JSON:
-
-```bash
-./build/core/coral-cpp --plugin ./build/backends/dealii/libcoral_backend_dealii.(dylib|so|dll) register plugin_init.json --registry-path registry.json
-```
-
-Here in `plugin_init.json` the field `plugin`, if present, is passed as json to plugin for initialization. Coral is transparent to this initialization.
+See the [generated API reference](https://2listic.github.io/coral-cpp/)
+for signatures and the [plugin guide](doc/ports.md) for the lifetime of
+results and pass-through objects.
 
 ## Tests
 
-Core tests live in `core/tests/`. Backend-specific tests live next to the backend
-(`backends/dealii/tests/`).
-Instead of using `ctest`, the build provides a fast path to run the gtest
-executable directly:
+With GoogleTest installed, run the core and external plugin checks after
+the first build.
 
-```bash
-cmake --build build --target run_dealii_backend_tests
+```sh
+ctest --test-dir build --output-on-failure --no-tests=error
+ctest --test-dir build/contract --output-on-failure --no-tests=error
 ```
 
-Run core tests:
+For the optional deal.II build, run both suites from the repository root.
 
-```bash
-cmake --build build --target run_coral_core_tests
+```sh
+cmake --build build-dealii --target run_dealii_backend_tests run_dealii_plugin_tests
 ```
 
-Or run the binary yourself:
+See [deal.II test output](backends/dealii/tests/TEST_OUTPUT_USAGE.md) and
+[contributing to Coral C++](CONTRIBUTING.md). Coral maintains the
+[workflow and MCP conformance suite](https://github.com/2listic/coral/tree/main/backends/conformance/coral-cpp).
 
-```bash
-./build/backends/dealii/tests/dealii_backend_tests
+## Container image
+
+The [container workflow](https://github.com/2listic/coral-cpp/blob/main/.github/workflows/docker-publish.yml)
+publishes Linux AMD64 and ARM64 images. The default entry point runs
+the Release CLI. Mount a writable directory to keep the exported registry.
+
+```sh
+mkdir -p build/registry
+docker run --rm -v "$PWD/build/registry:/work" ghcr.io/2listic/coral-cpp:main \
+  -p /opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so register
 ```
 
-```bash
-./build/core/tests/coral_core_tests
-```
-
-## Execution Model
-
-The execution model is based on the Taskflow library:
-
-1. Nodes are registered as tasks in a taskflow graph
-2. Dependencies between tasks are established based on node connections
-3. When execution is requested, tasks are run in the correct order
-   (potentially in parallel)
-4. Results flow through the network as tasks complete
-
-## JSON Serialization
-
-The library provides comprehensive JSON serialization for:
-
-- Type information and relationships
-- Node configurations and connections
-- Input/output specifications
-- Method and function registrations
-
-This enables workflows to be saved, loaded, and shared between applications.
-
-## API Reference (User-Facing)
-
-This section lists the public entry points, grouped by class and purpose.
-Each entry is shown with a short example. All symbols are referenced with
-their fully qualified names for Doxygen navigation.
-
-### NodeObject (core node API)
-
-#### Construction and helpers
-
-- \ref coral::make_node (value or type)
-- \ref coral::make_string (literal string)
-
-```cpp
-coral::NodeObjectPtr a = coral::make_node(42);
-coral::NodeObjectPtr b = coral::make_string("grid.vtk");
-auto sum = [](int x, int y) { return x + y; };
-coral::register_function("sum_ints", sum).input("x").input("y");
-coral::NodeObjectPtr f = coral::make_node("sum_ints");
-```
-
-#### Execution and value access
-
-- \ref coral::NodeObject::operator()()
-- \ref coral::NodeObject::ready
-- \ref coral::NodeObject::get
-- \ref coral::NodeObject::get_shared
-- \ref coral::NodeObject::parse_string
-- \ref coral::NodeObject::to_string
-
-```cpp
-coral::NodeObject::register_elementary_type<int>();
-coral::NodeObjectPtr n = coral::make_node(7);
-if (n->ready())
-  (void)(*n)();
-int value = n->get<int>();
-auto ptr = n->get_shared<int>();
-std::string as_text = n->to_string();
-n->parse_string("8");
-```
-
-#### Wiring: inputs and outputs
-
-- \ref coral::NodeObject::get_input
-- \ref coral::NodeObject::get_output
-- \ref coral::NodeObject::bind_input
-- \ref coral::NodeObject::bind_inputs
-- \ref coral::connect
-
-```cpp
-auto add = [](int a, int b) { return a + b; };
-coral::register_function("add_ints", add).input("a").input("b");
-coral::NodeObjectPtr add_node = coral::make_node("add_ints");
-coral::NodeObjectPtr a = coral::make_node(1);
-coral::NodeObjectPtr b = coral::make_node(2);
-coral::connect(add_node, {{a, 0}, {b, 0}});
-(*add_node)();
-const int total = add_node->get_output(0)->get<int>();
-```
-
-#### Binding state and topology queries
-
-- \ref coral::NodeObject::is_input_bound
-- \ref coral::NodeObject::is_passthrough_input
-- \ref coral::NodeObject::has_unbound_inputs
-
-```cpp
-bool in0 = add_node->is_input_bound(0);
-bool pass0 = add_node->is_passthrough_input(0);
-bool any_in = add_node->has_unbound_inputs();
-```
-
-#### Introspection and serialization
-
-- \ref coral::NodeObject::hash
-- \ref coral::NodeObject::type_name
-- \ref coral::NodeObject::node_type
-- \ref coral::NodeObject::n_arguments
-- \ref coral::NodeObject::n_inputs
-- \ref coral::NodeObject::n_outputs
-- \ref coral::NodeObject::get_info
-- \ref coral::NodeObject::get_registry
-
-```cpp
-std::string h = n->hash();
-std::string tn = n->type_name();
-coral::NodeType kind = n->node_type();
-size_t args = n->n_arguments();
-size_t ins = n->n_inputs();
-size_t outs = n->n_outputs();
-nlohmann::json info = n->get_info();
-nlohmann::json registry = coral::NodeObject::get_registry();
-```
-
-#### Type registration
-
-- \ref coral::NodeObject::register_elementary_type
-- \ref coral::register_constructor
-- \ref coral::NodeObject::register_abstract_type
-- \ref coral::NodeObject::register_base
-- \ref coral::register_function and \ref coral::Registration
-- \ref coral::register_method
-- \ref coral::register_shared_method
-
-```cpp
-coral::NodeObject::register_elementary_type<int>();
-coral::register_constructor<dealii::Triangulation<2>>();
-struct Base {};
-struct Derived : Base {};
-struct Example
-{
-  void set_value(int) {}
-};
-coral::NodeObject::register_abstract_type<Base>();
-coral::register_constructor<Derived>();
-coral::NodeObject::register_base<Derived, Base>();
-auto fn = [](int x) { return x + 1; };
-coral::register_function("inc_int", fn).input("in");
-coral::register_constructor<Example>();
-coral::register_method("set_value", &Example::set_value)
-  .receiver("obj")
-  .input("value");
-```
-
-### Network (graph API)
-
-#### Construction, mutation, execution
-
-- \ref coral::Network::add_node
-- \ref coral::Network::add_connection
-- \ref coral::Network::remove_nodes_and_connections
-- \ref coral::Network::run
-- \ref coral::Network::clear_network
-
-```cpp
-coral::Network net;
-auto id_a = net.add_node(coral::make_node(1), "a");
-auto id_b = net.add_node(coral::make_node(2), "b");
-auto id_sum = net.add_node(coral::make_node("sum_ints"), "sum");
-net.add_connection(id_a, id_sum, 0, 0);
-net.add_connection(id_b, id_sum, 0, 1);
-net.run();
-```
-
-#### Inputs/outputs and inspection
-
-- \ref coral::Network::get_inputs
-- \ref coral::Network::get_outputs
-- \ref coral::Network::get_input
-- \ref coral::Network::get_output
-- \ref coral::Network::get_node
-- \ref coral::Network::get_node_name
-- \ref coral::Network::set_node_name
-- \ref coral::Network::n_nodes
-- \ref coral::Network::n_connections
-- \ref coral::Network::size
-- \ref coral::Network::is_connected
-- \ref coral::Network::get_connected_nodes
-- \ref coral::Network::get_node_connections
-- \ref coral::Network::get_registry
-
-```cpp
-auto inputs = net.get_inputs();
-auto outputs = net.get_outputs();
-auto out0 = net.get_output(0);
-auto node = net.get_node(id_sum);
-net.set_node_name(id_sum, "sum");
-bool linked = net.is_connected(id_a, id_sum);
-auto targets = net.get_connected_nodes(id_a);
-auto conns = net.get_node_connections(id_a);
-nlohmann::json reg = net.get_registry();
-```
-
-#### Serialization and debug helpers
-
-- \ref coral::Network::from_json
-- \ref coral::Network::to_json
-- \ref coral::Network::output_dot
-
-```cpp
-nlohmann::json serialized = net.to_json();
-coral::Network copy;
-copy.from_json(serialized);
-net.output_dot("network.dot");
-```
-
-#### Network node registration
-
-- \ref coral::Network::register_node
-
-```cpp
-coral::Network::register_node();
-```
-
-### Register* helpers (type bundles)
-
-- \ref coral::register_non_dimensional_types
-- \ref coral::register_dimensional_types
-- \ref coral::register_all_types
-
-```cpp
-coral::register_non_dimensional_types();
-coral::register_dimensional_types<2, 2>();
-coral::register_all_types();
-```
-
-## Example Usage
-
-A typical workflow using CORAL involves:
-
-1. Registering relevant types, and dump the correpsonding json representation
-   of the known node types
-2. Sending the JSON representation to a remote server (the frontend) for
-   processing
-3. Creating nodes representing data or computational steps in the frontend,
-   and connecting them to the appropriate inputs and outputs
-4. Send the resulting json to the backend for execution
-5. Executing the graph to perform the computation
-
-## Native CLI
-
-Use `coral-cpp --plugin <path>` followed by one of these commands.
-
-- `register [input_json] --registry-path node_types.json` initializes the
-  plugin and exports its native registry. The optional JSON document supplies
-  plugin settings.
-- `validate input_json` loads and checks a closed graph without running its
-  tasks. It returns a nonzero exit code for a missing provider or an invalid
-  binding. The same checks precede a run.
-- `run input_json` executes the graph. Use `--graph` to export the task graph
-  and `--register` to export the registry during the same invocation.
-
-Use `coral-cpp --help` or the subcommand's `--help` for option names and
-defaults. See [Plugin ports and Coral v1](doc/ports.md) for a reproducible
-native test with an external plugin.
+The image includes matching SDKs and deal.II plugins under
+`/opt/dealiix/coral/Release` and `/opt/dealiix/coral/Debug`. For Debug
+use `--entrypoint /opt/dealiix/coral/Debug/bin/Debug/coral-cpp` before
+the image name and the plugin under `/opt/dealiix/coral/Debug/lib/Debug`.
+Stable tags on main promote tested images. The `latest` tag follows
+the highest published stable release.
 
 ## Author
 
 Luca Heltai <luca.heltai@unipi.it>
-
-## Container image
-
-The container workflow publishes the Coral CLI and shared-core CMake SDK to
-GitHub Container Registry for Linux AMD64 and ARM64. To use the Release CLI:
-
-```sh
-docker run --rm ghcr.io/2listic/coral-cpp:main --help
-```
-
-The image contains independent SDK prefixes at `/opt/dealiix/coral/Release`
-and `/opt/dealiix/coral/Debug`. Build a plugin against the matching prefix
-with `find_package(coral CONFIG REQUIRED)` and link it to `coral::core`.
-Use the CLI from that same prefix and use compatible compiler and dependency
-versions for the plugin.
-
-Pushing a stable Git tag such as `v1.2.3` on `main` promotes the tested
-image for that revision, building and testing it first when needed, before publishing `ghcr.io/2listic/coral-cpp:v1.2.3`. The
-`latest` tag follows the highest tested stable release published to GHCR.
-
-The image includes the deal.II backend plugin in both SDK prefixes. For
-example, register the Release plugin's nodes from the installed CLI:
-
-```sh
-docker run --rm ghcr.io/2listic/coral-cpp:main \
-  --plugin /opt/dealiix/coral/Release/lib/Release/libcoral_backend_dealii.so register
-```
-
-Use `/opt/dealiix/coral/Debug/bin/Debug/coral-cpp` and the plugin under
-`/opt/dealiix/coral/Debug/lib/Debug` for a Debug run.

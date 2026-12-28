@@ -1,20 +1,15 @@
 #pragma once
 
-// Minimal C ABI for backend plugins.
-//
-// A plugin is a shared library exporting the three functions below.
-// The host loads the library and calls them in order:
-//
-//   1. coral_plugin_name()  — query the plugin's human-readable name.
-//   2. coral_load_plugin()  — initialise the plugin, passing a JSON config
-//                             string and a CoralLogger routed to the host's
-//                             logging instance.  Returns 0 on success.
-//   3. coral_unload_plugin() — tear down the plugin before the library is
-//                              unloaded.
-//
-// The plugin must NOT link against slog.  Use coral_log.h for logging and
-// store the CoralLogger received in coral_load_plugin() in
-// coral_active_logger (also declared in coral_log.h).
+/**
+ * @file
+ * C entry points exported by a Coral C++ plugin.
+ *
+ * The CLI loads one module and calls coral_plugin_name(), coral_load_plugin()
+ * and, after successful initialization, coral_unload_plugin(). Build the
+ * plugin against the same shared core and configuration as the host.
+ * See the [workflow contract v1](https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md)
+ * for the public interface published by the workflow backend.
+ */
 
 #if defined(_WIN32)
 #  define CORAL_PLUGIN_EXPORT extern "C" __declspec(dllexport)
@@ -24,11 +19,21 @@
 
 #include "coral_logger.h"
 
+/**
+ * Register the plugin's types and operations. Return zero on success.
+ * @param subjson JSON text for the native document's plugin field. Copy
+ * any settings needed after the call.
+ * @param logger Host logger for coral_log.h. Store it in coral_active_logger
+ * and set coral_active_plugin_name to coral_plugin_name() for logging.
+ * The host owns the logger and links slog.
+ */
 CORAL_PLUGIN_EXPORT int
 coral_load_plugin(const char *subjson, const CoralLogger *logger);
 
+/** Release plugin resources after the CLI has cleared the registry. */
 CORAL_PLUGIN_EXPORT void
 coral_unload_plugin();
 
+/** Return the plugin name as a persistent, null-terminated string. */
 CORAL_PLUGIN_EXPORT const char *
 coral_plugin_name();
