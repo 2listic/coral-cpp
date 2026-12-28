@@ -42,6 +42,10 @@ set_target_properties(coral PROPERTIES OUTPUT_NAME coral-cpp)
 
 target_compile_features(coral PRIVATE cxx_std_20)
 target_link_libraries(coral PRIVATE coral_core)
+if(NOT APPLE)
+  find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+  target_link_libraries(coral PRIVATE OpenSSL::Crypto)
+endif()
 
 # The installed executable and library are kept in configuration-specific
 # directories (for example, bin/Debug and lib/Debug).  Make the executable
