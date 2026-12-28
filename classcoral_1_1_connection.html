@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Coral backend: coral::Connection Class Reference</title>
+<title>Coral C++: coral::Connection Class Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -33,8 +33,9 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Coral backend
+   <div id="projectname">Coral C++
    </div>
+   <div id="projectbrief">Native graph runtime and plugin SDK for Coral</div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
         <span class="left">
@@ -95,7 +96,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classcoral_1_1
 </div><!--header-->
 <div class="contents">
 
-<p>Directed edge between two nodes and their ports.  
+<p>Native edge between two numeric node IDs.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="coral__network_8h_source.html">coral_network.h</a>&gt;</code></p>
@@ -118,9 +119,10 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a8c256b5b71a0ca51597fc4eafa2b8fa2" id="r_a8c256b5b71a0ca51597fc4eafa2b8fa2"><td class="memItemLeft">unsigned int&#160;</td><td class="memItemRight"><a class="el" href="#a8c256b5b71a0ca51597fc4eafa2b8fa2">target_input</a> = 0</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Directed edge between two nodes and their ports. </p>
+<div class="textblock"><p>Native edge between two numeric node IDs. </p>
+<p>The source output and target input are zero-based positions in the corresponding <a class="el" href="structcoral_1_1_node_descriptor.html" title="The resolved native interface.">NodeDescriptor</a> vectors. The workflow backend maps named v1 endpoints to these positions. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00047">47</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00049">49</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="af0d2b7ebb7e07b1b1c1c2c652631abf0" name="af0d2b7ebb7e07b1b1c1c2c652631abf0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af0d2b7ebb7e07b1b1c1c2c652631abf0">&#9670;&#160;</a></span>Connection() <span class="overload">[1/2]</span></h2>
@@ -248,7 +250,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00050">50</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00052">52</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -264,7 +266,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00052">52</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00054">54</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -280,7 +282,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00051">51</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00053">53</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -296,7 +298,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00053">53</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00055">55</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -317,7 +319,7 @@ Public Attributes</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a href="namespacecoral.html">coral</a></li><li class="navelem"><a href="classcoral_1_1_connection.html">Connection</a></li>
-    <li class="footer">Generated on <span class="timestamp"></span> for Coral backend by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+    <li class="footer">Generated on <span class="timestamp"></span> for Coral C++ by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>
 </body>

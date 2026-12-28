@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Coral backend: coral_plugin.h File Reference</title>
+<title>Coral C++: coral_plugin.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -33,8 +33,9 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Coral backend
+   <div id="projectname">Coral C++
    </div>
+   <div id="projectbrief">Native graph runtime and plugin SDK for Coral</div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
         <span class="left">
@@ -94,7 +95,10 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('coral__plugin_
   <div class="headertitle"><div class="title">coral_plugin.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;coral_logger.h&quot;</code><br />
+
+<p>C entry points exported by a Coral C++ plugin.  
+<a href="#details">More...</a></p>
+<div class="textblock"><code>#include &quot;<a class="el" href="coral__logger_8h_source.html">coral_logger.h</a>&quot;</code><br />
 </div>
 <p><a href="coral__plugin_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -104,11 +108,19 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a072f24c346d7e01f39d6289f0ba10b1d" id="r_a072f24c346d7e01f39d6289f0ba10b1d"><td class="memItemLeft"><a class="el" href="#a079b168800c5d21ef086488dbc2304d0">CORAL_PLUGIN_EXPORT</a> int&#160;</td><td class="memItemRight"><a class="el" href="#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin</a> (const char *subjson, const CoralLogger *logger)</td></tr>
+<tr class="memitem:a072f24c346d7e01f39d6289f0ba10b1d" id="r_a072f24c346d7e01f39d6289f0ba10b1d"><td class="memItemLeft"><a class="el" href="#a079b168800c5d21ef086488dbc2304d0">CORAL_PLUGIN_EXPORT</a> int&#160;</td><td class="memItemRight"><a class="el" href="#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin</a> (const char *subjson, const <a class="el" href="struct_coral_logger.html">CoralLogger</a> *logger)</td></tr>
+<tr class="memdesc:a072f24c346d7e01f39d6289f0ba10b1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register the plugin's types and operations.  <br /></td></tr>
 <tr class="memitem:a6f60d62a8bddd46f001f13d4ffc5515b" id="r_a6f60d62a8bddd46f001f13d4ffc5515b"><td class="memItemLeft"><a class="el" href="#a079b168800c5d21ef086488dbc2304d0">CORAL_PLUGIN_EXPORT</a> void&#160;</td><td class="memItemRight"><a class="el" href="#a6f60d62a8bddd46f001f13d4ffc5515b">coral_unload_plugin</a> ()</td></tr>
+<tr class="memdesc:a6f60d62a8bddd46f001f13d4ffc5515b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release plugin resources after the CLI has cleared the registry.  <br /></td></tr>
 <tr class="memitem:ac4bd464b6428a903bb9aef35faa8515b" id="r_ac4bd464b6428a903bb9aef35faa8515b"><td class="memItemLeft"><a class="el" href="#a079b168800c5d21ef086488dbc2304d0">CORAL_PLUGIN_EXPORT</a> const char *&#160;</td><td class="memItemRight"><a class="el" href="#ac4bd464b6428a903bb9aef35faa8515b">coral_plugin_name</a> ()</td></tr>
+<tr class="memdesc:ac4bd464b6428a903bb9aef35faa8515b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the plugin name as a persistent, null-terminated string.  <br /></td></tr>
 </table>
-<a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>C entry points exported by a Coral C++ plugin. </p>
+<p>The CLI loads one module and calls <a class="el" href="#ac4bd464b6428a903bb9aef35faa8515b" title="Return the plugin name as a persistent, null-terminated string.">coral_plugin_name()</a>, <a class="el" href="#a072f24c346d7e01f39d6289f0ba10b1d" title="Register the plugin&#39;s types and operations.">coral_load_plugin()</a> and, after successful initialization, <a class="el" href="#a6f60d62a8bddd46f001f13d4ffc5515b" title="Release plugin resources after the CLI has cleared the registry.">coral_unload_plugin()</a>. Build the plugin against the same shared core and configuration as the host. See the <a href="https://github.com/2listic/coral/blob/main/schemas/workflow-contract-v1.md">workflow contract v1</a> for the public interface published by the workflow backend. </p>
+
+<p class="definition">Definition in file <a class="el" href="coral__plugin_8h_source.html">coral_plugin.h</a>.</p>
+</div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a079b168800c5d21ef086488dbc2304d0" name="a079b168800c5d21ef086488dbc2304d0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a079b168800c5d21ef086488dbc2304d0">&#9670;&#160;</a></span>CORAL_PLUGIN_EXPORT</h2>
 
@@ -121,7 +133,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__plugin_8h_source.html#l00022">22</a> of file <a class="el" href="coral__plugin_8h_source.html">coral_plugin.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__plugin_8h_source.html#l00017">17</a> of file <a class="el" href="coral__plugin_8h_source.html">coral_plugin.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin()</a>, and <a class="el" href="#a6f60d62a8bddd46f001f13d4ffc5515b">coral_unload_plugin()</a>.</p>
 
@@ -142,12 +154,21 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const CoralLogger *</td>          <td class="paramname"><span class="paramname"><em>logger</em></span>&#160;)</td>
+          <td class="paramtype">const <a class="el" href="struct_coral_logger.html">CoralLogger</a> *</td>          <td class="paramname"><span class="paramname"><em>logger</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin()</a>, and <a class="el" href="coral__plugin_8h_source.html#l00022">CORAL_PLUGIN_EXPORT</a>.</p>
+<p>Register the plugin's types and operations. </p>
+<p>Return zero on success. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">subjson</td><td>JSON text for the native document's plugin field. Copy any settings needed after the call. </td></tr>
+    <tr><td class="paramname">logger</td><td>Host logger for <a class="el" href="coral__log_8h.html">coral_log.h</a>. Store it in coral_active_logger and set coral_active_plugin_name to <a class="el" href="#ac4bd464b6428a903bb9aef35faa8515b" title="Return the plugin name as a persistent, null-terminated string.">coral_plugin_name()</a> for logging. The host owns the logger and links slog. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="reference">References <a class="el" href="#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin()</a>, and <a class="el" href="coral__plugin_8h_source.html#l00017">CORAL_PLUGIN_EXPORT</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="#a072f24c346d7e01f39d6289f0ba10b1d">coral_load_plugin()</a>.</p>
 
@@ -167,6 +188,8 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Return the plugin name as a persistent, null-terminated string. </p>
 
 <p class="reference">References <a class="el" href="#ac4bd464b6428a903bb9aef35faa8515b">coral_plugin_name()</a>.</p>
 
@@ -189,7 +212,9 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="coral__plugin_8h_source.html#l00022">CORAL_PLUGIN_EXPORT</a>, and <a class="el" href="#a6f60d62a8bddd46f001f13d4ffc5515b">coral_unload_plugin()</a>.</p>
+<p>Release plugin resources after the CLI has cleared the registry. </p>
+
+<p class="reference">References <a class="el" href="coral__plugin_8h_source.html#l00017">CORAL_PLUGIN_EXPORT</a>, and <a class="el" href="#a6f60d62a8bddd46f001f13d4ffc5515b">coral_unload_plugin()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="#a6f60d62a8bddd46f001f13d4ffc5515b">coral_unload_plugin()</a>.</p>
 
@@ -209,7 +234,7 @@ Functions</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a href="dir_4270bfced15e0e73154b13468c7c9ad9.html">core</a></li><li class="navelem"><a href="dir_24d671cfcbc5d5238a6bd565a49d198f.html">include</a></li><li class="navelem"><a href="coral__plugin_8h.html">coral_plugin.h</a></li>
-    <li class="footer">Generated on <span class="timestamp"></span> for Coral backend by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+    <li class="footer">Generated on <span class="timestamp"></span> for Coral C++ by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>
 </body>

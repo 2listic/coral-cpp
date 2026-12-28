@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Coral backend: coral::TypeMismatchException Class Reference</title>
+<title>Coral C++: coral::TypeMismatchException Class Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -33,8 +33,9 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Coral backend
+   <div id="projectname">Coral C++
    </div>
+   <div id="projectbrief">Native graph runtime and plugin SDK for Coral</div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
         <span class="left">
@@ -112,9 +113,9 @@ Public Member Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Exception thrown when an edge connects an output to an input of an incompatible type. </p>
-<p>An output of type <span class="tt">T</span> can feed an input expecting type <span class="tt"><a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/namespacePhysics_1_1Elasticity_1_1Kinematics.html#a30f2365c28e31c8e9f561d7d9ea43c6e">E</a></span> if <span class="tt">T</span> is <span class="tt"><a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/namespacePhysics_1_1Elasticity_1_1Kinematics.html#a30f2365c28e31c8e9f561d7d9ea43c6e">E</a></span>, or if <span class="tt"><a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/namespacePhysics_1_1Elasticity_1_1Kinematics.html#a30f2365c28e31c8e9f561d7d9ea43c6e">E</a></span> is an ancestor of <span class="tt">T</span> (see <a class="el" href="classcoral_1_1_node_object.html#a545d3989929b2a25cb4ec64be18d436e" title="Declare that T derives from B (&quot;T is-a B&quot;): a T node can then be used wherever a B is expected (by re...">NodeObject::register_base</a>). <a class="el" href="classcoral_1_1_network.html#acce035d7cbb7d673188fed9661de85a3" title="Check the types of all edges of the complete graph, before any node runs.">Network::validate()</a> checks the complete graph before any node runs and throws once, listing every bad edge; <a class="el" href="classcoral_1_1_node_object.html#ac5436d5a4bad170d3550e6f24ba0a6aa" title="Bind an input slot to a NodeObject.">NodeObject::bind_input()</a> checks the single input it binds. </p>
+<p>An output of type <span class="tt">T</span> can feed an input expecting type <span class="tt"><a class="elRef" href="https://www.dealii.org/developer/doxygen/deal.II/namespacePhysics_1_1Elasticity_1_1Kinematics.html#a30f2365c28e31c8e9f561d7d9ea43c6e">E</a></span> if <span class="tt">T</span> is <span class="tt"><a class="elRef" href="https://www.dealii.org/developer/doxygen/deal.II/namespacePhysics_1_1Elasticity_1_1Kinematics.html#a30f2365c28e31c8e9f561d7d9ea43c6e">E</a></span>, or if <span class="tt"><a class="elRef" href="https://www.dealii.org/developer/doxygen/deal.II/namespacePhysics_1_1Elasticity_1_1Kinematics.html#a30f2365c28e31c8e9f561d7d9ea43c6e">E</a></span> is an ancestor of <span class="tt">T</span> (see <a class="el" href="classcoral_1_1_node_object.html#a545d3989929b2a25cb4ec64be18d436e" title="Declare that T derives from B (&quot;T is-a B&quot;): a T node can then be used wherever a B is expected (by re...">NodeObject::register_base</a>). <a class="el" href="classcoral_1_1_network.html#acce035d7cbb7d673188fed9661de85a3" title="Check the types of all edges of the complete graph, before any node runs.">Network::validate()</a> checks the complete graph before any node runs and throws once, listing every bad edge; <a class="el" href="classcoral_1_1_node_object.html#ac5436d5a4bad170d3550e6f24ba0a6aa" title="Bind an input slot to a NodeObject.">NodeObject::bind_input()</a> checks the single input it binds. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00063">63</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00066">66</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a6399403ad3f53213919e3d9f24f23efb" name="a6399403ad3f53213919e3d9f24f23efb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6399403ad3f53213919e3d9f24f23efb">&#9670;&#160;</a></span>TypeMismatchException()</h2>
@@ -139,7 +140,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00066">66</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00069">69</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -160,7 +161,7 @@ Public Member Functions</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a href="namespacecoral.html">coral</a></li><li class="navelem"><a href="classcoral_1_1_type_mismatch_exception.html">TypeMismatchException</a></li>
-    <li class="footer">Generated on <span class="timestamp"></span> for Coral backend by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+    <li class="footer">Generated on <span class="timestamp"></span> for Coral C++ by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>
 </body>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Coral backend: coral Namespace Reference</title>
+<title>Coral C++: coral Namespace Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -33,8 +33,9 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Coral backend
+   <div id="projectname">Coral C++
    </div>
+   <div id="projectbrief">Native graph runtime and plugin SDK for Coral</div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
         <span class="left">
@@ -102,11 +103,11 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:Connection" id="r_Connection"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcoral_1_1_connection.html">Connection</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Directed edge between two nodes and their ports.  <a href="classcoral_1_1_connection.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Native edge between two numeric node IDs.  <a href="classcoral_1_1_connection.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DuplicateQualifiedIdException" id="r_DuplicateQualifiedIdException"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcoral_1_1_duplicate_qualified_id_exception.html">DuplicateQualifiedIdException</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exception thrown when duplicate qualified_id values are detected in a network.  <a href="classcoral_1_1_duplicate_qualified_id_exception.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Network" id="r_Network"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcoral_1_1_network.html">Network</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Graph of nodes and connections with Taskflow execution.  <a href="classcoral_1_1_network.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Native graph of nodes and connections with Taskflow execution.  <a href="classcoral_1_1_network.html#details">More...</a><br /></td></tr>
 <tr class="memitem:NodeDescriptor" id="r_NodeDescriptor"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structcoral_1_1_node_descriptor.html">NodeDescriptor</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The resolved native interface.  <a href="structcoral_1_1_node_descriptor.html#details">More...</a><br /></td></tr>
 <tr class="memitem:NodeObject" id="r_NodeObject"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classcoral_1_1_node_object.html">NodeObject</a></td></tr>
@@ -174,9 +175,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a9b200f2b81b3870701630bac4241c96d" id="r_a9b200f2b81b3870701630bac4241c96d"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a9b200f2b81b3870701630bac4241c96d">build_network_interface</a> (const std::shared_ptr&lt; <a class="el" href="classcoral_1_1_network.html">Network</a> &gt; &amp;net) -&gt; detail::NodeInterface</td></tr>
 <tr class="memdesc:a9b200f2b81b3870701630bac4241c96d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store all std::functions that need to be used to build a <a class="el" href="classcoral_1_1_node_object.html" title="A class that represents an object of any type.">NodeObject</a>, and the corresponding json serialization.  <br /></td></tr>
 <tr class="memitem:aee87896ce99e23ffe24acea549eddb44" id="r_aee87896ce99e23ffe24acea549eddb44"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aee87896ce99e23ffe24acea549eddb44">to_json</a> (<a class="el" href="coral_8h.html#ab701e3ac61a85b337ec5c1abaad6742d">json</a> &amp;j, const <a class="el" href="#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a> &amp;obj)</td></tr>
-<tr class="memdesc:aee87896ce99e23ffe24acea549eddb44"><td class="mdescLeft">&#160;</td><td class="mdescRight">json serialization of a Nodeobject-&gt;  <br /></td></tr>
+<tr class="memdesc:aee87896ce99e23ffe24acea549eddb44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize a node to its native JSON representation.  <br /></td></tr>
 <tr class="memitem:a7ae1c85bdb3a645886678978978cea5e" id="r_a7ae1c85bdb3a645886678978978cea5e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7ae1c85bdb3a645886678978978cea5e">from_json</a> (const <a class="el" href="coral_8h.html#ab701e3ac61a85b337ec5c1abaad6742d">json</a> &amp;j, <a class="el" href="#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a> &amp;obj)</td></tr>
-<tr class="memdesc:a7ae1c85bdb3a645886678978978cea5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">json deserialization of a Nodeobject-&gt;  <br /></td></tr>
+<tr class="memdesc:a7ae1c85bdb3a645886678978978cea5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reconstruct a node from native JSON using the current registry.  <br /></td></tr>
 <tr class="memitem:a1341a8134c74614a80c197df24374a48" id="r_a1341a8134c74614a80c197df24374a48"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1341a8134c74614a80c197df24374a48">connect</a> (<a class="el" href="#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a> &amp;node, const std::vector&lt; std::pair&lt; <a class="el" href="#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a>, unsigned int &gt; &gt; &amp;inputs={})</td></tr>
 <tr class="memdesc:a1341a8134c74614a80c197df24374a48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect the inputs of a node.  <br /></td></tr>
 <tr class="memitem:a14dc000fe631817ebc62a220399729bb" id="r_a14dc000fe631817ebc62a220399729bb"><td class="memTemplParams" colspan="2">template&lt;typename T, typename... Args&gt; </td></tr>
@@ -216,7 +217,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00051">51</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00054">54</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -253,7 +254,7 @@ Functions</h2></td></tr>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00242">242</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00245">245</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -287,11 +288,11 @@ Functions</h2></td></tr>
 <tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536a7f7bb64a833534fe2978d95c8588299b" name="a28b9a276ed3a04787d899304a5e49536a7f7bb64a833534fe2978d95c8588299b"></a>output_only&#160;</td><td class="fielddoc"><p>A type that may be stored in a <a class="el" href="classcoral_1_1_node_object.html" title="A class that represents an object of any type.">NodeObject</a>, but has no user-facing constructor. </p>
 <p>Such types are normally produced by operation outputs. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536ad440b687957b4692b38a1c308a8fe62a" name="a28b9a276ed3a04787d899304a5e49536ad440b687957b4692b38a1c308a8fe62a"></a>elementary_constructor&#160;</td><td class="fielddoc"><p>Trivially copyable and constructible types. </p>
+<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536ad440b687957b4692b38a1c308a8fe62a" name="a28b9a276ed3a04787d899304a5e49536ad440b687957b4692b38a1c308a8fe62a"></a>elementary_constructor&#160;</td><td class="fielddoc"><p>Literal with a configurable value and a typed output. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536ae1043af5ff52c17ad3b1b4a142e3f88c" name="a28b9a276ed3a04787d899304a5e49536ae1043af5ff52c17ad3b1b4a142e3f88c"></a>empty_constructor&#160;</td><td class="fielddoc"><p>Non trivially copyable, but trivially constructible types. </p>
+<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536ae1043af5ff52c17ad3b1b4a142e3f88c" name="a28b9a276ed3a04787d899304a5e49536ae1043af5ff52c17ad3b1b4a142e3f88c"></a>empty_constructor&#160;</td><td class="fielddoc"><p>Registered constructor without parameters. </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536a6ca268371eeb5d93eefeb68f96157666" name="a28b9a276ed3a04787d899304a5e49536a6ca268371eeb5d93eefeb68f96157666"></a>constructor&#160;</td><td class="fielddoc"><p>Non trivially copyable, and non trivially constructible types. </p>
+<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536a6ca268371eeb5d93eefeb68f96157666" name="a28b9a276ed3a04787d899304a5e49536a6ca268371eeb5d93eefeb68f96157666"></a>constructor&#160;</td><td class="fielddoc"><p>Registered constructor with one or more parameters. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536a9ed816daef7f1d9f79d99ab840f23495" name="a28b9a276ed3a04787d899304a5e49536a9ed816daef7f1d9f79d99ab840f23495"></a>void_method&#160;</td><td class="fielddoc"><p>void member function </p>
 </td></tr>
@@ -305,11 +306,11 @@ Functions</h2></td></tr>
 </td></tr>
 <tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536ac1c425268e68385d1ab5074c17a94f14" name="a28b9a276ed3a04787d899304a5e49536ac1c425268e68385d1ab5074c17a94f14"></a>function&#160;</td><td class="fielddoc"><p>non void function </p>
 </td></tr>
-<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536a91e02cd2b8621d0c05197f645668c5c4" name="a28b9a276ed3a04787d899304a5e49536a91e02cd2b8621d0c05197f645668c5c4"></a>network&#160;</td><td class="fielddoc"><p><a class="el" href="classcoral_1_1_network.html" title="Graph of nodes and connections with Taskflow execution.">Network</a> node. </p>
+<tr><td class="fieldname"><a id="a28b9a276ed3a04787d899304a5e49536a91e02cd2b8621d0c05197f645668c5c4" name="a28b9a276ed3a04787d899304a5e49536a91e02cd2b8621d0c05197f645668c5c4"></a>network&#160;</td><td class="fielddoc"><p><a class="el" href="classcoral_1_1_network.html" title="Native graph of nodes and connections with Taskflow execution.">Network</a> node. </p>
 </td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00270">270</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00273">273</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -362,11 +363,11 @@ Functions</h2></td></tr>
 
 <p>Remove template arguments from a registered method's owner name. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00495">495</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00498">498</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00495">canonical_method_class_name()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00498">canonical_method_class_name()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00495">canonical_method_class_name()</a>, and <a class="el" href="coral_8h_source.html#l00505">set_method_identity()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00498">canonical_method_class_name()</a>, and <a class="el" href="coral_8h_source.html#l00508">set_method_identity()</a>.</p>
 
 </div>
 </div>
@@ -390,7 +391,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Connect the inputs of a node. </p>
-<p>This function sets the inputs of <code class="param">node</code> to the output connectors of nodes in <code class="param">inputs</code>, in particular, it sets the input of the node to <code class="param">inputs</code>[i].first-&gt;outputs[inputs[i].second].</p>
+<p>Bind each input of <code class="param">node</code> in descriptor order. Each pair identifies an upstream node and the ordinal passed to its get_output() method.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">node</td><td>The node to connect </td></tr>
@@ -434,11 +435,11 @@ template&lt;typename T&gt; </div>
 
 <p>Distinguish input arguments of a function from being input or input/output arguments. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00528">528</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00531">531</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00528">connection_type()</a>, <a class="el" href="coral_8h_source.html#l00253">input</a>, and <a class="el" href="coral_8h_source.html#l00263">pass_through</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00531">connection_type()</a>, <a class="el" href="coral_8h_source.html#l00256">input</a>, and <a class="el" href="coral_8h_source.html#l00266">pass_through</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00528">connection_type()</a>, and <a class="el" href="coral_8h_source.html#l01228">coral::NodeObject::register_signature()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00531">connection_type()</a>, and <a class="el" href="coral_8h_source.html#l01231">coral::NodeObject::register_signature()</a>.</p>
 
 </div>
 </div>
@@ -507,7 +508,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>json deserialization of a Nodeobject-&gt; </p>
+<p>Reconstruct a node from native JSON using the current registry. </p>
 
 <p class="reference">References <a class="el" href="#a7ae1c85bdb3a645886678978978cea5e">from_json()</a>.</p>
 
@@ -542,9 +543,9 @@ template&lt;typename T&gt; </div>
 
 <p>Construct a pointer to a <a class="el" href="classcoral_1_1_node_object.html" title="A class that represents an object of any type.">NodeObject</a> from a type T. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00225">225</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00228">228</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00213">make_node()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00216">make_node()</a>.</p>
 
 </div>
 </div>
@@ -575,11 +576,11 @@ template&lt;typename... Args&gt; </div>
 
 <p>Construct a pointer to a <a class="el" href="classcoral_1_1_node_object.html" title="A class that represents an object of any type.">NodeObject</a> from the arguments of the constructor. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00213">213</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00216">216</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00213">make_node()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00216">make_node()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00225">make_node()</a>, <a class="el" href="coral_8h_source.html#l00213">make_node()</a>, and <a class="el" href="coral_8h_source.html#l00234">make_string()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00228">make_node()</a>, <a class="el" href="coral_8h_source.html#l00216">make_node()</a>, and <a class="el" href="coral_8h_source.html#l00237">make_string()</a>.</p>
 
 </div>
 </div>
@@ -608,11 +609,11 @@ template&lt;typename... Args&gt; </div>
 
 <p>Create a string literal, even when its text is a registered node ID. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00234">234</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00237">237</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00213">make_node()</a>, and <a class="el" href="coral_8h_source.html#l00234">make_string()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00216">make_node()</a>, and <a class="el" href="coral_8h_source.html#l00237">make_string()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00234">make_string()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l00237">make_string()</a>.</p>
 
 </div>
 </div>
@@ -674,9 +675,9 @@ template&lt;typename T, typename... Args&gt; </div>
 
 <p>Construct a type with its existing canonical ID. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01728">1728</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01730">1730</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01720">register_constructor()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01722">register_constructor()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00057">register_non_dimensional_types()</a>.</p>
 
@@ -710,9 +711,9 @@ template&lt;typename T, typename... Args&gt; </div>
 <p>Register the constructor for T. </p>
 <p>Its ID is also the type of the object. Set a stable ID before referring to T in any other declaration. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01720">1720</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01722">1722</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01728">register_constructor()</a>, and <a class="el" href="register__types_8h_source.html#l00089">register_dimensional_types()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01730">register_constructor()</a>, and <a class="el" href="register__types_8h_source.html#l00089">register_dimensional_types()</a>.</p>
 
 </div>
 </div>
@@ -743,7 +744,7 @@ template&lt;int dim, int spacedim&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="register__types_8h_source.html#l00089">89</a> of file <a class="el" href="register__types_8h_source.html">register_types.h</a>.</p>
 
-<p class="reference">References <a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/namespaceUtilities.html#a21aa22d290ce783e37587b6c879b926c">Utilities::dim_string()</a>, <a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/namespaceGridGenerator.html#a1e6c4dcc63863449f08a78a22ec73747">GridGenerator::generate_from_name_and_arguments()</a>, <a class="el" href="coral_8h_source.html#l00253">input</a>, <a class="el" href="coral_8h_source.html#l01507">coral::Registration::input()</a>, <a class="el" href="coral_8h_source.html#l01496">coral::Registration::receiver()</a>, <a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/classTriangulation.html#a6ad0b3fb24aae17f4668427a433dea19">Triangulation&lt; int dim, int spacedim &gt;::refine_global()</a>, <a class="el" href="coral_8h_source.html#l01358">coral::NodeObject::register_base()</a>, <a class="el" href="coral_8h_source.html#l01720">register_constructor()</a>, <a class="el" href="register__types_8h_source.html#l00089">register_dimensional_types()</a>, <a class="el" href="coral_8h_source.html#l01736">register_function()</a>, <a class="el" href="coral_8h_source.html#l01744">register_method()</a>, and <a class="elRef" href="http://www.dealii.org/developer/doxygen/deal.II/classGridOut.html#a6b72484c35abc1f84abb8bf1bc1048dc">GridOut::write_vtk()</a>.</p>
+<p class="reference">References <a class="elRef" href="https://www.dealii.org/developer/doxygen/deal.II/namespaceUtilities.html#a21aa22d290ce783e37587b6c879b926c">Utilities::dim_string()</a>, <a class="elRef" href="https://www.dealii.org/developer/doxygen/deal.II/namespaceGridGenerator.html#a1e6c4dcc63863449f08a78a22ec73747">GridGenerator::generate_from_name_and_arguments()</a>, <a class="el" href="coral_8h_source.html#l00256">input</a>, <a class="el" href="coral_8h_source.html#l01509">coral::Registration::input()</a>, <a class="el" href="coral_8h_source.html#l01498">coral::Registration::receiver()</a>, <a class="elRef" href="https://www.dealii.org/developer/doxygen/deal.II/classTriangulation.html#a6ad0b3fb24aae17f4668427a433dea19">Triangulation&lt; int dim, int spacedim &gt;::refine_global()</a>, <a class="el" href="coral_8h_source.html#l01360">coral::NodeObject::register_base()</a>, <a class="el" href="coral_8h_source.html#l01722">register_constructor()</a>, <a class="el" href="register__types_8h_source.html#l00089">register_dimensional_types()</a>, <a class="el" href="coral_8h_source.html#l01738">register_function()</a>, <a class="el" href="coral_8h_source.html#l01746">register_method()</a>, and <a class="elRef" href="https://www.dealii.org/developer/doxygen/deal.II/classGridOut.html#a6b72484c35abc1f84abb8bf1bc1048dc">GridOut::write_vtk()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00196">register_all_types()</a>, and <a class="el" href="register__types_8h_source.html#l00089">register_dimensional_types()</a>.</p>
 
@@ -780,7 +781,7 @@ template&lt;typename Callable&gt; </div>
 
 <p>Deduce a free function, non-generic lambda or std::function signature. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01736">1736</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01738">1738</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00089">register_dimensional_types()</a>.</p>
 
@@ -818,7 +819,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 <p>Invoke a mutating member and forward its receiver. </p>
 <p>A const member takes a read-only receiver. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01744">1744</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01746">1746</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00089">register_dimensional_types()</a>.</p>
 
@@ -849,7 +850,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="register__types_8h_source.html#l00057">57</a> of file <a class="el" href="register__types_8h_source.html">register_types.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l01507">coral::Registration::input()</a>, <a class="el" href="coral_8h_source.html#l01358">coral::NodeObject::register_base()</a>, <a class="el" href="coral_8h_source.html#l01728">register_constructor()</a>, <a class="el" href="coral_8h_source.html#l00693">coral::NodeObject::register_elementary_type()</a>, <a class="el" href="classcoral_1_1_network.html#ab8754fa01c639350e4e2fb3442c767d9">coral::Network::register_node()</a>, and <a class="el" href="register__types_8h_source.html#l00057">register_non_dimensional_types()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l01509">coral::Registration::input()</a>, <a class="el" href="coral_8h_source.html#l01360">coral::NodeObject::register_base()</a>, <a class="el" href="coral_8h_source.html#l01730">register_constructor()</a>, <a class="el" href="coral_8h_source.html#l00695">coral::NodeObject::register_elementary_type()</a>, <a class="el" href="classcoral_1_1_network.html#ab8754fa01c639350e4e2fb3442c767d9">coral::Network::register_node()</a>, and <a class="el" href="register__types_8h_source.html#l00057">register_non_dimensional_types()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="register__types_8h_source.html#l00196">register_all_types()</a>, and <a class="el" href="register__types_8h_source.html#l00057">register_non_dimensional_types()</a>.</p>
 
@@ -887,7 +888,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 <p>Mutate an object through a registered shared handle. </p>
 <p>Inspect an object through a registered shared handle. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01760">1760</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l01762">1762</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -920,11 +921,11 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 
 <p>Add the canonical owner and member identity to a registered method. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00505">505</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00508">508</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00495">canonical_method_class_name()</a>, and <a class="el" href="coral_8h_source.html#l00505">set_method_identity()</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00498">canonical_method_class_name()</a>, and <a class="el" href="coral_8h_source.html#l00508">set_method_identity()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01047">coral::NodeObject::set_executor()</a>, and <a class="el" href="coral_8h_source.html#l00505">set_method_identity()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01050">coral::NodeObject::set_executor()</a>, and <a class="el" href="coral_8h_source.html#l00508">set_method_identity()</a>.</p>
 
 </div>
 </div>
@@ -955,11 +956,11 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00476">476</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00479">479</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
-<p class="reference">References <a class="el" href="coral_8h_source.html#l00470">coral::RegistryMetadata::class_name</a>, <a class="el" href="coral_8h_source.html#l00468">coral::RegistryMetadata::description</a>, <a class="el" href="coral_8h_source.html#l00466">coral::RegistryMetadata::display_name</a>, <a class="el" href="coral_8h_source.html#l00472">coral::RegistryMetadata::method_name</a>, <a class="el" href="coral_8h_source.html#l00465">coral::RegistryMetadata::operation</a>, <a class="el" href="coral_8h_source.html#l00476">set_registry_metadata()</a>, and <a class="el" href="coral_8h_source.html#l00467">coral::RegistryMetadata::variant_name</a>.</p>
+<p class="reference">References <a class="el" href="coral_8h_source.html#l00473">coral::RegistryMetadata::class_name</a>, <a class="el" href="coral_8h_source.html#l00471">coral::RegistryMetadata::description</a>, <a class="el" href="coral_8h_source.html#l00469">coral::RegistryMetadata::display_name</a>, <a class="el" href="coral_8h_source.html#l00475">coral::RegistryMetadata::method_name</a>, <a class="el" href="coral_8h_source.html#l00468">coral::RegistryMetadata::operation</a>, <a class="el" href="coral_8h_source.html#l00479">set_registry_metadata()</a>, and <a class="el" href="coral_8h_source.html#l00470">coral::RegistryMetadata::variant_name</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01485">coral::Registration::metadata()</a>, and <a class="el" href="coral_8h_source.html#l00476">set_registry_metadata()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="coral_8h_source.html#l01487">coral::Registration::metadata()</a>, and <a class="el" href="coral_8h_source.html#l00479">set_registry_metadata()</a>.</p>
 
 </div>
 </div>
@@ -1028,7 +1029,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>json serialization of a Nodeobject-&gt; </p>
+<p>Serialize a node to its native JSON representation. </p>
 
 <p class="reference">References <a class="el" href="#aee87896ce99e23ffe24acea549eddb44">to_json()</a>.</p>
 
@@ -1050,7 +1051,7 @@ template&lt;typename T, typename R, typename... Args&gt; </div>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a href="namespacecoral.html">coral</a></li>
-    <li class="footer">Generated on <span class="timestamp"></span> for Coral backend by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+    <li class="footer">Generated on <span class="timestamp"></span> for Coral C++ by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>
 </body>

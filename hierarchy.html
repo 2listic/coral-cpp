@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Coral backend: Class Hierarchy</title>
+<title>Coral C++: Class Hierarchy</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -33,8 +33,9 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Coral backend
+   <div id="projectname">Coral C++
    </div>
+   <div id="projectbrief">Native graph runtime and plugin SDK for Coral</div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
         <span class="left">
@@ -96,17 +97,18 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hierarchy.html
 <div class="contents">
 <div class="textblock">This inheritance list is sorted roughly, but not completely, alphabetically:</div><div class="directory">
 <table class="directory">
-<tr id="row_0_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_connection.html" target="_self">coral::Connection</a></td><td class="desc">Directed edge between two nodes and their ports </td></tr>
-<tr id="row_1_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><b>std::enable_shared_from_this</b></td><td class="desc"></td></tr>
-<tr id="row_1_0_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_node_object.html" target="_self">coral::NodeObject</a></td><td class="desc">A class that represents an object of any type </td></tr>
-<tr id="row_2_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_network.html" target="_self">coral::Network</a></td><td class="desc">Graph of nodes and connections with Taskflow execution </td></tr>
-<tr id="row_3_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="structcoral_1_1_node_descriptor.html" target="_self">coral::NodeDescriptor</a></td><td class="desc">The resolved native interface </td></tr>
-<tr id="row_4_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="structcoral_1_1_port_descriptor.html" target="_self">coral::PortDescriptor</a></td><td class="desc">A port of a native operation, in the order used by its input or output edges </td></tr>
-<tr id="row_5_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_registration.html" target="_self">coral::Registration</a></td><td class="desc">Name ports and describe an operation during single-threaded registration </td></tr>
-<tr id="row_6_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="structcoral_1_1_registry_metadata.html" target="_self">coral::RegistryMetadata</a></td><td class="desc">Optional registry metadata for a function or method operation </td></tr>
-<tr id="row_7_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><b>std::runtime_error</b></td><td class="desc"></td></tr>
-<tr id="row_7_0_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_duplicate_qualified_id_exception.html" target="_self">coral::DuplicateQualifiedIdException</a></td><td class="desc">Exception thrown when duplicate qualified_id values are detected in a network </td></tr>
-<tr id="row_7_1_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_type_mismatch_exception.html" target="_self">coral::TypeMismatchException</a></td><td class="desc">Exception thrown when an edge connects an output to an input of an incompatible type </td></tr>
+<tr id="row_0_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_connection.html" target="_self">coral::Connection</a></td><td class="desc">Native edge between two numeric node IDs </td></tr>
+<tr id="row_1_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="struct_coral_logger.html" target="_self">CoralLogger</a></td><td class="desc"></td></tr>
+<tr id="row_2_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><b>std::enable_shared_from_this</b></td><td class="desc"></td></tr>
+<tr id="row_2_0_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_node_object.html" target="_self">coral::NodeObject</a></td><td class="desc">A class that represents an object of any type </td></tr>
+<tr id="row_3_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_network.html" target="_self">coral::Network</a></td><td class="desc">Native graph of nodes and connections with Taskflow execution </td></tr>
+<tr id="row_4_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="structcoral_1_1_node_descriptor.html" target="_self">coral::NodeDescriptor</a></td><td class="desc">The resolved native interface </td></tr>
+<tr id="row_5_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="structcoral_1_1_port_descriptor.html" target="_self">coral::PortDescriptor</a></td><td class="desc">A port of a native operation, in the order used by its input or output edges </td></tr>
+<tr id="row_6_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_registration.html" target="_self">coral::Registration</a></td><td class="desc">Name ports and describe an operation during single-threaded registration </td></tr>
+<tr id="row_7_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="structcoral_1_1_registry_metadata.html" target="_self">coral::RegistryMetadata</a></td><td class="desc">Optional registry metadata for a function or method operation </td></tr>
+<tr id="row_8_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><b>std::runtime_error</b></td><td class="desc"></td></tr>
+<tr id="row_8_0_" class="even"><td class="entry"><span class="spacer">&#160;</span><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_duplicate_qualified_id_exception.html" target="_self">coral::DuplicateQualifiedIdException</a></td><td class="desc">Exception thrown when duplicate qualified_id values are detected in a network </td></tr>
+<tr id="row_8_1_" class="odd"><td class="entry"><span class="spacer">&#160;</span><span class="spacer">&#160;</span><span class="icona"><span class="icon">C</span></span><a class="el" href="classcoral_1_1_type_mismatch_exception.html" target="_self">coral::TypeMismatchException</a></td><td class="desc">Exception thrown when an edge connects an output to an input of an incompatible type </td></tr>
 </table>
 </div><!-- directory -->
 </div><!-- contents -->
@@ -115,7 +117,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('hierarchy.html
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="footer">Generated on <span class="timestamp"></span> for Coral backend by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+    <li class="footer">Generated on <span class="timestamp"></span> for Coral C++ by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>
 </body>

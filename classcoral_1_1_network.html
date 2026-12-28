@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Coral backend: coral::Network Class Reference</title>
+<title>Coral C++: coral::Network Class Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -33,8 +33,9 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Coral backend
+   <div id="projectname">Coral C++
    </div>
+   <div id="projectbrief">Native graph runtime and plugin SDK for Coral</div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
         <span class="left">
@@ -95,7 +96,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classcoral_1_1
 </div><!--header-->
 <div class="contents">
 
-<p>Graph of nodes and connections with Taskflow execution.  
+<p>Native graph of nodes and connections with Taskflow execution.  
  <a href="#details">More...</a></p>
 
 <p><code>#include &lt;<a class="el" href="coral__network_8h_source.html">coral_network.h</a>&gt;</code></p>
@@ -127,7 +128,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:abac2571079b55107c5fd68a6751601e7" id="r_abac2571079b55107c5fd68a6751601e7"><td class="memItemLeft">unsigned int&#160;</td><td class="memItemRight"><a class="el" href="#abac2571079b55107c5fd68a6751601e7">n_nodes</a> () const</td></tr>
 <tr class="memitem:ab5eda03ed7d23f079a73573c9e7d9a95" id="r_ab5eda03ed7d23f079a73573c9e7d9a95"><td class="memItemLeft">nlohmann::json&#160;</td><td class="memItemRight"><a class="el" href="#ab5eda03ed7d23f079a73573c9e7d9a95">get_registry</a> () const</td></tr>
 <tr class="memitem:a872684604be7487b9d34d7d744e7bcbd" id="r_a872684604be7487b9d34d7d744e7bcbd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a872684604be7487b9d34d7d744e7bcbd">from_json</a> (const nlohmann::json &amp;json_data)</td></tr>
+<tr class="memdesc:a872684604be7487b9d34d7d744e7bcbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a native workflow with numeric endpoints and call <a class="el" href="#acce035d7cbb7d673188fed9661de85a3" title="Check the types of all edges of the complete graph, before any node runs.">validate()</a>.  <br /></td></tr>
 <tr class="memitem:a5f5a5bbd6d32795fc18d07edc5c2c856" id="r_a5f5a5bbd6d32795fc18d07edc5c2c856"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a5f5a5bbd6d32795fc18d07edc5c2c856">to_json</a> () const -&gt; nlohmann::json</td></tr>
+<tr class="memdesc:a5f5a5bbd6d32795fc18d07edc5c2c856"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize the native graph.  <br /></td></tr>
 <tr class="memitem:a33b9189deb9a72b515c4f39d1f8cfbf8" id="r_a33b9189deb9a72b515c4f39d1f8cfbf8"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a33b9189deb9a72b515c4f39d1f8cfbf8">run</a> ()</td></tr>
 <tr class="memdesc:a33b9189deb9a72b515c4f39d1f8cfbf8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate the graph and require a ready value on every open input before scheduling any task.  <br /></td></tr>
 <tr class="memitem:acce035d7cbb7d673188fed9661de85a3" id="r_acce035d7cbb7d673188fed9661de85a3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acce035d7cbb7d673188fed9661de85a3">validate</a> () const</td></tr>
@@ -190,9 +193,10 @@ Static Private Attributes</h2></td></tr>
 <tr class="memitem:a80496644648622054774fc743fb58198" id="r_a80496644648622054774fc743fb58198"><td class="memItemLeft">static std::filesystem::path&#160;</td><td class="memItemRight"><a class="el" href="#a80496644648622054774fc743fb58198">touch_file_base_path</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Graph of nodes and connections with Taskflow execution. </p>
+<div class="textblock"><p>Native graph of nodes and connections with Taskflow execution. </p>
+<p>Open ports form the interface when composing nested networks. </p>
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00072">72</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00075">75</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="adf751de45df5595dc008afeffc740a1e" name="adf751de45df5595dc008afeffc740a1e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adf751de45df5595dc008afeffc740a1e">&#9670;&#160;</a></span>Endpoint</h2>
@@ -214,7 +218,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00078">78</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00081">81</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -230,7 +234,7 @@ Static Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00075">75</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00078">78</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -254,7 +258,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00079">79</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00082">82</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -658,6 +662,8 @@ Static Private Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Load a native workflow with numeric endpoints and call <a class="el" href="#acce035d7cbb7d673188fed9661de85a3" title="Check the types of all edges of the complete graph, before any node runs.">validate()</a>. </p>
 
 <p class="reference">References <a class="el" href="#a872684604be7487b9d34d7d744e7bcbd">from_json()</a>.</p>
 
@@ -1349,7 +1355,7 @@ Static Private Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="coral__network_8h_source.html#l00086">name</a>, and <a class="el" href="#ad1f478af7fee33cf09bcd269091324bf">set_node_name()</a>.</p>
+<p class="reference">References <a class="el" href="coral__network_8h_source.html#l00089">name</a>, and <a class="el" href="#ad1f478af7fee33cf09bcd269091324bf">set_node_name()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="#ad1f478af7fee33cf09bcd269091324bf">set_node_name()</a>.</p>
 
@@ -1457,6 +1463,9 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
+<p>Serialize the native graph. </p>
+<p>Coral's workflow service handles scoped registry signatures and named connections in saved v1 documents. </p>
+
 <p class="reference">References <a class="el" href="#a5f5a5bbd6d32795fc18d07edc5c2c856">to_json()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="#a5f5a5bbd6d32795fc18d07edc5c2c856">to_json()</a>.</p>
@@ -1479,7 +1488,7 @@ Static Private Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Check the types of all edges of the complete graph, before any node runs. </p>
-<p>Called by <a class="el" href="#a872684604be7487b9d34d7d744e7bcbd">from_json()</a>, after all edges are recorded, and by <a class="el" href="#a33b9189deb9a72b515c4f39d1f8cfbf8" title="Validate the graph and require a ready value on every open input before scheduling any task.">run()</a>; it may also be called directly.</p>
+<p>Called by <a class="el" href="#a872684604be7487b9d34d7d744e7bcbd" title="Load a native workflow with numeric endpoints and call validate().">from_json()</a>, after all edges are recorded, and by <a class="el" href="#a33b9189deb9a72b515c4f39d1f8cfbf8" title="Validate the graph and require a ready value on every open input before scheduling any task.">run()</a>; it may also be called directly.</p>
 <p>A pass-through output carries the object of the edge feeding its input, whatever the order in which the edges were added.</p>
 <p>Open inputs are allowed for composition. Multiple edges feeding one input, including a repeated edge, throw std::runtime_error. Throws std::runtime_error if the graph has a cycle, naming the nodes on or downstream of it; no type is checked then. Otherwise throws <a class="el" href="classcoral_1_1_type_mismatch_exception.html" title="Exception thrown when an edge connects an output to an input of an incompatible type.">TypeMismatchException</a> if any edge is incompatible. Each diagnostic identifies the edge, endpoints, expected type and actual type. </p>
 
@@ -1510,7 +1519,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00089">89</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00092">92</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1534,7 +1543,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00084">84</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00087">87</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1558,7 +1567,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00087">87</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00090">90</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1582,7 +1591,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00086">86</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00089">89</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="#ad1f478af7fee33cf09bcd269091324bf">set_node_name()</a>.</p>
 
@@ -1608,7 +1617,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00083">83</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00086">86</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1632,7 +1641,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00081">81</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00084">84</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1656,7 +1665,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00082">82</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00085">85</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1680,7 +1689,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00085">85</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00088">88</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1704,7 +1713,7 @@ Static Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00088">88</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral__network_8h_source.html#l00091">91</a> of file <a class="el" href="coral__network_8h_source.html">coral_network.h</a>.</p>
 
 </div>
 </div>
@@ -1725,7 +1734,7 @@ Static Private Attributes</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a href="namespacecoral.html">coral</a></li><li class="navelem"><a href="classcoral_1_1_network.html">Network</a></li>
-    <li class="footer">Generated on <span class="timestamp"></span> for Coral backend by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+    <li class="footer">Generated on <span class="timestamp"></span> for Coral C++ by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>
 </body>

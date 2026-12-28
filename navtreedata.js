@@ -24,22 +24,56 @@
 */
 var NAVTREE =
 [
-  [ "Coral backend", "index.html", [
-    [ "coral-cpp — Computational Object-oriented Representation And Library", "index.html", "index" ],
-    [ "Plugin ports and Coral v1", "md_doc_2ports.html", [
-      [ "Register the scientific operation once", "md_doc_2ports.html#autotoc_md1", [
-        [ "What the declaration checks", "md_doc_2ports.html#autotoc_md2", null ],
-        [ "Construct an object and call a method", "md_doc_2ports.html#autotoc_md3", null ],
-        [ "Protect shared state during execution", "md_doc_2ports.html#autotoc_md4", null ],
-        [ "Generate declarations from source", "md_doc_2ports.html#autotoc_md5", null ],
-        [ "Forward a mesh without copying it", "md_doc_2ports.html#autotoc_md6", null ]
+  [ "Coral C++", "index.html", [
+    [ "Build system (CMake)", "index.html#autotoc_md29", null ],
+    [ "Native CLI", "index.html#autotoc_md30", null ],
+    [ "Run through Coral Platform", "index.html#autotoc_md31", [
+      [ "JSON serialization", "index.html#autotoc_md32", null ]
+    ] ],
+    [ "Backend plugins and registries", "index.html#autotoc_md33", [
+      [ "Type registration system", "index.html#autotoc_md34", null ],
+      [ "Build the deal.II plugin", "index.html#autotoc_md35", null ]
+    ] ],
+    [ "Core architecture", "index.html#autotoc_md36", [
+      [ "Example usage", "index.html#autotoc_md37", null ],
+      [ "Execution model", "index.html#autotoc_md38", null ],
+      [ "API reference (user-facing)", "index.html#autotoc_md39", null ]
+    ] ],
+    [ "Tests", "index.html#autotoc_md40", null ],
+    [ "Container image", "index.html#autotoc_md41", null ],
+    [ "Author", "index.html#autotoc_md42", null ],
+    [ "Inspect the deal.II plugin test output", "md_backends_2dealii_2tests_2_t_e_s_t___o_u_t_p_u_t___u_s_a_g_e.html", [
+      [ "Keep or remove files", "md_backends_2dealii_2tests_2_t_e_s_t___o_u_t_p_u_t___u_s_a_g_e.html#autotoc_md1", null ]
+    ] ],
+    [ "Contributing to Coral C++", "md__c_o_n_t_r_i_b_u_t_i_n_g.html", [
+      [ "Decide where a change belongs", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md3", null ],
+      [ "Review a plugin change", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md4", null ],
+      [ "Development Workflow", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md5", [
+        [ "Working on Issues", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md6", null ]
       ] ],
-      [ "What the arguments mean", "md_doc_2ports.html#autotoc_md7", null ],
-      [ "From native registration to an edge", "md_doc_2ports.html#autotoc_md8", null ],
-      [ "Composing native networks", "md_doc_2ports.html#autotoc_md9", null ],
-      [ "Check a graph before running it", "md_doc_2ports.html#autotoc_md10", null ],
-      [ "Updating a pre-release plugin", "md_doc_2ports.html#autotoc_md11", null ],
-      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md12", null ]
+      [ "Code Style and Documentation Guidelines", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md8", [
+        [ "No Emojis", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md9", null ]
+      ] ],
+      [ "Planning Document Structure", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md11", null ],
+      [ "Questions?", "md__c_o_n_t_r_i_b_u_t_i_n_g.html#autotoc_md12", null ]
+    ] ],
+    [ "Coral C++ plugins and the workflow contract v1", "md_doc_2ports.html", [
+      [ "Follow one connection from the editor to C++", "md_doc_2ports.html#autotoc_md14", [
+        [ "Choose compatible types", "md_doc_2ports.html#autotoc_md15", null ]
+      ] ],
+      [ "Register the scientific operation once", "md_doc_2ports.html#autotoc_md16", [
+        [ "What the declaration checks", "md_doc_2ports.html#autotoc_md17", null ],
+        [ "Construct an object and call a method", "md_doc_2ports.html#autotoc_md18", null ],
+        [ "Protect shared state during execution", "md_doc_2ports.html#autotoc_md19", null ],
+        [ "Generate declarations from source", "md_doc_2ports.html#autotoc_md20", null ],
+        [ "Forward a mesh without copying it", "md_doc_2ports.html#autotoc_md21", null ]
+      ] ],
+      [ "What the arguments mean", "md_doc_2ports.html#autotoc_md22", null ],
+      [ "From native registration to an edge", "md_doc_2ports.html#autotoc_md23", null ],
+      [ "Composing native networks", "md_doc_2ports.html#autotoc_md24", null ],
+      [ "Discover and run the plugin through MCP", "md_doc_2ports.html#autotoc_md25", null ],
+      [ "Updating a pre-release plugin", "md_doc_2ports.html#autotoc_md26", null ],
+      [ "Test the installed SDK", "md_doc_2ports.html#autotoc_md27", null ]
     ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
@@ -67,6 +101,7 @@ var NAVTREE =
       [ "File Members", "globals.html", [
         [ "All", "globals.html", null ],
         [ "Functions", "globals_func.html", null ],
+        [ "Variables", "globals_vars.html", null ],
         [ "Typedefs", "globals_type.html", null ],
         [ "Macros", "globals_defs.html", null ]
       ] ]
@@ -78,17 +113,17 @@ var NAVTREEINDEX =
 [
 "annotated.html",
 "classcoral_1_1_node_object.html#aa63d8ced53d017b1f051dccd10ab664a",
-"group__Exceptions.html#gabe4e3f9de5916871b1aa8b4dc36b43c7",
-"namespaceColorEnriched_1_1internal.html#aa51d54b69f36a4f0ce50f32d747fc62b",
-"namespaceFETools.html#a88b0fbfad93e11649be719c2aed1ee4d",
-"namespaceGridTools.html#abd7bf8282bea105b308606f89107405a",
-"namespaceMemoryConsumption.html#a3169b806266ca169ac2bcb57dcd13695",
-"namespacePlasticityLab.html#acb0e233b953053dd56a2d215303023ba",
-"namespaceUtilities.html#a1e7b53ed9c24a8dbec9f2305e908c5ff",
-"namespaceVectorTools.html#a3bf66912f4871c9e1fcf32b87553f3dc",
-"namespaceinternal.html#a43d17ad28db4a56fb7b8be1a1b348669",
-"namespaceinternal_1_1QGaussRadau.html#a6cdf1725972f949732eb55c98037ac22",
-"structcoral_1_1_registry_metadata.html#a1e59504ed77ed0d0b095cc987e935732"
+"group__Exceptions.html#ga9df476bf38edb269511bfe03b5544d8b",
+"namespaceColorEnriched.html#ad5ccc0d6986005753e8c1d71f94b6a63",
+"namespaceFETools.html#a81d6b539c0e73b3de7f6797b3e8e429a",
+"namespaceGridTools.html#ab00d332eb858d3b12e8206a8c69d829d",
+"namespaceMemoryConsumption.html",
+"namespacePlasticityLab.html#ac0dfd84c3501b0f0dd76d4ffb9cbbb17",
+"namespaceUtilities.html#a0b0db556aff652f6765e5f7a373d8408",
+"namespaceVectorTools.html#a281b15d5f86e71fc14d4a1a73a8a29d0",
+"namespaceinternal.html#a42cc0ff9eb1744ad8d54293d803be44c",
+"namespaceinternal_1_1QGaussLobattoChebyshev.html#a837bc4f5764b0faeb777925c230a2920",
+"structcoral_1_1_port_descriptor.html#abf45498609b7301bf2c1acaeb8569210"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

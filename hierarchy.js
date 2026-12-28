@@ -1,6 +1,7 @@
 var hierarchy =
 [
     [ "coral::Connection", "classcoral_1_1_connection.html", null ],
+    [ "CoralLogger", "struct_coral_logger.html", null ],
     [ "std::enable_shared_from_this", null, [
       [ "coral::NodeObject", "classcoral_1_1_node_object.html", null ]
     ] ],

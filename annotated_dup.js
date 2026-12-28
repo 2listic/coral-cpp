@@ -10,5 +10,6 @@ var annotated_dup =
       [ "Registration", "classcoral_1_1_registration.html", "classcoral_1_1_registration" ],
       [ "RegistryMetadata", "structcoral_1_1_registry_metadata.html", "structcoral_1_1_registry_metadata" ],
       [ "TypeMismatchException", "classcoral_1_1_type_mismatch_exception.html", "classcoral_1_1_type_mismatch_exception" ]
-    ] ]
+    ] ],
+    [ "CoralLogger", "struct_coral_logger.html", "struct_coral_logger" ]
 ];

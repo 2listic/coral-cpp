@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Coral backend: coral.h File Reference</title>
+<title>Coral C++: coral.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="dynsections.js"></script>
 <script type="text/javascript" src="codefolding.js"></script>
@@ -33,8 +33,9 @@ MathJax.Hub.Config({
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">Coral backend
+   <div id="projectname">Coral C++
    </div>
+   <div id="projectbrief">Native graph runtime and plugin SDK for Coral</div>
   </td>
     <td>        <div id="MSearchBox" class="MSearchBoxInactive">
         <span class="left">
@@ -94,6 +95,9 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('coral_8h.html'
   <div class="headertitle"><div class="title">coral.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>Coral C++ node, port and registration APIs.  
+<a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;nlohmann/json.hpp&gt;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;cctype&gt;</code><br />
@@ -142,7 +146,6 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:ab701e3ac61a85b337ec5c1abaad6742d" id="r_ab701e3ac61a85b337ec5c1abaad6742d"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ab701e3ac61a85b337ec5c1abaad6742d">json</a> = nlohmann::json</td></tr>
-<tr class="memdesc:ab701e3ac61a85b337ec5c1abaad6742d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Refer to <a class="el" href="_r_e_a_d_m_e_8md.html">README.md</a> for a comprehensive overview of the CORAL library.  <br /></td></tr>
 <tr class="memitem:adb673966abf56ec47b2c826e992c4d7f" id="r_adb673966abf56ec47b2c826e992c4d7f"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="namespacecoral.html#adb673966abf56ec47b2c826e992c4d7f">coral::NodeObjectPtr</a> = std::shared_ptr&lt;<a class="el" href="classcoral_1_1_node_object.html">NodeObject</a>&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
@@ -203,9 +206,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a9b200f2b81b3870701630bac4241c96d" id="r_a9b200f2b81b3870701630bac4241c96d"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="namespacecoral.html#a9b200f2b81b3870701630bac4241c96d">coral::build_network_interface</a> (const std::shared_ptr&lt; <a class="el" href="classcoral_1_1_network.html">Network</a> &gt; &amp;net) -&gt; detail::NodeInterface</td></tr>
 <tr class="memdesc:a9b200f2b81b3870701630bac4241c96d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Store all std::functions that need to be used to build a <a class="el" href="classcoral_1_1_node_object.html" title="A class that represents an object of any type.">NodeObject</a>, and the corresponding json serialization.  <br /></td></tr>
 <tr class="memitem:aee87896ce99e23ffe24acea549eddb44" id="r_aee87896ce99e23ffe24acea549eddb44"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacecoral.html#aee87896ce99e23ffe24acea549eddb44">coral::to_json</a> (<a class="el" href="#ab701e3ac61a85b337ec5c1abaad6742d">json</a> &amp;j, const <a class="el" href="namespacecoral.html#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a> &amp;obj)</td></tr>
-<tr class="memdesc:aee87896ce99e23ffe24acea549eddb44"><td class="mdescLeft">&#160;</td><td class="mdescRight">json serialization of a Nodeobject-&gt;  <br /></td></tr>
+<tr class="memdesc:aee87896ce99e23ffe24acea549eddb44"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize a node to its native JSON representation.  <br /></td></tr>
 <tr class="memitem:a7ae1c85bdb3a645886678978978cea5e" id="r_a7ae1c85bdb3a645886678978978cea5e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacecoral.html#a7ae1c85bdb3a645886678978978cea5e">coral::from_json</a> (const <a class="el" href="#ab701e3ac61a85b337ec5c1abaad6742d">json</a> &amp;j, <a class="el" href="namespacecoral.html#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a> &amp;obj)</td></tr>
-<tr class="memdesc:a7ae1c85bdb3a645886678978978cea5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">json deserialization of a Nodeobject-&gt;  <br /></td></tr>
+<tr class="memdesc:a7ae1c85bdb3a645886678978978cea5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reconstruct a node from native JSON using the current registry.  <br /></td></tr>
 <tr class="memitem:a1341a8134c74614a80c197df24374a48" id="r_a1341a8134c74614a80c197df24374a48"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="namespacecoral.html#a1341a8134c74614a80c197df24374a48">coral::connect</a> (<a class="el" href="namespacecoral.html#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a> &amp;node, const std::vector&lt; std::pair&lt; <a class="el" href="namespacecoral.html#adb673966abf56ec47b2c826e992c4d7f">NodeObjectPtr</a>, unsigned int &gt; &gt; &amp;inputs={})</td></tr>
 <tr class="memdesc:a1341a8134c74614a80c197df24374a48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connect the inputs of a node.  <br /></td></tr>
 <tr class="memitem:a14dc000fe631817ebc62a220399729bb" id="r_a14dc000fe631817ebc62a220399729bb"><td class="memTemplParams" colspan="2">template&lt;typename T, typename... Args&gt; </td></tr>
@@ -224,7 +227,12 @@ Functions</h2></td></tr>
 <tr class="memitem:ae972269ab935362dc0d68c2509ecc303 template"><td class="memItemLeft"><a class="el" href="classcoral_1_1_registration.html">Registration</a>&#160;</td><td class="memItemRight"><a class="el" href="namespacecoral.html#ae972269ab935362dc0d68c2509ecc303">coral::register_shared_method</a> (const std::string &amp;id, R(T::*ptr)(Args...))</td></tr>
 <tr class="memdesc:ae972269ab935362dc0d68c2509ecc303"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mutate an object through a registered shared handle.  <br /></td></tr>
 </table>
-<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<div class="textblock"><p>Coral C++ node, port and registration APIs. </p>
+<p>See the <a href="https://github.com/2listic/coral-cpp/blob/main/doc/ports.md">plugin guide</a> for the mapping from C++ declarations to named workflow ports. </p>
+
+<p class="definition">Definition in file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="ab701e3ac61a85b337ec5c1abaad6742d" name="ab701e3ac61a85b337ec5c1abaad6742d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab701e3ac61a85b337ec5c1abaad6742d">&#9670;&#160;</a></span>json</h2>
 
@@ -237,9 +245,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Refer to <a class="el" href="_r_e_a_d_m_e_8md.html">README.md</a> for a comprehensive overview of the CORAL library. </p>
-
-<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00041">41</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="coral_8h_source.html#l00044">44</a> of file <a class="el" href="coral_8h_source.html">coral.h</a>.</p>
 
 </div>
 </div>
@@ -257,7 +263,7 @@ Functions</h2></td></tr>
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
     <li class="navelem"><a href="dir_4270bfced15e0e73154b13468c7c9ad9.html">core</a></li><li class="navelem"><a href="dir_24d671cfcbc5d5238a6bd565a49d198f.html">include</a></li><li class="navelem"><a href="coral_8h.html">coral.h</a></li>
-    <li class="footer">Generated on <span class="timestamp"></span> for Coral backend by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
+    <li class="footer">Generated on <span class="timestamp"></span> for Coral C++ by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>
 </body>
