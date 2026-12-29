@@ -391,11 +391,18 @@ namespace
   };
 } // namespace
 
+#include "exchange.h"
+
 int
 main(int argc, char *argv[])
 {
   SlogGuard slog_guard;
   slog_guard.init_default();
+
+  if (argc == 2 && std::string(argv[1]) == "exchange")
+    return exchange::serve(std::getenv("CORAL_PLUGIN") ? std::getenv("CORAL_PLUGIN") : "");
+  if (argc == 4 && std::string(argv[1]) == "-p" && std::string(argv[3]) == "exchange")
+    return exchange::serve(argv[2]);
 
   // Parse command line arguments
 

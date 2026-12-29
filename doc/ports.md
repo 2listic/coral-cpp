@@ -369,8 +369,8 @@ Use the [Coral MCP test](https://github.com/2listic/coral/blob/main/backends/con
 as a working client. Coral's MCP server uses the configured backend.
 The plugin needs only the native registration above.
 
-1. Configure a local target with the executable, plugin path and
-   `plugin_id` set to `contract`. In the test profile the stage type is
+1. Configure a local V1 compatible backend with CLI transport and set
+   `CORAL_PLUGIN` to the contract plugin path in its environment. In the test profile the stage type is
    `orchestrator::Sample`.
 2. Call `describe_node` for that stage. Use its `child_scope` with
    `search_nodes` and `describe_node` to find the operations and ports.
